@@ -1,0 +1,511 @@
+% FLAIRS full paper (FLAIRS 2026 LaTeX template; flairs.sty and flairs.bst unmodified; one file, no \input,
+% which the FLAIRS instructions forbid). Submit with pdfLaTeX. Local preview: ./build.sh
+\documentclass[letterpaper]{article}
+\usepackage{xcolor}
+\usepackage{flairs}
+% \alt{} (figure alt text) comes from the accessibility package that flairs.sty loads; this fallback only matters
+% for local previews built without that package.
+\providecommand{\alt}[1]{}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage{graphicx}
+\usepackage{amssymb} % amsmath is loaded by flairs.sty
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+\pdfinfo{
+/Title (When Does Reconstruction Detect a Sybil? A Length Confound and Other Pitfalls in Autoencoder Detection on VeReMi-Extension)
+/Author (Bibek Gupta, Ayesha Dina, Luis Jaimes)
+/Keywords (Sybil attack detection, VANET, misbehavior detection, autoencoder, anomaly detection, VeReMi-Extension)}
+\setcounter{secnumdepth}{0}
+\begin{document}
+\title{When Does Reconstruction Detect a Sybil? A Length Confound and\\Other Pitfalls in Autoencoder Detection on VeReMi-Extension}
+\author{Bibek Gupta \and Ayesha Dina \and Luis Jaimes\\
+Department of Computer Science, Florida Polytechnic University\\
+Lakeland, FL 33805, USA\\
+}
+\maketitle
+\begin{abstract}
+\begin{quote}
+Reconstruction-based anomaly detectors are a common way to detect misbehavior in vehicular networks without attack
+labels. On the four Sybil attacks of VeReMi-Extension we compare convolutional and masked autoencoders, trained on
+benign-labeled, unlabeled and labeled data under vehicle-disjoint splits, with simple rules. In three attacks the
+attacker changes pseudonym every one or two messages, so a receiver hears very short message sequences: scoring only
+sequence length reaches up to 0.969 AUROC, and with the link start it leaves reconstruction at most 0.03 AUROC to add.
+On GridSybil, whose sequences have normal length, the dataset's own kinematic plausibility checks reach 0.842 AUROC,
+also length-matched, above every benign-labeled or label-free autoencoder (raw at most 0.782), as does, length-matched, a one-line
+kinematic residual; only a one-seed self-supervised TimesNet scores higher. No detector trained without attack labels finds the attacker's own genuine track. Pseudonym
+churn and a plausibility rule thus explain most of what reconstruction appears to detect here; length-matched AUROC and
+simple rules are cheap, reusable controls for sequence anomaly detection.
+\end{quote}
+\end{abstract}
+\section{Introduction}
+
+Vehicles in a vehicular ad hoc network (VANET) broadcast position, speed, and acceleration in periodic basic safety
+messages (BSMs). Misbehavior detection checks the plausibility of received messages, since credentials do not prove
+claims true \cite{heijden2019survey}. A Sybil attacker transmits under several pseudonyms, so a receiver sees several
+apparent vehicles \cite{kamel2019misbehavior}. Learning-based detectors are mostly developed on VeReMi
+\cite{heijden2018veremi} and VeReMi-Extension \cite{kamel2020veremi}, which has four Sybil attacks: GridSybil,
+DataReplaySybil, DoSRandomSybil, and DoSDisruptiveSybil. Reconstruction-based detectors need no attack labels
+\cite{boualouache2023survey} and report accuracy, recall or F1 of 0.93 to 1.0 on these data
+\cite{alladi2021deep,alladi2021deepadv,zhong2023sybil}. Neither dataset paper defines a split; published splits are
+drawn, e.g., over overlapping windows or pooled messages rather than vehicles
+\cite{alladi2021deep,franceschini2025line,youness2025vemisnet}, and one study picks its threshold for maximum accuracy
+on the labeled test sequences \cite[Sec.~IV-A]{alladi2021deep}.
+
+We study local, single-link, per-window detectors: a receiver scores a window of the messages it heard from one
+pseudonym by its kinematic plausibility. In DataReplaySybil and both DoS attacks the attacker changes pseudonym every
+one or two messages, so such windows mostly hold one to three messages. Window length is visible to the receiver: it is the
+identity-churn cue behind F2MD's beacon-frequency and sudden-appearance checks \cite{kamel2020veremi}. We treat length
+as a trivial baseline, not an artifact, and ask what reconstruction adds beyond it. This shortcut question
+\cite{geirhos2020shortcut,arp2022dos,jacobs2022ai} is not specific to vehicles: whenever sequence length differs
+between classes, a sequence anomaly detector can score well without modeling the content.
+We ask: \textbf{RQ1}, do reconstruction scores detect the pseudonym-rotating attacks beyond what window length gives?
+\textbf{RQ2}, how well does benign-labeled (one-class) reconstruction detect GridSybil under a vehicle-disjoint
+protocol, compared with simple plausibility rules, and which positives does it find? \textbf{RQ3}, how do the training regime and the window size change
+these answers? Our contributions:
+\begin{itemize}
+  \item a length-controlled protocol (vehicle-disjoint splits, a length-only control, length-matched AUROCs) that
+  applies to any variable-length sequence anomaly benchmark;
+  \item a measured null result: reconstruction adds little beyond identity churn (length and link start) on the
+  pseudonym-rotating attacks;
+  \item a sober picture of one-class GridSybil detection: a real signal, below the dataset's plausibility checks, with
+  low recall at a fixed false-positive rate and a near-undetectable attacker's own track (its genuine beacons).
+\end{itemize}
+\section{Related Work}
+
+\paragraph{Sybil and misbehavior detection.}
+Classical Sybil defenses check received data against a model of the network \cite{golle2004detecting}, signal
+strength against claimed positions \cite{xiao2006detection}, trajectories recorded by roadside units
+\cite{chang2012footprint}, or neighbor sets over time \cite{grover2011sybil}; van der Heijden et
+al.~\cite{heijden2019survey} survey misbehavior detection. VeReMi \cite{heijden2018veremi} holds simulated receiver
+logs; VeReMi-Extension \cite{kamel2020veremi} (F2MD \cite{kamel2020simulation}) adds further attacks, including the
+four Sybil attacks, and a reference detector of local plausibility checks \cite{kamel2019misbehaviorb}. VeReMi's
+authors caution against using such simulated data as the sole basis for evaluating learned detectors
+\cite[Sec.~5]{heijden2018veremi}; VeReMi NextGen ships fixed splits \cite{hermann2026veremi}. Mostly supervised
+detectors \cite{so2018integrating,sharma2021machine,sharma2022machine,ercan2022misbehavior,alladi2021securing,alladi2023deep,hsu2021deep,hamhoum2024mistralbsm}
+report high accuracy; lower values appear under per-vehicle local training \cite{demir2025distributed} or unseen DoS
+Sybil variants \cite{sedar2024knowledge}, and robustness has been studied separately \cite{baharlouei2024evaluating}.
+Few learned detectors target Sybil attacks alone \cite{fdil2024sybil,tang2025deep}.
+
+\paragraph{Reconstruction-based detection.}
+LSTM autoencoders on 20-message sequences report recall of 0.98 to 1.0 on the four Sybil types
+\cite{alladi2021deep,alladi2021deepadv}. PAMPOS predicts the next message with a causal transformer, splits by sender,
+and reports F1 on sequences of at least 15 messages of VeReMi++, not VeReMi-Extension \cite{kalogiannis2026pampos}.
+Others use LSTM or variational autoencoders \cite{vishwanath2026federated,campos2025federated}, GANs
+\cite{shahriar2024vehigan}, and transformers \cite{liu2023svmdformer}, almost all with label-selected normal training
+data. An LSTM autoencoder trained on unlabeled platooning trajectories is near random \cite{wang2024anomaly}; on the
+CAN bus, replay is among the hardest attacks for reconstruction \cite{hanselmann2020canet,longari2022candito}.
+
+\paragraph{Shortcuts and evaluation pitfalls.}
+Anomaly detection assumes (almost) normal training data \cite{ruff2021unifying,pang2021deep,qiu2022latent};
+autoencoders can reconstruct anomalies \cite{gong2019memorizing,yoon2021autoencoding}, and latent distances need
+clean normal data \cite{ruff2018deep,denouden2018improving}. Jacobs et al.~\cite{jacobs2022ai}, our closest
+precedent, show network-security classifiers relying on trivial dataset artifacts. Benchmark flaws
+\cite{wu2021current,engelen2021troubleshooting,flood2024bad}, weak baselines \cite{kim2022rigorous,audibert2022deep},
+sampling bias and leakage \cite{sommer2010outside,pendlebury2019tesseract,apruzzese2023sok,kapoor2023leakage} recur in
+this research. To our knowledge, no Sybil detection study on VeReMi-Extension reports a length or message-rate control.
+\section{Data and Windows}\label{sec:data}
+
+\paragraph{Dataset.} VeReMi-Extension~\cite{kamel2020veremi} runs each attack in two periods (0709, 1416): eight
+\emph{scenarios}, 23,032 receiver trace files, 20,364,658 received messages. Each trace file logs every BSM one
+vehicle received, with the sender's claims and the receiver's own position and velocity; beacons are sent at 1\,Hz.
+In \emph{GridSybil}, each attacker keeps sending its genuine beacons under its own pseudonym and adds ghost vehicles
+in a grid formation at a normal rate; in the logs, ghosts use either attacker-specific extra pseudonyms or a sentinel
+pseudonym 1 that many attackers share, in every GridSybil run. \emph{DataReplaySybil} replays one target neighbor's
+messages under a new pseudonym per target (in the logs, every one or two messages); \emph{DoSRandomSybil} sends at a
+higher rate with random values and a new pseudonym per message; \emph{DoSDisruptiveSybil} sends at a higher rate,
+replaying random neighbors' data under rotating pseudonyms~\cite{kamel2020veremi}. In the logs, benign vehicles never
+change pseudonym; privacy-motivated pseudonym changes are not modeled.
+
+\paragraph{Links, windows and terms.} A \emph{link} is the time-ordered sequence of messages one receiver heard from
+one sender pseudonym. Because pseudonym 1 is shared, we also key links by the true sender, a privileged grouping that
+decides 21.4--22.6\% of GridSybil test windows (see Threats to validity). Each link is cut into non-overlapping
+\emph{windows} of at most $T\in\{64,48,32,20,10,5\}$ messages, zero-padded to $T\times13$ with a prefix mask of its $n$
+real rows; a window holding its link's first message is a \emph{link start}. A window inherits the attack code of its
+sender vehicle; benign windows come from senders that are never attackers in their scenario. GridSybil positives are
+thus \emph{ghost windows}, on a fabricated pseudonym, or the \emph{attacker's own (genuine) track}, its real beacons,
+labeled attack only because labels are per vehicle: 19.8--21.1\% of GridSybil test windows (checked against 1416
+ground truth).
+
+\paragraph{Features.} A message has 13 features: claimed position, velocity and acceleration, receiver position and
+velocity ($x$, $y$ each), range and bearing to the claimed position, and $\log(\max(\Delta\tau, 10^{-3}))$, the time
+since the previous message on the link (stored as 0 at a link start). Time of day, sender identity and ground truth
+are never inputs. Features are standardized on the real rows of the training split (TimesNet: claimed position and
+range by median\,/\,IQR, soft-clipped); padding rows are zero.
+
+\paragraph{Vehicle-disjoint splits.} The four attacks reuse the same traffic; holding out vehicles within each
+scenario only left a near-copy in training for 89.7\% of benign test identities, a leak~\cite{kapoor2023leakage}.
+All our splits hold out sender vehicles (Table~\ref{tab:windows}). The \emph{GridSybil inputs} ($T=64$, 48) hold the
+two GridSybil scenarios: 90\,/\,10 train\,/\,test at $T=64$ (10\% of training vehicles validate) and
+80\,/\,10\,/\,10 with the same test vehicles at $T=48$. The \emph{all-scenario inputs} ($T\le32$) span all eight
+scenarios, split by (period, vehicle), stratified: a benign-only input 80\,/\,10\,/\,10 (test adds the test
+vehicles' attack windows) and a \emph{mixed} benign\,+\,GridSybil input 85\,/\,7.5\,/\,7.5 for the unlabeled and
+supervised regimes, with different benign test windows; $T=20$, 10 and 5 reuse the $T=32$ splits. GridSybil is
+64.6\% and 64\% of the mixed training windows at $T=64$ and 48, but 29.8--31.3\% at $T\le32$.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{One-class (benign only)} & \multicolumn{3}{c}{Mixed (benign + GridSybil)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+$T$ & Train & Test & GridSybil & Train & Test & Share \\
+\midrule
+64 & 107,924 & 12,741 & 25,685 & 304,733 & 38,426 & 66.8\% \\
+48 & 112,890 & 13,405 & 27,064 & 316,050 & 40,469 & 66.9\% \\
+32 & 502,773 & 60,142 & 28,087 & 779,087 & 67,100 & 32.3\% \\
+20 & 640,176 & 76,038 & 34,181 & 983,719 & 83,826 & 31.4\% \\
+10 & 1,033,475 & 123,097 & 52,655 & 1,575,074 & 133,741 & 30.3\% \\
+5 & 1,843,237 & 219,722 & 91,436 & 2,796,619 & 236,997 & 29.7\% \\
+\bottomrule
+\end{tabular}
+\alt{Table of window counts for windows T of 64, 48, 32, 20, 10 and 5 messages. One-class benign train windows grow from 107,924 at T 64 to 1,843,237 at T 5; mixed train windows grow from 304,733 to 2,796,619. The GridSybil share of the mixed test set is about 67 percent at T 64 and 48 and 30 to 32 percent at T 32 and below.}
+\caption{Windows per input; validation windows are omitted. One-class input: benign training and test windows, and
+GridSybil test windows. Mixed input (unlabeled and supervised regimes; at $T=48$ the supervised input): training and
+test windows, and the share of GridSybil windows in the test set.}
+\label{tab:windows}
+\end{table}
+
+\paragraph{Short attack windows.} Pseudonym changes keep DataReplay and DoS links short: at $T=32$, 94.9\% of
+DataReplay and 99.7\% of each DoS attack's test windows have at most three real rows (benign 13.9\%, GridSybil
+20.4\%).
+\section{Detectors and Evaluation}\label{sec:method}
+
+\paragraph{Convolutional autoencoder.} The ConvAE reads the 13 features plus the mask ($14\times T$). Three Conv1d
+layers ($14{\to}32{\to}64{\to}64$, kernel 3, batch normalization, ReLU; stride 2 in two of them for $T\ge20$, one for
+$T=10$, none for $T=5$) and a linear map give a latent $z\in\mathbb{R}^{16}$; transposed convolutions decode to
+$13\times T$. The loss is the mean squared error over real rows; 50,813 ($T{=}5$) to 80,189 ($T{=}64$) parameters.
+
+\paragraph{Training regimes.} The same ConvAE is trained in three ways. \emph{Benign-labeled (one-class)}: benign
+windows only; labels select the training data but never enter the loss, and benign validation windows drive model
+selection. \emph{Unlabeled} (label-free): the mixed benign\,+\,GridSybil windows; training opens no label file and
+validates on the mixed validation windows. \emph{Supervised}: a head on $z$ (linear $16{\to}32$, ReLU, dropout 0.2,
+linear $32{\to}1$; 51,390 to 80,766 parameters in total) is trained jointly on binary cross-entropy (positive weight
+$n_\text{benign}/n_\text{GridSybil}$) plus the reconstruction loss. GridSybil is the only attack ever in training or
+validation data.
+
+\paragraph{Scores.} Higher means more anomalous (directions fixed; score files saved before any test label was
+read): \emph{reconstruction error} over real rows; \emph{Mahalanobis distance} of $z$ to a Gaussian fitted on the
+training latents~\cite{denouden2018improving} (covariance plus a ridge of $10^{-6}$ for the $T{=}64$ models and the
+unlabeled $T{=}48$ model, computed afterwards from its checkpoints; elsewhere shrunk by 1\% toward a scaled identity
+when its condition number exceeds $10^{6}$); the head's attack probability.
+
+\paragraph{Masked autoencoder.} A masked-cell autoencoder inspired by pytorch-widedeep's self-supervised
+encoder--decoder trainer~\cite{zaurin2023widedeep,widedeepdocs}, re-implemented in PyTorch, sees a window flattened
+to $13T$ columns plus its $T$ mask values; each real cell is hidden (zeroed) with probability 0.2. The encoder is
+TabMlp ($14T{\to}64{\to}16$, ReLU, dropout 0.1) or TabResnet (dense residual blocks of widths 64, 32 and 16, dropout
+0.1), with a mirrored decoder (TabMlp 10,897 to 113,616, TabResnet 26,272 to 128,224 parameters). The loss is the
+squared error on hidden cells over the batch variance of their feature. Deviations from widedeep 1.7.0: masked
+encoder input, linear output, per-feature variance, narrower layers; padding is never hidden or scored. Its main
+score, \emph{masked reconstruction}, hides five fixed cell groups in turn. It is trained on exactly the one-class
+ConvAE windows.
+
+\paragraph{Self-supervised TimesNet (one-seed reference).} We pretrain a TimesNet encoder~\cite{wu2023timesnet}
+(four TimesBlocks, width 128, feed-forward width 64; 2,301,312 parameters) on the one-class $T{=}32$ training windows
+with masked reconstruction (loss weight 1), heads that detect kinematic violations we inject, and a contrastive loss
+over physically consistent augmentations (weight 0.3 each; AdamW, cosine decay, 20 epochs). Its pooled embedding
+$z\in\mathbb{R}^{128}$ is scored by \emph{kNN-5} (one minus the mean cosine similarity to the 5 nearest of 200,000
+benign training windows) and by Mahalanobis distance; a \emph{random-init} control scores an untrained encoder. With
+one seed, it is context, not evidence.
+
+\paragraph{Simple baselines.} \emph{F2MD checks}: the reference detector of VeReMi-Extension~\cite{kamel2020veremi},
+F2MD's plausibility and consistency checks~\cite{kamel2020simulation} with confidence-range tolerance (a message is
+flagged when any check is at most 0.28125), re-run offline on the raw receiver files; the window score is the share of
+flagged messages. Its consistency checks may use the pseudonym's messages before the window. \emph{Kinematic
+residual}: the mean of $r=\lVert p_i-p_{i-1}-v_{i-1}\Delta t\rVert$ over consecutive real rows at most 1.5\,s apart
+(claimed position $p$, velocity $v$; 0 without such a pair). \emph{kNN-5} (mean distance to the 5 nearest of 100,000 benign
+training windows) and \emph{Isolation Forest} see the flattened windows, one fit each.
+
+\paragraph{Training.} The autoencoders use Adam (weight decay $10^{-5}$; masked AE: AdamW, 0.01), learning rate
+$10^{-3}$, batch 256, halving on a validation plateau, and early stopping on validation reconstruction error
+(patience 10, at most 300 epochs; patience 5 for the one-class and masked models at $T=64$) or, for supervised models,
+validation AUROC (patience 10, at most 100 epochs); seeds 0--3 at every $T$. Code, configurations, seeds and
+per-window score files will be made available.
+% NOTE (author): confirm the availability sentence (venue / repository) before submission.
+
+\paragraph{Metric.} Test window AUROC per attack (positives: attack windows of the test vehicles; negatives: benign
+test windows of the same input), mean and sample sd over the four seeds. 95\% confidence intervals (CI) come from a
+cluster bootstrap over test sender vehicles (1000 replicates) and reflect test-set sampling only. An independent check
+recomputed the AUROCs from score files or checkpoints ($|\Delta| \le 4.9\times10^{-4}$); a few values, mostly of seed
+0, come from earlier notebook runs, not recomputed.
+
+\paragraph{Length control.} Every detector sees the window length. The \emph{length-only} control scores
+$s(w)=-n(w)$ (shorter is more anomalous, fixed in advance). With $A_n$, $B_n$ the attack and benign test windows with
+exactly $n$ real rows and $\mathrm{AUROC}_n(s)$ the AUROC of score $s$ on them, the \emph{length-matched AUROC} is
+\begin{equation}\label{eq:lm}
+\mathrm{AUROC}_{\mathrm{LM}}(s)=\frac{\sum_{n\in\mathcal{N}} A_n\,\mathrm{AUROC}_n(s)}{\sum_{n\in\mathcal{N}} A_n},
+\end{equation}
+\alt{Length-matched AUROC: the sum over window lengths n of the number of attack windows with n rows times the AUROC on windows of length n, divided by the total number of attack windows over the lengths that contain both attack and benign windows.}
+where $\mathcal{N}=\{n : A_n>0,\ B_n>0\}$; it is 0.5 for length only. The
+\emph{length\,$\times$\,link-start matched} AUROC uses strata (length, link start or not). Both need per-window
+scores, which we have for every one-class, unlabeled and masked model and the supervised ConvAE at $T=64$ and 32.
+\section{Results}
+\label{sec:results}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Model & Score & $T{=}64$ & $T{=}48$ & $T{=}32$ & $T{=}20$ & $T{=}10$ & $T{=}5$ \\
+\midrule
+One-class ConvAE & reconstruction & 0.657\,$\pm$\,0.004 & 0.682\,$\pm$\,0.006 & 0.734\,$\pm$\,0.003 & 0.756\,$\pm$\,0.010 & 0.759\,$\pm$\,0.002 & 0.782\,$\pm$\,0.001 \\
+ & length-matched & 0.659\,$\pm$\,0.004 & 0.688\,$\pm$\,0.007 & 0.740\,$\pm$\,0.003 & 0.760\,$\pm$\,0.010 & 0.750\,$\pm$\,0.002 & 0.776\,$\pm$\,0.002 \\
+ & Mahalanobis & 0.322\,$\pm$\,0.015 & 0.446\,$\pm$\,0.015 & 0.505\,$\pm$\,0.012 & 0.540\,$\pm$\,0.029 & 0.616\,$\pm$\,0.018 & 0.608\,$\pm$\,0.013 \\
+Masked AE TabMlp & masked recon. & 0.531\,$\pm$\,0.002 & 0.607\,$\pm$\,0.001 & 0.657\,$\pm$\,0.002 & 0.667\,$\pm$\,0.002 & 0.668\,$\pm$\,0.002 & 0.653\,$\pm$\,0.003 \\
+Masked AE TabResnet & masked recon. & 0.595\,$\pm$\,0.003 & 0.650\,$\pm$\,0.002 & 0.696\,$\pm$\,0.001 & 0.707\,$\pm$\,0.001 & 0.693\,$\pm$\,0.006 & 0.685\,$\pm$\,0.001 \\
+ & length-matched & 0.578\,$\pm$\,0.004 & 0.640\,$\pm$\,0.002 & 0.678\,$\pm$\,0.001 & 0.692\,$\pm$\,0.001 & 0.681\,$\pm$\,0.007 & 0.677\,$\pm$\,0.001 \\
+\midrule
+Unlabeled ConvAE & reconstruction & 0.482\,$\pm$\,0.001 & 0.485\,$\pm$\,0.001 & 0.612\,$\pm$\,0.004 & 0.619\,$\pm$\,0.001 & 0.636\,$\pm$\,0.003 & 0.643\,$\pm$\,0.002 \\
+ & Mahalanobis & 0.340\,$\pm$\,0.010 & 0.333\,$\pm$\,0.006 & 0.421\,$\pm$\,0.024 & 0.468\,$\pm$\,0.016 & 0.530\,$\pm$\,0.020 & 0.580\,$\pm$\,0.002 \\
+Supervised ConvAE & head & 0.928\,$\pm$\,0.002 & 0.928\,$\pm$\,0.002 & 0.929\,$\pm$\,0.002 & 0.924\,$\pm$\,0.001 & 0.916\,$\pm$\,0.001 & 0.909\,$\pm$\,0.002 \\
+ & reconstruction & 0.481\,$\pm$\,0.004 & 0.482\,$\pm$\,0.003 & 0.597\,$\pm$\,0.002 & 0.606\,$\pm$\,0.004 & 0.625\,$\pm$\,0.005 & 0.626\,$\pm$\,0.005 \\
+\midrule
+Length only & $-n$ & 0.535 & 0.530 & 0.559 & 0.547 & 0.530 & 0.517 \\
+\bottomrule
+\end{tabular}
+\alt{Table of GridSybil test window AUROC for each model and score at windows of 64 to 5 messages. The supervised ConvAE head scores 0.91 to 0.93 at every window. One-class ConvAE reconstruction rises from 0.66 at T 64 to 0.78 at T 5 and keeps that level when length-matched. Masked autoencoders score 0.53 to 0.71. Unlabeled ConvAE reconstruction scores 0.48 to 0.64, and Mahalanobis scores are often below 0.5. Length only scores 0.52 to 0.56.}
+\caption{GridSybil vs.\ benign: test window AUROC, mean $\pm$ sample sd over seeds 0--3. Length-matched:
+Eq.~(\ref{eq:lm}); Mahalanobis: on the latent $z$; masked recon.: masked reconstruction. $T{\ge}48$ and $T{\le}32$
+differ in input and test vehicles. Length only: score $-n$ on the one-class test windows (mixed test windows: within
+0.002). TimesNet and simple baselines: Table~\ref{tab:timesnet}.}
+\label{tab:gridsybil}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{DataReplay} & \multicolumn{2}{c}{DoSRandom} & \multicolumn{2}{c}{DoSDisruptive} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Score & $T{=}32$ & $T{=}5$ & $T{=}32$ & $T{=}5$ & $T{=}32$ & $T{=}5$ \\
+\midrule
+One-class recon. & 0.387 & 0.664 & 0.967 & 0.991 & 0.598 & 0.792 \\
+\quad matched & 0.509 & 0.583 & 0.988 & 0.997 & 0.716 & 0.764 \\
+\quad len.\,$\times$\,start & 0.500 & 0.415 & 0.992 & 0.995 & 0.717 & 0.649 \\
+One-class Mahal. & 0.342 & 0.754 & 0.884 & 0.936 & 0.587 & 0.878 \\
+TabMlp & 0.693 & 0.750 & 0.988 & 0.990 & 0.851 & 0.887 \\
+\quad matched & 0.490 & 0.457 & 0.970 & 0.960 & 0.679 & 0.655 \\
+TabResnet & 0.695 & 0.749 & 0.994 & 0.993 & 0.859 & 0.886 \\
+\quad matched & 0.559 & 0.471 & 0.988 & 0.968 & 0.734 & 0.667 \\
+\quad len.\,$\times$\,start & 0.547 & 0.370 & 0.991 & 0.972 & 0.732 & 0.602 \\
+Supervised head & 0.849 & -- & 0.727 & -- & 0.858 & -- \\
+\quad matched & 0.608 & -- & 0.333 & -- & 0.608 & -- \\
+\midrule
+Length only & 0.952 & 0.941 & 0.967 & 0.969 & 0.967 & 0.969 \\
+\bottomrule
+\end{tabular}
+\alt{Table of AUROC on DataReplay, DoSRandom and DoSDisruptive at windows of 32 and 5 messages. Length only scores 0.94 to 0.97 on all three. Reconstruction scores are 0.39 to 0.75 raw and 0.46 to 0.58 length-matched on DataReplay, 0.60 to 0.89 raw and 0.65 to 0.76 matched on DoSDisruptive, and 0.96 to 1.00 on DoSRandom either way. The supervised head scores 0.73 to 0.86 raw and 0.33 to 0.61 length-matched.}
+\caption{Unseen attacks vs.\ benign: test window AUROC, mean over seeds 0--3 (sd $\le 0.054$; supervised DoSRandom
+0.071, 0.189, DoSDisruptive matched 0.062). One-class: one-class ConvAE; Mahal.: Mahalanobis; TabMlp, TabResnet:
+masked reconstruction; matched: length-matched; len.\,$\times$\,start: length\,$\times$\,link-start matched;
+supervised head: own benign test windows (one-class ones: within 0.003); --: not computed.}
+\label{tab:other}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/length_confound.pdf}
+\alt{Dot plot of window AUROC at T 32 for four attacks. Length only scores 0.56 on GridSybil and 0.95 to 0.97 on
+DataReplay, DoSRandom and DoSDisruptive. TabResnet masked reconstruction scores 0.70, 0.70, 0.99 and 0.86 raw and
+0.68, 0.56, 0.99 and 0.73 length-matched. A dashed line marks chance at 0.5.}
+\caption{Length confound at $T{=}32$: test window AUROC of length only and of TabResnet masked reconstruction (trained
+on benign windows), raw and length-matched, mean over seeds 0--3.}
+\label{fig:confound}
+\end{figure}
+
+\paragraph{RQ1: length on the pseudonym-rotating attacks.}
+Length alone reaches 0.941--0.969 AUROC on DataReplay and both DoS attacks (Table~\ref{tab:other},
+Figure~\ref{fig:confound}), no simple baseline beats it on any of them (Table~\ref{tab:timesnet}), and no reconstruction
+score on DataReplay or DoSDisruptive at any $T\le32$. Length matching drops the masked-AE DataReplay scores to 0.457--0.559;
+one-class reconstruction is below chance on DataReplay at $T{=}32$ and 20. Only on DoSRandom do learned scores clearly
+beat length: one-class reconstruction reaches 0.978--0.991 at $T{=}20$ to 5 (a tie at $T{=}32$). TabResnet beats
+length at $T{=}32$ by +0.026 (CI [+0.024, +0.028]).
+
+Eq.~(\ref{eq:lm}) gives single-message windows 70\% of its weight on DataReplay and 89\% on DoS. On DoSDisruptive at
+$T{=}32$, one-class reconstruction scores 0.681 on them but 0.990 with $n\ge2$; on
+DataReplay, no stratum weighting we tried ($T{=}32$ and 5) lifts reconstruction above 0.583. A cross-fitted logistic regression on length
+and link start alone reaches an out-of-fold AUROC of 0.959 on DataReplay and 0.972 on DoS at
+$T{=}32$ (0.982, 0.992 at $T{=}5$); adding a score raises it by at most 0.017 on DataReplay and 0.028 on DoS, against
+0.08--0.36 on GridSybil.
+
+The link start is a second receiver-observable cue: every DataReplay and DoS window at $T{=}32$ starts its link,
+against 80.1\% of benign test windows. Matching on length\,$\times$\,link start removes what length matching left on
+DataReplay (one-class 0.411--0.500, TabResnet 0.370--0.547 at $T\le32$). GridSybil windows start their link about
+as often as benign ones (82.5\% at $T{=}32$), and link-start matching changes the length-matched AUROCs of their one-class and
+unlabeled reconstruction scores at $T\le32$ by at most 0.009. The supervised head, trained on
+GridSybil only, also follows length: on the unseen attacks it falls to 0.333--0.608 once length is matched.
+
+\paragraph{Simple baselines.} On GridSybil at $T{=}32$, the F2MD checks reach 0.842 AUROC (CI [0.832, 0.853]; 0.845
+length-matched) and recall 0.700 at the benign-validation 95th percentile (test false-positive rate 0.043); the
+kinematic residual reaches 0.790 (0.821; recall 0.669; Table~\ref{tab:timesnet}), and at $T{=}5$ they keep 0.832 and
+0.801. Both beat every benign-labeled and label-free autoencoder at every $T$ in point estimate, and length-matched by at least 0.025; only the supervised
+head and the one-seed TimesNet score higher. Isolation Forest is below chance at $T{=}32$ and near chance at $T{=}5$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/auroc_vs_window.pdf}
+\alt{Line chart of GridSybil window AUROC against window length T from 64 to 5 messages. The supervised ConvAE head
+stays near 0.91 to 0.93. One-class ConvAE reconstruction rises from 0.66 to 0.78. Masked AE TabResnet rises from 0.60
+to 0.71 at T 20. Unlabeled ConvAE reconstruction is below 0.5 at T 64 and 48 and about 0.61 to 0.64 below that.
+One-class Mahalanobis rises from 0.32 to about 0.61. Length only stays between 0.52 and 0.56. A dashed vertical line
+separates the GridSybil-only inputs from the all-scenario inputs. A single star at T 32 marks TimesNet kNN-5 at 0.89,
+one seed.}
+\caption{GridSybil test window AUROC versus $T$ (ConvAE unless noted): mean, bars = sample sd over seeds 0--3.
+Vertical line: GridSybil vs.\ all-scenario inputs. Star: TimesNet kNN-5, seed 0 only (Table~\ref{tab:timesnet}).
+Values: Table~\ref{tab:gridsybil}.}
+\label{fig:auroc}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Model (score) & Ghost windows & Own track \\
+\midrule
+One-class ConvAE (recon.) & 0.702--0.841 & 0.489--0.561 \\
+Masked AE TabResnet (masked) & 0.623--0.745 & 0.489--0.555 \\
+Unlabeled ConvAE (recon.) & 0.481--0.629 & 0.484--0.543 \\
+Supervised ConvAE (head) & 0.999 & 0.644 \\
+TimesNet, pretrained (kNN-5) & 0.966 & 0.571 \\
+TimesNet, random-init (kNN-5) & 0.905 & 0.578 \\
+F2MD checks & 0.919--0.931 & 0.491--0.496 \\
+Kinematic residual & 0.863--0.876 & 0.504--0.508 \\
+Length only & -- & 0.551 \\
+\bottomrule
+\end{tabular}
+\alt{Table of GridSybil AUROC on ghost windows only and on the attacker's own track only. Ghost-window AUROC is 0.62 to 0.84 for the one-class ConvAE and TabResnet, 0.48 to 0.63 for the unlabeled ConvAE, 0.97 for pretrained TimesNet and 0.999 for the supervised head. Own-track AUROC is 0.48 to 0.58 for every one-class and unlabeled model, 0.49 to 0.51 for the F2MD checks and the kinematic residual (ghost windows 0.86 to 0.93), and 0.64 for the supervised head, the only model clearly above length only at 0.55.}
+\caption{GridSybil positives split into ghost windows and the attacker's own track (same benign negatives). Ranges
+over $T$: one-class ConvAE $T{=}64$ to 5, TabResnet 64 to 5, unlabeled ConvAE 64 and 32, F2MD and residual 32 and 5.
+Supervised: $T{=}32$, four seeds; TimesNet and length only: $T{=}32$, one seed; --: not shown.}
+\label{tab:ghost}
+\end{table}
+
+\paragraph{RQ2: one-class detection of GridSybil.}
+One-class ConvAE reconstruction reaches 0.657 to 0.782 AUROC (Table~\ref{tab:gridsybil}); the length-matched AUROC is
+within 0.01 of the plain one at every $T$, and the length\,$\times$\,link-start matched one is 0.738--0.772 at
+$T\le32$. At an operating point the signal is weak. At the benign-validation 95th percentile (test false-positive rate
+0.049--0.052), it recalls only 0.299--0.393 of GridSybil test windows at $T{=}32$ to 5; TabResnet recalls 0.250 at
+$T{=}32$. The supervised head reaches 0.909--0.929. At a validation threshold for a 5\% benign false-positive rate it
+recalls 0.830 (at $T{=}48$) and 0.841 (at $T{=}32$). Every detector finds ghost windows far better than the
+attacker's own track, which stays near chance for every one-class and unlabeled model and every simple baseline
+(Table~\ref{tab:ghost}).
+
+\paragraph{TimesNet reference (one seed).}
+On GridSybil, TimesNet kNN-5 reaches 0.886 (CI [0.875, 0.896]; Table~\ref{tab:timesnet}). It keeps 0.875 when
+length- and link-start-matched and recalls 0.717 at the benign-validation 95th percentile. This is above the one-class ConvAE and the F2MD checks on
+the same windows and below the supervised head (0.929, recall 0.841; four-seed means, mixed test set). Pretraining
+adds +0.047 [+0.037, +0.056] kNN-5 over random-init, almost all on ghost windows. On DataReplay and DoS, TimesNet
+Mahalanobis falls to 0.477--0.579 once length is matched, and the untrained encoder keeps a length-matched kNN-5
+residual at least as large as the pretrained one: that residual is not from pretraining.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{GridSybil} & \multicolumn{2}{c}{DataRepl.} & \multicolumn{2}{c}{DoSRand.} & \multicolumn{2}{c}{DoSDisr.} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Score & raw & LM & raw & LM & raw & LM & raw & LM \\
+\midrule
+Pretrained & 0.886 & 0.875 & 0.840 & 0.777 & 0.971 & 0.966 & 0.859 & 0.829 \\
+\quad Mahal. & 0.880 & 0.846 & 0.946 & 0.579 & 0.960 & 0.523 & 0.954 & 0.477 \\
+Random-init & 0.839 & 0.836 & 0.867 & 0.780 & 0.993 & 0.989 & 0.903 & 0.848 \\
+\quad Mahal. & 0.673 & 0.642 & 0.944 & 0.620 & 0.995 & 0.951 & 0.982 & 0.764 \\
+Contam. & 0.778 & 0.777 & 0.525 & 0.508 & 0.208 & 0.259 & 0.444 & 0.411 \\
+\quad Mahal. & 0.732 & 0.736 & 0.852 & 0.387 & 0.244 & 0.017 & 0.736 & 0.314 \\
+\midrule
+F2MD checks & 0.842 & 0.845 & 0.659 & 0.676 & 0.906 & 0.910 & 0.752 & 0.764 \\
+Residual & 0.790 & 0.821 & 0.218 & 0.550 & 0.029 & 0.449 & 0.029 & 0.449 \\
+Raw kNN-5 & 0.636 & 0.757 & 0.150 & 0.729 & 0.545 & 0.995 & 0.257 & 0.852 \\
+Isol.\ Forest & 0.430 & 0.444 & 0.051 & 0.431 & 0.066 & 0.676 & 0.045 & 0.472 \\
+Length only & 0.559 & -- & 0.952 & -- & 0.967 & -- & 0.967 & -- \\
+\bottomrule
+\end{tabular}
+\alt{Table of TimesNet AUROC for one seed at window 32, raw and length-matched, for the pretrained, random-init and contaminated encoders with kNN and Mahalanobis scores. On GridSybil the pretrained kNN score is 0.886 raw and 0.875 matched, against 0.839 for random init and 0.559 for length only. On the other three attacks Mahalanobis falls from about 0.95 raw to 0.48 to 0.58 matched, and random init matches or beats pretraining. Contamination lowers GridSybil to 0.778 and DoSRandom to 0.208. Among the simple baselines, the F2MD checks score 0.842 raw and 0.845 matched on GridSybil and the kinematic residual 0.790 and 0.821; kNN on raw windows scores 0.636 and 0.757 and Isolation Forest is below chance at 0.430. On DataReplay and the DoS attacks no simple baseline reaches length only (0.952 to 0.967); F2MD scores 0.659 to 0.906 raw.}
+\caption{TimesNet (\emph{seed 0 only}) and simple baselines (one fit), $T{=}32$: raw and length-matched (LM) window
+AUROC, one-class test set. Top: kNN-5 and Mahalanobis (Mahal.) of the pretrained, random-init and contaminated
+encoder (Contam.: 10\% of the column's attack, unlabeled, in training, validation and scorer fit). F2MD: share of
+flagged messages; residual: mean, 0 without a valid pair (all DoS, 71\% of DataReplay windows).}
+\label{tab:timesnet}
+\end{table}
+
+\paragraph{RQ3: window size.}
+As $T$ shrinks from 64 to 5, one-class ConvAE AUROC rises (Figure~\ref{fig:auroc}), also within each input group:
+$+0.025$ from $T{=}64$ to 48 and $+0.048$ from $T{=}32$ to 5. The CI at $T{=}32$ is [0.713, 0.752], at $T{=}5$
+[0.754, 0.810]. Network depth,
+compression, the $T{=}64$ patience and, from 48 to 32, the input change along with $T$, so we do not attribute the rise
+to window size alone; length and link start do not explain it (RQ2). The unlabeled ConvAE also rises, the supervised
+head declines slowly, and the masked autoencoders peak at $T{=}20$--10, below the one-class ConvAE on identical windows.
+Length matching costs them 0.026 or less. TabResnet beats length only at every $T$, at $T{=}32$ by +0.137 (CI
+[+0.117, +0.159]).
+
+\paragraph{RQ3: training regime.}
+With GridSybil at 64\% of its training windows, outside the rare-anomaly assumption \cite{ruff2021unifying}, the
+unlabeled ConvAE is below chance and below length only on the test windows where the one-class ConvAE reaches 0.657;
+at 31\% it beats length only but stays below the one-class ConvAE (other test sets, so contamination and input change
+together). Thresholded on mixed validation windows, it recalls 0.044--0.106 of GridSybil test windows. The supervised
+model's reconstruction error behaves like the unlabeled one; we hypothesize that both learn to reconstruct the attack
+they see in training \cite{gong2019memorizing} (not tested here). Latent Mahalanobis distance is at or below chance for
+GridSybil at $T{=}64$ to 32 in the one-class and unlabeled regimes and is the least stable score (sd up to 0.029 for GridSybil,
+0.054 for DataReplay). kNN-5 on the one-class ConvAE latent (TimesNet's scorer) gives GridSybil 0.796\,$\pm$\,0.006 length-matched (raw
+0.731). From ConvAE reconstruction (0.740) to pretrained TimesNet (0.875), length-matched, the scorer adds +0.056,
+untrained TimesNet features +0.040 and pretraining +0.039 (one seed).
+
+\paragraph{Contamination on a fixed input (one seed).}
+Adding 10\% of one unlabeled attack to TimesNet's training and validation windows lowers that attack's AUROC in all
+four cases (Table~\ref{tab:timesnet}), DoSRandom below chance; GridSybil kNN-5 drops by $-0.108$ [$-0.120$,
+$-0.096$]. On a 40,000-window subsample, refitting Mahalanobis\,/\,kNN-5 on benign windows alone restores
+0.887\,/\,0.878 on GridSybil: most of the loss comes from the scorer's fit.
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{RQ1.} \textbf{On the pseudonym-rotating attacks, reconstruction adds little beyond identity churn.} Length
+and link start, the cues of F2MD's frequency and sudden-appearance checks, reach 0.96--0.99 out of fold, and no score
+adds more than 0.03. DataReplay replays
+genuine messages, in-distribution for a benign-trained detector, as replay is on the CAN bus
+\cite{hanselmann2020canet,longari2022candito}. Without benign pseudonym changes in these logs, the length rule is
+cleaner here than it would be in deployment.
+
+\paragraph{RQ2.} \textbf{One-class reconstruction detects GridSybil, but less well than a plausibility rule, and
+mostly on ghost windows.} Ghosts violate kinematics by construction, which the F2MD checks and the residual test
+directly (recall at $T{=}32$ 0.700 and 0.669 vs.\ 0.299, at false-positive rates 0.043--0.049). The attacker's own track, a fifth of
+the positives, is near chance for every detector without attack labels.
+
+\paragraph{RQ3.} \textbf{Benign-labeled training scores higher than unlabeled training, and AUROC rises as $T$
+shrinks, but neither effect is isolated.} Attack windows in training data weaken the signal, also on a fixed input
+(one seed; for GridSybil and DoSDisruptive mostly through the scorer's fit, for DoSRandom also through the encoder); the window-size trend comes with changes in depth, compression and input.
+
+\paragraph{Threats to validity.}
+Links are keyed by the true sender to split GridSybil ghosts sharing pseudonym 1, which a receiver cannot do. Ghost
+links are kinematically inconsistent either way (median position residual 11--13\,m; genuine 0.19\,m), but
+pseudonym-only links were not rescored. GridSybil\_0709 re-simulates the 0709 traffic under other vehicle
+identifiers, so near-copies (a training track of another scenario starting within 1\,s and 10\,m, median gap
+$\le$3\,m) can straddle our $T{=}32$ splits: 2.4\% (one-class) and 3.5\% (mixed) of benign test windows. Removing
+them changes GridSybil AUROC by $-0.005$ to 0.000. All data are simulated \cite[Sec.~5]{heijden2018veremi}, and
+TimesNet and contamination have one seed each.
+\section{Conclusion}
+\label{sec:conclusion}
+
+First, on VeReMi-Extension's pseudonym-rotating Sybil attacks, pseudonym churn (length and link start) separates
+attack from benign windows, and reconstruction adds little beyond it. Second, on GridSybil a kinematic plausibility
+rule separates the ghost vehicles better than any benign-labeled or label-free autoencoder we trained, and no detector
+without attack labels finds the attacker's own track. Third, such evaluations need vehicle-disjoint splits, simple
+plausibility baselines, and recall at fixed false-positive rates. Wherever sequence length differs between classes,
+length-matched AUROC is a cheap check. Future work will add cross-link evidence.
+\bibliographystyle{flairs}
+\bibliography{references}
+\end{document}

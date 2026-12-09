@@ -1,0 +1,837 @@
+{
+ "method": "GridSybil ghost vs. own-track audit (F13) and link-formation audit (reviewer questions 1 and 2).\n\nDefinitions:\n\n* the *genuine pseudonym* of a GridSybil attacker = the ``k = 1`` pseudonym of its pseudonym pattern, the only one\n  benign vehicles use (validated against ground truth and the attacker's own GPS log, see ``GenuinePseudonyms``);\n* a GridSybil window (label 16) is *own-track* when its link's ``sender_pseudo`` equals the attacker's genuine\n  pseudonym (the attacker's real beacons: claimed position = true position), and a *ghost* window otherwise\n  (fabricated Sybil identities: the shared pseudonym 1 or the attacker's extra pseudonyms);\n* a window *depends on the sender id for its grouping* when, in its receiver file, the same ``sender_pseudo`` was\n  heard from more than one sender vehicle (a pseudonym-only receiver would merge those messages into one link).\n\nOutputs: ``ghost_flags_<input>.npz`` (per GridSybil window of each test split) and ``parts/ghost.json``.\n",
+ "genuine_pseudonym_check": {
+  "rule": "genuine = k = 1 pseudonym of the vehicle's pattern",
+  "claims_sampled_per_pair": 200,
+  "runs": {
+   "GridSybil_0709/VeReMi_25200_28800_2025-11-15_13:57:9": {
+    "attackers": 553,
+    "attackers_heard": 552,
+    "attackers_heard_with_k1_pseudonym": 546,
+    "k1_has_smallest_gps_gap": 530,
+    "k1_gps_gap_m_p50_p95_max": [
+     5.269,
+     12.604,
+     14.7
+    ],
+    "ghost_pseudonym_gps_gap_m_p1_p5_p50": [
+     5.103,
+     11.143,
+     40.8
+    ],
+    "off_pattern_pseudonyms": 0,
+    "ground_truth_one_pseudonym_and_it_is_k1": 0,
+    "ground_truth_attackers_with_several_pseudonyms": 547
+   },
+   "GridSybil_0709/VeReMi_28800_32400_2025-11-15_13:57:9": {
+    "attackers": 666,
+    "attackers_heard": 665,
+    "attackers_heard_with_k1_pseudonym": 661,
+    "k1_has_smallest_gps_gap": 636,
+    "k1_gps_gap_m_p50_p95_max": [
+     4.65,
+     12.456,
+     14.96
+    ],
+    "ghost_pseudonym_gps_gap_m_p1_p5_p50": [
+     4.707,
+     10.313,
+     36.546
+    ],
+    "off_pattern_pseudonyms": 0,
+    "ground_truth_one_pseudonym_and_it_is_k1": 0,
+    "ground_truth_attackers_with_several_pseudonyms": 662
+   },
+   "GridSybil_1416/VeReMi_50400_54000_2022-9-11_19:13:55": {
+    "attackers": 301,
+    "attackers_heard": 301,
+    "attackers_heard_with_k1_pseudonym": 300,
+    "k1_has_smallest_gps_gap": 276,
+    "k1_gps_gap_m_p50_p95_max": [
+     4.62,
+     12.902,
+     16.09
+    ],
+    "ghost_pseudonym_gps_gap_m_p1_p5_p50": [
+     4.694,
+     7.738,
+     36.567
+    ],
+    "off_pattern_pseudonyms": 0,
+    "ground_truth_one_pseudonym_and_it_is_k1": 301,
+    "ground_truth_attackers_with_several_pseudonyms": 0,
+    "ground_truth_message_check": {
+     "own_k1": {
+      "messages": 22817,
+      "median_m": 0.0,
+      "share_within_1m": 1.0
+     },
+     "ghost_sentinel_1": {
+      "messages": 18009,
+      "median_m": 39.88739904127689,
+      "share_within_1m": 0.0007773890832361597
+     },
+     "ghost_k_ge_2": {
+      "messages": 60547,
+      "median_m": 27.63763940894496,
+      "share_within_1m": 0.0062761160751152
+     },
+     "receiver_files_sampled": 150
+    }
+   },
+   "GridSybil_1416/VeReMi_54000_57600_2022-9-11_19:13:55": {
+    "attackers": 206,
+    "attackers_heard": 206,
+    "attackers_heard_with_k1_pseudonym": 205,
+    "k1_has_smallest_gps_gap": 189,
+    "k1_gps_gap_m_p50_p95_max": [
+     5.625,
+     12.544,
+     14.321
+    ],
+    "ghost_pseudonym_gps_gap_m_p1_p5_p50": [
+     4.851,
+     9.6,
+     44.077
+    ],
+    "off_pattern_pseudonyms": 0,
+    "ground_truth_one_pseudonym_and_it_is_k1": 206,
+    "ground_truth_attackers_with_several_pseudonyms": 0,
+    "ground_truth_message_check": {
+     "own_k1": {
+      "messages": 11827,
+      "median_m": 0.0,
+      "share_within_1m": 1.0
+     },
+     "ghost_sentinel_1": {
+      "messages": 11105,
+      "median_m": 47.04374098322661,
+      "share_within_1m": 0.0011706438541197659
+     },
+     "ghost_k_ge_2": {
+      "messages": 31253,
+      "median_m": 33.83461404503102,
+      "share_within_1m": 0.004223594534924647
+     },
+     "receiver_files_sampled": 150
+    }
+   }
+  }
+ },
+ "pseudonym_sharing_gridsybil_folders": {
+  "receiver_pseudonym_pairs": 317222,
+  "pairs_with_more_than_one_sender": 5331,
+  "pseudonyms_of_those_pairs": {
+   "1": 5331
+  },
+  "senders_per_shared_pair_p50_p90_max": [
+   7.0,
+   14.0,
+   27.0
+  ]
+ },
+ "benign_control": {
+  "benign_test_windows_in_gridsybil_folders": 11962,
+  "sender_id_dependent": 0
+ },
+ "link_coherence": {
+  "ghost_sentinel_1_per_sender": {
+   "pairs": 90046,
+   "median_residual_m": 12.749859277896556,
+   "share_residual_gt_5m": 0.8605823690113942
+  },
+  "k1_pseudonym (benign or own-track)": {
+   "pairs": 302440,
+   "median_residual_m": 0.19228824310032716,
+   "share_residual_gt_5m": 0.01779195873561698
+  },
+  "ghost_k_ge_2": {
+   "pairs": 208512,
+   "median_residual_m": 11.144442272720605,
+   "share_residual_gt_5m": 0.6361600291589933
+  },
+  "ghost_sentinel_1_merged_by_pseudonym": {
+   "pairs": 94796,
+   "median_residual_m": 13.263386068623724,
+   "share_residual_gt_5m": 0.8367125195155913
+  }
+ },
+ "inputs": {
+  "all_T32_benign": {
+   "input": "all/T32_benign",
+   "splits": [
+    "test_gridsybil"
+   ],
+   "flags_file": "baselinepaper/08-flairs/analysis/audit/ghost_flags_all_T32_benign.npz",
+   "gridsybil_windows": 28087,
+   "ghost": {
+    "n": 22427,
+    "of": 28087,
+    "share": 0.7984832840816036
+   },
+   "ghost_pseudo1": {
+    "n": 6179,
+    "of": 28087,
+    "share": 0.21999501548759212
+   },
+   "ghost_other_pseudonym": {
+    "n": 16248,
+    "of": 28087,
+    "share": 0.5784882685940115
+   },
+   "own_track": {
+    "n": 5660,
+    "of": 28087,
+    "share": 0.2015167159183964
+   },
+   "sender_without_own_A16_trace_file": {
+    "n": 221,
+    "of": 28087,
+    "share": 0.007868408872432085
+   },
+   "message_weighted": {
+    "ghost": 0.7955439605243385,
+    "own_track": 0.20445603947566152
+   },
+   "sender_id_dependent": {
+    "n": 6139,
+    "of": 28087,
+    "share": 0.21857086908534198
+   },
+   "sender_id_dependent_interleaved": {
+    "n": 5544,
+    "of": 28087,
+    "share": 0.19738669135187098
+   },
+   "sender_id_dependent_among_ghost": {
+    "n": 6139,
+    "of": 22427,
+    "share": 0.27373255451018863
+   },
+   "sender_id_dependent_among_own_track": {
+    "n": 0,
+    "of": 5660,
+    "share": 0.0
+   },
+   "per_scenario": {
+    "GridSybil_0709": {
+     "windows": 22202,
+     "ghost": {
+      "n": 17686,
+      "of": 22202,
+      "share": 0.7965949013602378
+     },
+     "ghost_pseudo1": {
+      "n": 5062,
+      "of": 22202,
+      "share": 0.2279974777047113
+     },
+     "ghost_other_pseudonym": {
+      "n": 12624,
+      "of": 22202,
+      "share": 0.5685974236555266
+     },
+     "own_track": {
+      "n": 4516,
+      "of": 22202,
+      "share": 0.2034050986397622
+     },
+     "sender_id_dependent": {
+      "n": 5052,
+      "of": 22202,
+      "share": 0.22754706783172687
+     }
+    },
+    "GridSybil_1416": {
+     "windows": 5885,
+     "ghost": {
+      "n": 4741,
+      "of": 5885,
+      "share": 0.805607476635514
+     },
+     "ghost_pseudo1": {
+      "n": 1117,
+      "of": 5885,
+      "share": 0.18980458793542906
+     },
+     "ghost_other_pseudonym": {
+      "n": 3624,
+      "of": 5885,
+      "share": 0.6158028887000849
+     },
+     "own_track": {
+      "n": 1144,
+      "of": 5885,
+      "share": 0.19439252336448598
+     },
+     "sender_id_dependent": {
+      "n": 1087,
+      "of": 5885,
+      "share": 0.18470688190314358
+     }
+    }
+   },
+   "per_n_messages": {
+    "1": {
+     "windows": 2358,
+     "ghost": {
+      "n": 1960,
+      "of": 2358,
+      "share": 0.8312128922815946
+     },
+     "own_track": {
+      "n": 398,
+      "of": 2358,
+      "share": 0.16878710771840544
+     }
+    },
+    "2": {
+     "windows": 1842,
+     "ghost": {
+      "n": 1506,
+      "of": 1842,
+      "share": 0.8175895765472313
+     },
+     "own_track": {
+      "n": 336,
+      "of": 1842,
+      "share": 0.18241042345276873
+     }
+    },
+    "3": {
+     "windows": 1522,
+     "ghost": {
+      "n": 1262,
+      "of": 1522,
+      "share": 0.8291721419185283
+     },
+     "own_track": {
+      "n": 260,
+      "of": 1522,
+      "share": 0.17082785808147175
+     }
+    },
+    ">=4": {
+     "windows": 22365,
+     "ghost": {
+      "n": 17699,
+      "of": 22365,
+      "share": 0.7913704448915716
+     },
+     "own_track": {
+      "n": 4666,
+      "of": 22365,
+      "share": 0.20862955510842834
+     }
+    }
+   }
+  },
+  "all_T32_benign_grid": {
+   "input": "all/T32_benign_grid",
+   "splits": [
+    "test"
+   ],
+   "flags_file": "baselinepaper/08-flairs/analysis/audit/ghost_flags_all_T32_benign_grid.npz",
+   "gridsybil_windows": 21652,
+   "ghost": {
+    "n": 17357,
+    "of": 21652,
+    "share": 0.8016349528911879
+   },
+   "ghost_pseudo1": {
+    "n": 4926,
+    "of": 21652,
+    "share": 0.2275078514686865
+   },
+   "ghost_other_pseudonym": {
+    "n": 12431,
+    "of": 21652,
+    "share": 0.5741271014225013
+   },
+   "own_track": {
+    "n": 4295,
+    "of": 21652,
+    "share": 0.19836504710881211
+   },
+   "sender_without_own_A16_trace_file": {
+    "n": 221,
+    "of": 21652,
+    "share": 0.010206909292444116
+   },
+   "message_weighted": {
+    "ghost": 0.800094558720646,
+    "own_track": 0.19990544127935395
+   },
+   "sender_id_dependent": {
+    "n": 4898,
+    "of": 21652,
+    "share": 0.22621466839091078
+   },
+   "sender_id_dependent_interleaved": {
+    "n": 4434,
+    "of": 21652,
+    "share": 0.20478477738777018
+   },
+   "sender_id_dependent_among_ghost": {
+    "n": 4898,
+    "of": 17357,
+    "share": 0.2821916229763208
+   },
+   "sender_id_dependent_among_own_track": {
+    "n": 0,
+    "of": 4295,
+    "share": 0.0
+   },
+   "per_scenario": {
+    "GridSybil_0709": {
+     "windows": 16909,
+     "ghost": {
+      "n": 13493,
+      "of": 16909,
+      "share": 0.7979774084806908
+     },
+     "ghost_pseudo1": {
+      "n": 3975,
+      "of": 16909,
+      "share": 0.23508190904252174
+     },
+     "ghost_other_pseudonym": {
+      "n": 9518,
+      "of": 16909,
+      "share": 0.562895499438169
+     },
+     "own_track": {
+      "n": 3416,
+      "of": 16909,
+      "share": 0.20202259151930924
+     },
+     "sender_id_dependent": {
+      "n": 3965,
+      "of": 16909,
+      "share": 0.23449050801348395
+     }
+    },
+    "GridSybil_1416": {
+     "windows": 4743,
+     "ghost": {
+      "n": 3864,
+      "of": 4743,
+      "share": 0.814674256799494
+     },
+     "ghost_pseudo1": {
+      "n": 951,
+      "of": 4743,
+      "share": 0.20050600885515496
+     },
+     "ghost_other_pseudonym": {
+      "n": 2913,
+      "of": 4743,
+      "share": 0.614168247944339
+     },
+     "own_track": {
+      "n": 879,
+      "of": 4743,
+      "share": 0.18532574320050602
+     },
+     "sender_id_dependent": {
+      "n": 933,
+      "of": 4743,
+      "share": 0.19671094244149273
+     }
+    }
+   },
+   "per_n_messages": {
+    "1": {
+     "windows": 1781,
+     "ghost": {
+      "n": 1476,
+      "of": 1781,
+      "share": 0.8287478944413251
+     },
+     "own_track": {
+      "n": 305,
+      "of": 1781,
+      "share": 0.1712521055586749
+     }
+    },
+    "2": {
+     "windows": 1455,
+     "ghost": {
+      "n": 1197,
+      "of": 1455,
+      "share": 0.822680412371134
+     },
+     "own_track": {
+      "n": 258,
+      "of": 1455,
+      "share": 0.177319587628866
+     }
+    },
+    "3": {
+     "windows": 1171,
+     "ghost": {
+      "n": 963,
+      "of": 1171,
+      "share": 0.8223740392826644
+     },
+     "own_track": {
+      "n": 208,
+      "of": 1171,
+      "share": 0.1776259607173356
+     }
+    },
+    ">=4": {
+     "windows": 17245,
+     "ghost": {
+      "n": 13721,
+      "of": 17245,
+      "share": 0.7956509133082053
+     },
+     "own_track": {
+      "n": 3524,
+      "of": 17245,
+      "share": 0.20434908669179472
+     }
+    }
+   }
+  },
+  "benign_gridsybil_T64": {
+   "input": "benign_gridsybil/T64",
+   "splits": [
+    "test"
+   ],
+   "flags_file": "baselinepaper/08-flairs/analysis/audit/ghost_flags_benign_gridsybil_T64.npz",
+   "gridsybil_windows": 25685,
+   "ghost": {
+    "n": 20266,
+    "of": 25685,
+    "share": 0.7890208292777886
+   },
+   "ghost_pseudo1": {
+    "n": 5524,
+    "of": 25685,
+    "share": 0.21506715982090716
+   },
+   "ghost_other_pseudonym": {
+    "n": 14742,
+    "of": 25685,
+    "share": 0.5739536694568814
+   },
+   "own_track": {
+    "n": 5419,
+    "of": 25685,
+    "share": 0.2109791707222114
+   },
+   "sender_without_own_A16_trace_file": {
+    "n": 424,
+    "of": 25685,
+    "share": 0.016507689312828498
+   },
+   "message_weighted": {
+    "ghost": 0.7899789100160686,
+    "own_track": 0.21002108998393143
+   },
+   "sender_id_dependent": {
+    "n": 5494,
+    "of": 25685,
+    "share": 0.21389916293556552
+   },
+   "sender_id_dependent_interleaved": {
+    "n": 4887,
+    "of": 25685,
+    "share": 0.190266692622153
+   },
+   "sender_id_dependent_among_ghost": {
+    "n": 5494,
+    "of": 20266,
+    "share": 0.2710944438961808
+   },
+   "sender_id_dependent_among_own_track": {
+    "n": 0,
+    "of": 5419,
+    "share": 0.0
+   },
+   "per_scenario": {
+    "GridSybil_0709": {
+     "windows": 21527,
+     "ghost": {
+      "n": 17157,
+      "of": 21527,
+      "share": 0.7969991173874669
+     },
+     "ghost_pseudo1": {
+      "n": 4733,
+      "of": 21527,
+      "share": 0.21986342732382588
+     },
+     "ghost_other_pseudonym": {
+      "n": 12424,
+      "of": 21527,
+      "share": 0.577135690063641
+     },
+     "own_track": {
+      "n": 4370,
+      "of": 21527,
+      "share": 0.2030008826125331
+     },
+     "sender_id_dependent": {
+      "n": 4719,
+      "of": 21527,
+      "share": 0.21921308124680633
+     }
+    },
+    "GridSybil_1416": {
+     "windows": 4158,
+     "ghost": {
+      "n": 3109,
+      "of": 4158,
+      "share": 0.7477152477152477
+     },
+     "ghost_pseudo1": {
+      "n": 791,
+      "of": 4158,
+      "share": 0.19023569023569023
+     },
+     "ghost_other_pseudonym": {
+      "n": 2318,
+      "of": 4158,
+      "share": 0.5574795574795575
+     },
+     "own_track": {
+      "n": 1049,
+      "of": 4158,
+      "share": 0.2522847522847523
+     },
+     "sender_id_dependent": {
+      "n": 775,
+      "of": 4158,
+      "share": 0.18638768638768638
+     }
+    }
+   },
+   "per_n_messages": {
+    "1": {
+     "windows": 2062,
+     "ghost": {
+      "n": 1727,
+      "of": 2062,
+      "share": 0.8375363724539282
+     },
+     "own_track": {
+      "n": 335,
+      "of": 2062,
+      "share": 0.16246362754607177
+     }
+    },
+    "2": {
+     "windows": 1456,
+     "ghost": {
+      "n": 1195,
+      "of": 1456,
+      "share": 0.8207417582417582
+     },
+     "own_track": {
+      "n": 261,
+      "of": 1456,
+      "share": 0.17925824175824176
+     }
+    },
+    "3": {
+     "windows": 1380,
+     "ghost": {
+      "n": 1133,
+      "of": 1380,
+      "share": 0.8210144927536231
+     },
+     "own_track": {
+      "n": 247,
+      "of": 1380,
+      "share": 0.17898550724637682
+     }
+    },
+    ">=4": {
+     "windows": 20787,
+     "ghost": {
+      "n": 16211,
+      "of": 20787,
+      "share": 0.7798624140087554
+     },
+     "own_track": {
+      "n": 4576,
+      "of": 20787,
+      "share": 0.22013758599124453
+     }
+    }
+   }
+  },
+  "benign_gridsybil_T48_benign": {
+   "input": "benign_gridsybil/T48_benign",
+   "splits": [
+    "test_gridsybil"
+   ],
+   "flags_file": "baselinepaper/08-flairs/analysis/audit/ghost_flags_benign_gridsybil_T48_benign.npz",
+   "gridsybil_windows": 27064,
+   "ghost": {
+    "n": 21383,
+    "of": 27064,
+    "share": 0.7900901566656814
+   },
+   "ghost_pseudo1": {
+    "n": 6010,
+    "of": 27064,
+    "share": 0.22206621342004138
+   },
+   "ghost_other_pseudonym": {
+    "n": 15373,
+    "of": 27064,
+    "share": 0.56802394324564
+   },
+   "own_track": {
+    "n": 5681,
+    "of": 27064,
+    "share": 0.20990984333431864
+   },
+   "sender_without_own_A16_trace_file": {
+    "n": 445,
+    "of": 27064,
+    "share": 0.016442506650901568
+   },
+   "message_weighted": {
+    "ghost": 0.7899789100160686,
+    "own_track": 0.21002108998393143
+   },
+   "sender_id_dependent": {
+    "n": 5980,
+    "of": 27064,
+    "share": 0.22095772982559858
+   },
+   "sender_id_dependent_interleaved": {
+    "n": 5361,
+    "of": 27064,
+    "share": 0.19808601832692876
+   },
+   "sender_id_dependent_among_ghost": {
+    "n": 5980,
+    "of": 21383,
+    "share": 0.2796614132722256
+   },
+   "sender_id_dependent_among_own_track": {
+    "n": 0,
+    "of": 5681,
+    "share": 0.0
+   },
+   "per_scenario": {
+    "GridSybil_0709": {
+     "windows": 22654,
+     "ghost": {
+      "n": 18092,
+      "of": 22654,
+      "share": 0.7986227597775227
+     },
+     "ghost_pseudo1": {
+      "n": 5175,
+      "of": 22654,
+      "share": 0.22843647920896973
+     },
+     "ghost_other_pseudonym": {
+      "n": 12917,
+      "of": 22654,
+      "share": 0.570186280568553
+     },
+     "own_track": {
+      "n": 4562,
+      "of": 22654,
+      "share": 0.20137724022247727
+     },
+     "sender_id_dependent": {
+      "n": 5161,
+      "of": 22654,
+      "share": 0.22781848680144787
+     }
+    },
+    "GridSybil_1416": {
+     "windows": 4410,
+     "ghost": {
+      "n": 3291,
+      "of": 4410,
+      "share": 0.7462585034013606
+     },
+     "ghost_pseudo1": {
+      "n": 835,
+      "of": 4410,
+      "share": 0.1893424036281179
+     },
+     "ghost_other_pseudonym": {
+      "n": 2456,
+      "of": 4410,
+      "share": 0.5569160997732426
+     },
+     "own_track": {
+      "n": 1119,
+      "of": 4410,
+      "share": 0.2537414965986395
+     },
+     "sender_id_dependent": {
+      "n": 819,
+      "of": 4410,
+      "share": 0.18571428571428572
+     }
+    }
+   },
+   "per_n_messages": {
+    "1": {
+     "windows": 2106,
+     "ghost": {
+      "n": 1763,
+      "of": 2106,
+      "share": 0.8371320037986705
+     },
+     "own_track": {
+      "n": 343,
+      "of": 2106,
+      "share": 0.16286799620132952
+     }
+    },
+    "2": {
+     "windows": 1482,
+     "ghost": {
+      "n": 1212,
+      "of": 1482,
+      "share": 0.8178137651821862
+     },
+     "own_track": {
+      "n": 270,
+      "of": 1482,
+      "share": 0.18218623481781376
+     }
+    },
+    "3": {
+     "windows": 1415,
+     "ghost": {
+      "n": 1160,
+      "of": 1415,
+      "share": 0.8197879858657244
+     },
+     "own_track": {
+      "n": 255,
+      "of": 1415,
+      "share": 0.18021201413427562
+     }
+    },
+    ">=4": {
+     "windows": 22061,
+     "ghost": {
+      "n": 17248,
+      "of": 22061,
+      "share": 0.7818321925570011
+     },
+     "own_track": {
+      "n": 4813,
+      "of": 22061,
+      "share": 0.21816780744299896
+     }
+    }
+   }
+  }
+ }
+}

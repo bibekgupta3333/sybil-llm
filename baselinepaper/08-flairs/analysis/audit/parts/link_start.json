@@ -1,0 +1,642 @@
+{
+ "method": "Link-start audit at T = 32 (reviewer question 4).\n\nFor each class (benign, GridSybil, DataReplay, DoSRandom, DoSDisruptive) and n_messages bin (1, 2, 3, >=4):\n\n* share of windows whose first row is the first message of its link (``link_window_index == 0``);\n* share of windows whose row-0 ``log_dtau`` is missing. In ``src/data/prepared_data`` only the first message of a\n  link has no \u0394\u03c4 (``null``; asserted by the input builders), and the encoder inputs store it as 0 (= the train mean)\n  with no flag. The script measures it two ways: from the window index (exact) and from the stored row-0 value\n  (``log_dtau == 0.0``), which also shows how often a genuine \u0394\u03c4 is stored as exactly 0 (ambiguity);\n* share of windows that hold the whole link (first and only window of the link).\n\nInputs: ``all/T32_benign`` (benign train / val / test + the four attack test splits) and ``all/T32_benign_grid``\n(test). GridSybil rows are also split into ghost / own-track with ``ghost_flags_<input>.npz``.\n\nOutput: ``parts/link_start.json``.\n",
+ "inputs": {
+  "all_T32_benign": {
+   "input": "all/T32_benign",
+   "splits": {
+    "train": {
+     "Benign": {
+      "1": {
+       "windows": 26514,
+       "share_first_row_is_link_start": 0.8397073244323754,
+       "share_row0_dtau_missing": 0.8397073244323754,
+       "share_whole_link": 0.8397073244323754,
+       "share_row0_log_dtau_stored_as_0": 0.8397073244323754,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 22826,
+       "share_first_row_is_link_start": 0.8201612196617892,
+       "share_row0_dtau_missing": 0.8201612196617892,
+       "share_whole_link": 0.8201612196617892,
+       "share_row0_log_dtau_stored_as_0": 0.8201612196617892,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 19496,
+       "share_first_row_is_link_start": 0.8164238818219122,
+       "share_row0_dtau_missing": 0.8164238818219122,
+       "share_whole_link": 0.8164238818219122,
+       "share_row0_log_dtau_stored_as_0": 0.8164238818219122,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 433937,
+       "share_first_row_is_link_start": 0.7952398620076186,
+       "share_row0_dtau_missing": 0.7952398620076186,
+       "share_whole_link": 0.6363896141605809,
+       "share_row0_log_dtau_stored_as_0": 0.7952398620076186,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 502773,
+       "share_first_row_is_link_start": 0.7995377635632781,
+       "share_row0_dtau_missing": 0.7995377635632781,
+       "share_whole_link": 0.6624361292273053,
+       "share_row0_log_dtau_stored_as_0": 0.7995377635632781,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     }
+    },
+    "val": {
+     "Benign": {
+      "1": {
+       "windows": 3483,
+       "share_first_row_is_link_start": 0.8619006603502728,
+       "share_row0_dtau_missing": 0.8619006603502728,
+       "share_whole_link": 0.8619006603502728,
+       "share_row0_log_dtau_stored_as_0": 0.8619006603502728,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 3080,
+       "share_first_row_is_link_start": 0.8376623376623377,
+       "share_row0_dtau_missing": 0.8376623376623377,
+       "share_whole_link": 0.8376623376623377,
+       "share_row0_log_dtau_stored_as_0": 0.8376623376623377,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 2539,
+       "share_first_row_is_link_start": 0.8144938952343442,
+       "share_row0_dtau_missing": 0.8144938952343442,
+       "share_whole_link": 0.8144938952343442,
+       "share_row0_log_dtau_stored_as_0": 0.8144938952343442,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 56211,
+       "share_first_row_is_link_start": 0.7909128106598352,
+       "share_row0_dtau_missing": 0.7909128106598352,
+       "share_whole_link": 0.6306416893490598,
+       "share_row0_log_dtau_stored_as_0": 0.7909128106598352,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 65313,
+       "share_first_row_is_link_start": 0.7978197296097255,
+       "share_row0_dtau_missing": 0.7978197296097255,
+       "share_whole_link": 0.6598839434722031,
+       "share_row0_log_dtau_stored_as_0": 0.7978197296097255,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     }
+    },
+    "test": {
+     "Benign": {
+      "1": {
+       "windows": 3107,
+       "share_first_row_is_link_start": 0.8387512069520437,
+       "share_row0_dtau_missing": 0.8387512069520437,
+       "share_whole_link": 0.8387512069520437,
+       "share_row0_log_dtau_stored_as_0": 0.8387512069520437,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 2869,
+       "share_first_row_is_link_start": 0.8124782154060648,
+       "share_row0_dtau_missing": 0.8124782154060648,
+       "share_whole_link": 0.8124782154060648,
+       "share_row0_log_dtau_stored_as_0": 0.8124782154060648,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 2393,
+       "share_first_row_is_link_start": 0.8286669452569996,
+       "share_row0_dtau_missing": 0.8286669452569996,
+       "share_whole_link": 0.8286669452569996,
+       "share_row0_log_dtau_stored_as_0": 0.8286669452569996,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 51773,
+       "share_first_row_is_link_start": 0.7970950109130241,
+       "share_row0_dtau_missing": 0.7970950109130241,
+       "share_whole_link": 0.6358912946902826,
+       "share_row0_log_dtau_stored_as_0": 0.7970950109130241,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 60142,
+       "share_first_row_is_link_start": 0.8012370722623126,
+       "share_row0_dtau_missing": 0.8012370722623126,
+       "share_whole_link": 0.6624654983206412,
+       "share_row0_log_dtau_stored_as_0": 0.8012370722623126,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     }
+    },
+    "test_gridsybil": {
+     "GridSybil": {
+      "1": {
+       "windows": 2358,
+       "share_first_row_is_link_start": 0.9105173876166243,
+       "share_row0_dtau_missing": 0.9105173876166243,
+       "share_whole_link": 0.9105173876166243,
+       "share_row0_log_dtau_stored_as_0": 0.9105173876166243,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 1842,
+       "share_first_row_is_link_start": 0.8990228013029316,
+       "share_row0_dtau_missing": 0.8990228013029316,
+       "share_whole_link": 0.8990228013029316,
+       "share_row0_log_dtau_stored_as_0": 0.8990228013029316,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 1522,
+       "share_first_row_is_link_start": 0.9113009198423128,
+       "share_row0_dtau_missing": 0.9113009198423128,
+       "share_whole_link": 0.9113009198423128,
+       "share_row0_log_dtau_stored_as_0": 0.9113009198423128,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 22365,
+       "share_first_row_is_link_start": 0.8037558685446009,
+       "share_row0_dtau_missing": 0.8037558685446009,
+       "share_whole_link": 0.6542812430136373,
+       "share_row0_log_dtau_stored_as_0": 0.8037558685446009,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 28087,
+       "share_first_row_is_link_start": 0.8247943888631751,
+       "share_row0_dtau_missing": 0.8247943888631751,
+       "share_whole_link": 0.7057713532951188,
+       "share_row0_log_dtau_stored_as_0": 0.8247943888631751,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     },
+     "GridSybil:ghost": {
+      "1": {
+       "windows": 1960,
+       "share_first_row_is_link_start": 0.9132653061224489,
+       "share_row0_dtau_missing": 0.9132653061224489,
+       "share_whole_link": 0.9132653061224489,
+       "share_row0_log_dtau_stored_as_0": 0.9132653061224489,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 1506,
+       "share_first_row_is_link_start": 0.9030544488711819,
+       "share_row0_dtau_missing": 0.9030544488711819,
+       "share_whole_link": 0.9030544488711819,
+       "share_row0_log_dtau_stored_as_0": 0.9030544488711819,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 1262,
+       "share_first_row_is_link_start": 0.9167987321711569,
+       "share_row0_dtau_missing": 0.9167987321711569,
+       "share_whole_link": 0.9167987321711569,
+       "share_row0_log_dtau_stored_as_0": 0.9167987321711569,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 17699,
+       "share_first_row_is_link_start": 0.7945646646703204,
+       "share_row0_dtau_missing": 0.7945646646703204,
+       "share_whole_link": 0.6427481778631561,
+       "share_row0_log_dtau_stored_as_0": 0.7945646646703204,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 22427,
+       "share_first_row_is_link_start": 0.8191019752976323,
+       "share_row0_dtau_missing": 0.8191019752976323,
+       "share_whole_link": 0.6992910331297097,
+       "share_row0_log_dtau_stored_as_0": 0.8191019752976323,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     },
+     "GridSybil:own_track": {
+      "1": {
+       "windows": 398,
+       "share_first_row_is_link_start": 0.8969849246231156,
+       "share_row0_dtau_missing": 0.8969849246231156,
+       "share_whole_link": 0.8969849246231156,
+       "share_row0_log_dtau_stored_as_0": 0.8969849246231156,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 336,
+       "share_first_row_is_link_start": 0.8809523809523809,
+       "share_row0_dtau_missing": 0.8809523809523809,
+       "share_whole_link": 0.8809523809523809,
+       "share_row0_log_dtau_stored_as_0": 0.8809523809523809,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 260,
+       "share_first_row_is_link_start": 0.8846153846153846,
+       "share_row0_dtau_missing": 0.8846153846153846,
+       "share_whole_link": 0.8846153846153846,
+       "share_row0_log_dtau_stored_as_0": 0.8846153846153846,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 4666,
+       "share_first_row_is_link_start": 0.8386198028289755,
+       "share_row0_dtau_missing": 0.8386198028289755,
+       "share_whole_link": 0.6980282897556794,
+       "share_row0_log_dtau_stored_as_0": 0.8386198028289755,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 5660,
+       "share_first_row_is_link_start": 0.8473498233215547,
+       "share_row0_dtau_missing": 0.8473498233215547,
+       "share_whole_link": 0.7314487632508834,
+       "share_row0_log_dtau_stored_as_0": 0.8473498233215547,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     }
+    },
+    "test_datareplay": {
+     "DataReplaySybil": {
+      "1": {
+       "windows": 53530,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 16393,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 2477,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 3883,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 76283,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     }
+    },
+    "test_dosrandom": {
+     "DoSRandomSybil": {
+      "1": {
+       "windows": 177476,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 17582,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 4253,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 523,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 199834,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     }
+    },
+    "test_dosdisruptive": {
+     "DoSDisruptiveSybil": {
+      "1": {
+       "windows": 177460,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 17591,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 4251,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 524,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 199826,
+       "share_first_row_is_link_start": 1.0,
+       "share_row0_dtau_missing": 1.0,
+       "share_whole_link": 1.0,
+       "share_row0_log_dtau_stored_as_0": 1.0,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     }
+    }
+   }
+  },
+  "all_T32_benign_grid": {
+   "input": "all/T32_benign_grid",
+   "splits": {
+    "test": {
+     "Benign": {
+      "1": {
+       "windows": 2247,
+       "share_first_row_is_link_start": 0.8331108144192256,
+       "share_row0_dtau_missing": 0.8331108144192256,
+       "share_whole_link": 0.8331108144192256,
+       "share_row0_log_dtau_stored_as_0": 0.8331108144192256,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 2180,
+       "share_first_row_is_link_start": 0.8073394495412844,
+       "share_row0_dtau_missing": 0.8073394495412844,
+       "share_whole_link": 0.8073394495412844,
+       "share_row0_log_dtau_stored_as_0": 0.8073394495412844,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 1751,
+       "share_first_row_is_link_start": 0.8338092518560822,
+       "share_row0_dtau_missing": 0.8338092518560822,
+       "share_whole_link": 0.8338092518560822,
+       "share_row0_log_dtau_stored_as_0": 0.8338092518560822,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 39270,
+       "share_first_row_is_link_start": 0.7951107715813598,
+       "share_row0_dtau_missing": 0.7951107715813598,
+       "share_whole_link": 0.6340972752737458,
+       "share_row0_log_dtau_stored_as_0": 0.7951107715813598,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 45448,
+       "share_first_row_is_link_start": 0.7990670656574547,
+       "share_row0_dtau_missing": 0.7990670656574547,
+       "share_whole_link": 0.6599410315085372,
+       "share_row0_log_dtau_stored_as_0": 0.7990670656574547,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     },
+     "GridSybil": {
+      "1": {
+       "windows": 1781,
+       "share_first_row_is_link_start": 0.9101628298708591,
+       "share_row0_dtau_missing": 0.9101628298708591,
+       "share_whole_link": 0.9101628298708591,
+       "share_row0_log_dtau_stored_as_0": 0.9101628298708591,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 1455,
+       "share_first_row_is_link_start": 0.9085910652920962,
+       "share_row0_dtau_missing": 0.9085910652920962,
+       "share_whole_link": 0.9085910652920962,
+       "share_row0_log_dtau_stored_as_0": 0.9085910652920962,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 1171,
+       "share_first_row_is_link_start": 0.9146029035012809,
+       "share_row0_dtau_missing": 0.9146029035012809,
+       "share_whole_link": 0.9146029035012809,
+       "share_row0_log_dtau_stored_as_0": 0.9146029035012809,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 17245,
+       "share_first_row_is_link_start": 0.7986082922586257,
+       "share_row0_dtau_missing": 0.7986082922586257,
+       "share_whole_link": 0.6490576978834445,
+       "share_row0_log_dtau_stored_as_0": 0.7986082922586257,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 21652,
+       "share_first_row_is_link_start": 0.8214483650471088,
+       "share_row0_dtau_missing": 0.8214483650471088,
+       "share_whole_link": 0.7023369665619804,
+       "share_row0_log_dtau_stored_as_0": 0.8214483650471088,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     },
+     "GridSybil:ghost": {
+      "1": {
+       "windows": 1476,
+       "share_first_row_is_link_start": 0.9159891598915989,
+       "share_row0_dtau_missing": 0.9159891598915989,
+       "share_whole_link": 0.9159891598915989,
+       "share_row0_log_dtau_stored_as_0": 0.9159891598915989,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 1197,
+       "share_first_row_is_link_start": 0.9114452798663325,
+       "share_row0_dtau_missing": 0.9114452798663325,
+       "share_whole_link": 0.9114452798663325,
+       "share_row0_log_dtau_stored_as_0": 0.9114452798663325,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 963,
+       "share_first_row_is_link_start": 0.9169262720664589,
+       "share_row0_dtau_missing": 0.9169262720664589,
+       "share_whole_link": 0.9169262720664589,
+       "share_row0_log_dtau_stored_as_0": 0.9169262720664589,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 13721,
+       "share_first_row_is_link_start": 0.7883536185409227,
+       "share_row0_dtau_missing": 0.7883536185409227,
+       "share_whole_link": 0.6363967640842504,
+       "share_row0_log_dtau_stored_as_0": 0.7883536185409227,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 17357,
+       "share_first_row_is_link_start": 0.814829751685199,
+       "share_row0_dtau_missing": 0.814829751685199,
+       "share_whole_link": 0.694705306216512,
+       "share_row0_log_dtau_stored_as_0": 0.814829751685199,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     },
+     "GridSybil:own_track": {
+      "1": {
+       "windows": 305,
+       "share_first_row_is_link_start": 0.8819672131147541,
+       "share_row0_dtau_missing": 0.8819672131147541,
+       "share_whole_link": 0.8819672131147541,
+       "share_row0_log_dtau_stored_as_0": 0.8819672131147541,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "2": {
+       "windows": 258,
+       "share_first_row_is_link_start": 0.8953488372093024,
+       "share_row0_dtau_missing": 0.8953488372093024,
+       "share_whole_link": 0.8953488372093024,
+       "share_row0_log_dtau_stored_as_0": 0.8953488372093024,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "3": {
+       "windows": 208,
+       "share_first_row_is_link_start": 0.9038461538461539,
+       "share_row0_dtau_missing": 0.9038461538461539,
+       "share_whole_link": 0.9038461538461539,
+       "share_row0_log_dtau_stored_as_0": 0.9038461538461539,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      ">=4": {
+       "windows": 3524,
+       "share_first_row_is_link_start": 0.8385357548240636,
+       "share_row0_dtau_missing": 0.8385357548240636,
+       "share_whole_link": 0.6983541430192962,
+       "share_row0_log_dtau_stored_as_0": 0.8385357548240636,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      },
+      "all": {
+       "windows": 4295,
+       "share_first_row_is_link_start": 0.8481955762514551,
+       "share_row0_dtau_missing": 0.8481955762514551,
+       "share_whole_link": 0.7331781140861466,
+       "share_row0_log_dtau_stored_as_0": 0.8481955762514551,
+       "row0_stored_0_but_not_link_start": 0,
+       "n_real_rows_mismatch": 0
+      }
+     }
+    }
+   }
+  }
+ }
+}

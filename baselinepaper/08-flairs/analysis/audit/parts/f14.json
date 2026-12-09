@@ -1,0 +1,903 @@
+{
+ "method": "Cross-family near-copy audit (F14) on the splits actually used at T <= 32 (reviewer question 3).\n\nThe four families of a scenario group replay the same traffic. Within a group the split key is\n``<group>:<sender vehicle>``, so the same vehicle id lands in one split across families. GridSybil_0709 is a separate\nre-simulation (2025) with different vehicle ids, so a GridSybil_0709 car can be a near-copy of a car with another id\nin the other 0709 families, and the two ids can fall in different splits.\n\nRule (the F14 rule of ``docs/plan/research-plan.md``): a test track A (one sender vehicle in one family and run) has a\nnear-copy when some train track B of another family of the same group and time window has\n\n* a start time within ``start_s`` (1 s) and a start position within ``start_m`` (10 m) of A's,\n* a time overlap covering at least ``min_cover`` (0.5) of A's samples, and\n* a median position gap over that overlap of at most ``gap_m`` (3 m; the 1 m variant is also reported).\n\nA relaxed variant (start within 30 s / 200 m, cover >= 0.3, same gap thresholds) is reported as a sensitivity check;\nthe earlier F14 figure for the T24 split (2.5-5.9% within 1 m, 8-10% within 3 m) is closer to the relaxed variant.\n\n\"Near-full copy\" = cover >= 0.9 and median gap <= 1 m. Tracks are true positions from the raw ground truth, using only\nmessages sent under the vehicle's own (k = 1) pseudonym (GridSybil_0709's ground truth also lists the ghost\nmessages). \"Train track\" = a (family, sender) pair that contributes windows to that input's train split; \"test track\"\n= one that contributes benign windows to its test split (plus, for the supervised input, GridSybil attacker tracks).\n\nOutputs: ``f14_flags_<input>__<rule>.npz`` (benign test window ids with flags) and ``parts/f14.json``.\n",
+ "rules": {
+  "strict": {
+   "start_s": 1.0,
+   "start_m": 10.0,
+   "min_cover": 0.5,
+   "gap_m": 3.0,
+   "strict_gap_m": 1.0,
+   "full_cover": 0.9
+  },
+  "relaxed": {
+   "start_s": 30.0,
+   "start_m": 200.0,
+   "min_cover": 0.3,
+   "gap_m": 3.0,
+   "strict_gap_m": 1.0,
+   "full_cover": 0.9
+  }
+ },
+ "inputs": {
+  "all_T32_benign__strict": {
+   "input": "all/T32_benign",
+   "train_split": "train",
+   "test_splits": [
+    "test"
+   ],
+   "flags_file": "baselinepaper/08-flairs/analysis/audit/f14_flags_all_T32_benign__strict.npz",
+   "benign_test_windows": 60142,
+   "benign_test_windows_near_copy_3m": 1456,
+   "benign_test_windows_near_copy_1m": 643,
+   "by_scenario_and_label": {
+    "DataReplaySybil_0709|Benign": {
+     "test_tracks": 276,
+     "test_windows": 11834,
+     "tracks_without_ground_truth": 5,
+     "near_copy_3m": {
+      "tracks": 8,
+      "track_share": 0.028985507246376812,
+      "windows": 374,
+      "window_share": 0.03160385330403921
+     },
+     "near_copy_1m": {
+      "tracks": 4,
+      "track_share": 0.014492753623188406,
+      "windows": 208,
+      "window_share": 0.01757647456481325
+     },
+     "near_copy_near_full": {
+      "tracks": 3,
+      "track_share": 0.010869565217391304,
+      "windows": 189,
+      "window_share": 0.01597093121514281
+     }
+    },
+    "DataReplaySybil_1416|Benign": {
+     "test_tracks": 120,
+     "test_windows": 3028,
+     "tracks_without_ground_truth": 2,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "DoSDisruptiveSybil_0709|Benign": {
+     "test_tracks": 276,
+     "test_windows": 11857,
+     "tracks_without_ground_truth": 5,
+     "near_copy_3m": {
+      "tracks": 8,
+      "track_share": 0.028985507246376812,
+      "windows": 477,
+      "window_share": 0.04022940035422114
+     },
+     "near_copy_1m": {
+      "tracks": 3,
+      "track_share": 0.010869565217391304,
+      "windows": 171,
+      "window_share": 0.014421860504343426
+     },
+     "near_copy_near_full": {
+      "tracks": 2,
+      "track_share": 0.007246376811594203,
+      "windows": 154,
+      "window_share": 0.01298810829046133
+     }
+    },
+    "DoSDisruptiveSybil_1416|Benign": {
+     "test_tracks": 120,
+     "test_windows": 3024,
+     "tracks_without_ground_truth": 2,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "DoSRandomSybil_0709|Benign": {
+     "test_tracks": 276,
+     "test_windows": 11857,
+     "tracks_without_ground_truth": 5,
+     "near_copy_3m": {
+      "tracks": 7,
+      "track_share": 0.025362318840579712,
+      "windows": 380,
+      "window_share": 0.032048578898540944
+     },
+     "near_copy_1m": {
+      "tracks": 3,
+      "track_share": 0.010869565217391304,
+      "windows": 171,
+      "window_share": 0.014421860504343426
+     },
+     "near_copy_near_full": {
+      "tracks": 2,
+      "track_share": 0.007246376811594203,
+      "windows": 154,
+      "window_share": 0.01298810829046133
+     }
+    },
+    "DoSRandomSybil_1416|Benign": {
+     "test_tracks": 120,
+     "test_windows": 3024,
+     "tracks_without_ground_truth": 2,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "GridSybil_0709|Benign": {
+     "test_tracks": 286,
+     "test_windows": 12490,
+     "tracks_without_ground_truth": 6,
+     "near_copy_3m": {
+      "tracks": 6,
+      "track_share": 0.02097902097902098,
+      "windows": 225,
+      "window_share": 0.018014411529223378
+     },
+     "near_copy_1m": {
+      "tracks": 3,
+      "track_share": 0.01048951048951049,
+      "windows": 93,
+      "window_share": 0.00744595676541233
+     },
+     "near_copy_near_full": {
+      "tracks": 2,
+      "track_share": 0.006993006993006993,
+      "windows": 67,
+      "window_share": 0.005364291433146517
+     }
+    },
+    "GridSybil_1416|Benign": {
+     "test_tracks": 120,
+     "test_windows": 3028,
+     "tracks_without_ground_truth": 2,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    }
+   }
+  },
+  "all_T32_benign_grid__strict": {
+   "input": "all/T32_benign_grid",
+   "train_split": "train",
+   "test_splits": [
+    "test"
+   ],
+   "flags_file": "baselinepaper/08-flairs/analysis/audit/f14_flags_all_T32_benign_grid__strict.npz",
+   "benign_test_windows": 45448,
+   "benign_test_windows_near_copy_3m": 1581,
+   "benign_test_windows_near_copy_1m": 675,
+   "by_scenario_and_label": {
+    "DataReplaySybil_0709|Benign": {
+     "test_tracks": 207,
+     "test_windows": 8799,
+     "tracks_without_ground_truth": 4,
+     "near_copy_3m": {
+      "tracks": 9,
+      "track_share": 0.043478260869565216,
+      "windows": 411,
+      "window_share": 0.04670985339243096
+     },
+     "near_copy_1m": {
+      "tracks": 4,
+      "track_share": 0.01932367149758454,
+      "windows": 210,
+      "window_share": 0.02386634844868735
+     },
+     "near_copy_near_full": {
+      "tracks": 3,
+      "track_share": 0.014492753623188406,
+      "windows": 178,
+      "window_share": 0.020229571542220708
+     }
+    },
+    "DataReplaySybil_1416|Benign": {
+     "test_tracks": 90,
+     "test_windows": 2351,
+     "tracks_without_ground_truth": 1,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "DoSDisruptiveSybil_0709|Benign": {
+     "test_tracks": 207,
+     "test_windows": 8821,
+     "tracks_without_ground_truth": 4,
+     "near_copy_3m": {
+      "tracks": 10,
+      "track_share": 0.04830917874396135,
+      "windows": 569,
+      "window_share": 0.064505158145335
+     },
+     "near_copy_1m": {
+      "tracks": 3,
+      "track_share": 0.014492753623188406,
+      "windows": 186,
+      "window_share": 0.021086044666137626
+     },
+     "near_copy_near_full": {
+      "tracks": 2,
+      "track_share": 0.00966183574879227,
+      "windows": 154,
+      "window_share": 0.017458338056909647
+     }
+    },
+    "DoSDisruptiveSybil_1416|Benign": {
+     "test_tracks": 90,
+     "test_windows": 2347,
+     "tracks_without_ground_truth": 1,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "DoSRandomSybil_0709|Benign": {
+     "test_tracks": 207,
+     "test_windows": 8821,
+     "tracks_without_ground_truth": 4,
+     "near_copy_3m": {
+      "tracks": 9,
+      "track_share": 0.043478260869565216,
+      "windows": 472,
+      "window_share": 0.053508672486112685
+     },
+     "near_copy_1m": {
+      "tracks": 3,
+      "track_share": 0.014492753623188406,
+      "windows": 186,
+      "window_share": 0.021086044666137626
+     },
+     "near_copy_near_full": {
+      "tracks": 2,
+      "track_share": 0.00966183574879227,
+      "windows": 154,
+      "window_share": 0.017458338056909647
+     }
+    },
+    "DoSRandomSybil_1416|Benign": {
+     "test_tracks": 90,
+     "test_windows": 2347,
+     "tracks_without_ground_truth": 1,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "GridSybil_0709|Benign": {
+     "test_tracks": 217,
+     "test_windows": 9611,
+     "tracks_without_ground_truth": 6,
+     "near_copy_3m": {
+      "tracks": 4,
+      "track_share": 0.018433179723502304,
+      "windows": 129,
+      "window_share": 0.013422120486942045
+     },
+     "near_copy_1m": {
+      "tracks": 3,
+      "track_share": 0.013824884792626729,
+      "windows": 93,
+      "window_share": 0.009676412444074498
+     },
+     "near_copy_near_full": {
+      "tracks": 2,
+      "track_share": 0.009216589861751152,
+      "windows": 67,
+      "window_share": 0.006971178857559047
+     }
+    },
+    "GridSybil_0709|GridSybil": {
+     "test_tracks": 98,
+     "test_windows": 16909,
+     "tracks_without_ground_truth": 8,
+     "near_copy_3m": {
+      "tracks": 2,
+      "track_share": 0.02040816326530612,
+      "windows": 522,
+      "window_share": 0.030871133715772665
+     },
+     "near_copy_1m": {
+      "tracks": 1,
+      "track_share": 0.01020408163265306,
+      "windows": 462,
+      "window_share": 0.02732272754154592
+     },
+     "near_copy_near_full": {
+      "tracks": 1,
+      "track_share": 0.01020408163265306,
+      "windows": 462,
+      "window_share": 0.02732272754154592
+     }
+    },
+    "GridSybil_1416|Benign": {
+     "test_tracks": 90,
+     "test_windows": 2351,
+     "tracks_without_ground_truth": 1,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "GridSybil_1416|GridSybil": {
+     "test_tracks": 38,
+     "test_windows": 4743,
+     "tracks_without_ground_truth": 0,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    }
+   }
+  },
+  "all_T32_benign__relaxed": {
+   "input": "all/T32_benign",
+   "train_split": "train",
+   "test_splits": [
+    "test"
+   ],
+   "flags_file": "baselinepaper/08-flairs/analysis/audit/f14_flags_all_T32_benign__relaxed.npz",
+   "benign_test_windows": 60142,
+   "benign_test_windows_near_copy_3m": 3369,
+   "benign_test_windows_near_copy_1m": 1361,
+   "by_scenario_and_label": {
+    "DataReplaySybil_0709|Benign": {
+     "test_tracks": 276,
+     "test_windows": 11834,
+     "tracks_without_ground_truth": 5,
+     "near_copy_3m": {
+      "tracks": 16,
+      "track_share": 0.057971014492753624,
+      "windows": 883,
+      "window_share": 0.07461551461889471
+     },
+     "near_copy_1m": {
+      "tracks": 7,
+      "track_share": 0.025362318840579712,
+      "windows": 356,
+      "window_share": 0.03008281223593037
+     },
+     "near_copy_near_full": {
+      "tracks": 6,
+      "track_share": 0.021739130434782608,
+      "windows": 337,
+      "window_share": 0.02847726888625993
+     }
+    },
+    "DataReplaySybil_1416|Benign": {
+     "test_tracks": 120,
+     "test_windows": 3028,
+     "tracks_without_ground_truth": 2,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "DoSDisruptiveSybil_0709|Benign": {
+     "test_tracks": 276,
+     "test_windows": 11857,
+     "tracks_without_ground_truth": 5,
+     "near_copy_3m": {
+      "tracks": 16,
+      "track_share": 0.057971014492753624,
+      "windows": 915,
+      "window_share": 0.0771696044530657
+     },
+     "near_copy_1m": {
+      "tracks": 7,
+      "track_share": 0.025362318840579712,
+      "windows": 356,
+      "window_share": 0.03002445812600152
+     },
+     "near_copy_near_full": {
+      "tracks": 5,
+      "track_share": 0.018115942028985508,
+      "windows": 301,
+      "window_share": 0.025385848022265328
+     }
+    },
+    "DoSDisruptiveSybil_1416|Benign": {
+     "test_tracks": 120,
+     "test_windows": 3024,
+     "tracks_without_ground_truth": 2,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "DoSRandomSybil_0709|Benign": {
+     "test_tracks": 276,
+     "test_windows": 11857,
+     "tracks_without_ground_truth": 5,
+     "near_copy_3m": {
+      "tracks": 16,
+      "track_share": 0.057971014492753624,
+      "windows": 928,
+      "window_share": 0.0782660032048579
+     },
+     "near_copy_1m": {
+      "tracks": 7,
+      "track_share": 0.025362318840579712,
+      "windows": 356,
+      "window_share": 0.03002445812600152
+     },
+     "near_copy_near_full": {
+      "tracks": 5,
+      "track_share": 0.018115942028985508,
+      "windows": 301,
+      "window_share": 0.025385848022265328
+     }
+    },
+    "DoSRandomSybil_1416|Benign": {
+     "test_tracks": 120,
+     "test_windows": 3024,
+     "tracks_without_ground_truth": 2,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "GridSybil_0709|Benign": {
+     "test_tracks": 286,
+     "test_windows": 12490,
+     "tracks_without_ground_truth": 6,
+     "near_copy_3m": {
+      "tracks": 17,
+      "track_share": 0.05944055944055944,
+      "windows": 643,
+      "window_share": 0.051481184947958364
+     },
+     "near_copy_1m": {
+      "tracks": 9,
+      "track_share": 0.03146853146853147,
+      "windows": 293,
+      "window_share": 0.02345876701361089
+     },
+     "near_copy_near_full": {
+      "tracks": 4,
+      "track_share": 0.013986013986013986,
+      "windows": 122,
+      "window_share": 0.00976781425140112
+     }
+    },
+    "GridSybil_1416|Benign": {
+     "test_tracks": 120,
+     "test_windows": 3028,
+     "tracks_without_ground_truth": 2,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    }
+   }
+  },
+  "all_T32_benign_grid__relaxed": {
+   "input": "all/T32_benign_grid",
+   "train_split": "train",
+   "test_splits": [
+    "test"
+   ],
+   "flags_file": "baselinepaper/08-flairs/analysis/audit/f14_flags_all_T32_benign_grid__relaxed.npz",
+   "benign_test_windows": 45448,
+   "benign_test_windows_near_copy_3m": 3125,
+   "benign_test_windows_near_copy_1m": 1103,
+   "by_scenario_and_label": {
+    "DataReplaySybil_0709|Benign": {
+     "test_tracks": 207,
+     "test_windows": 8799,
+     "tracks_without_ground_truth": 4,
+     "near_copy_3m": {
+      "tracks": 15,
+      "track_share": 0.07246376811594203,
+      "windows": 771,
+      "window_share": 0.0876235935901807
+     },
+     "near_copy_1m": {
+      "tracks": 5,
+      "track_share": 0.024154589371980676,
+      "windows": 308,
+      "window_share": 0.035003977724741446
+     },
+     "near_copy_near_full": {
+      "tracks": 4,
+      "track_share": 0.01932367149758454,
+      "windows": 276,
+      "window_share": 0.03136720081827481
+     }
+    },
+    "DataReplaySybil_1416|Benign": {
+     "test_tracks": 90,
+     "test_windows": 2351,
+     "tracks_without_ground_truth": 1,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "DoSDisruptiveSybil_0709|Benign": {
+     "test_tracks": 207,
+     "test_windows": 8821,
+     "tracks_without_ground_truth": 4,
+     "near_copy_3m": {
+      "tracks": 16,
+      "track_share": 0.07729468599033816,
+      "windows": 930,
+      "window_share": 0.10543022333068813
+     },
+     "near_copy_1m": {
+      "tracks": 4,
+      "track_share": 0.01932367149758454,
+      "windows": 284,
+      "window_share": 0.03219589615689831
+     },
+     "near_copy_near_full": {
+      "tracks": 3,
+      "track_share": 0.014492753623188406,
+      "windows": 252,
+      "window_share": 0.028568189547670333
+     }
+    },
+    "DoSDisruptiveSybil_1416|Benign": {
+     "test_tracks": 90,
+     "test_windows": 2347,
+     "tracks_without_ground_truth": 1,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "DoSRandomSybil_0709|Benign": {
+     "test_tracks": 207,
+     "test_windows": 8821,
+     "tracks_without_ground_truth": 4,
+     "near_copy_3m": {
+      "tracks": 16,
+      "track_share": 0.07729468599033816,
+      "windows": 943,
+      "window_share": 0.106903979140687
+     },
+     "near_copy_1m": {
+      "tracks": 4,
+      "track_share": 0.01932367149758454,
+      "windows": 284,
+      "window_share": 0.03219589615689831
+     },
+     "near_copy_near_full": {
+      "tracks": 3,
+      "track_share": 0.014492753623188406,
+      "windows": 252,
+      "window_share": 0.028568189547670333
+     }
+    },
+    "DoSRandomSybil_1416|Benign": {
+     "test_tracks": 90,
+     "test_windows": 2347,
+     "tracks_without_ground_truth": 1,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "GridSybil_0709|Benign": {
+     "test_tracks": 217,
+     "test_windows": 9611,
+     "tracks_without_ground_truth": 6,
+     "near_copy_3m": {
+      "tracks": 13,
+      "track_share": 0.059907834101382486,
+      "windows": 481,
+      "window_share": 0.05004682135053584
+     },
+     "near_copy_1m": {
+      "tracks": 7,
+      "track_share": 0.03225806451612903,
+      "windows": 227,
+      "window_share": 0.02361877015919259
+     },
+     "near_copy_near_full": {
+      "tracks": 4,
+      "track_share": 0.018433179723502304,
+      "windows": 122,
+      "window_share": 0.012693788367495578
+     }
+    },
+    "GridSybil_0709|GridSybil": {
+     "test_tracks": 98,
+     "test_windows": 16909,
+     "tracks_without_ground_truth": 8,
+     "near_copy_3m": {
+      "tracks": 4,
+      "track_share": 0.04081632653061224,
+      "windows": 938,
+      "window_share": 0.055473416523744754
+     },
+     "near_copy_1m": {
+      "tracks": 2,
+      "track_share": 0.02040816326530612,
+      "windows": 690,
+      "window_share": 0.04080667100360755
+     },
+     "near_copy_near_full": {
+      "tracks": 2,
+      "track_share": 0.02040816326530612,
+      "windows": 690,
+      "window_share": 0.04080667100360755
+     }
+    },
+    "GridSybil_1416|Benign": {
+     "test_tracks": 90,
+     "test_windows": 2351,
+     "tracks_without_ground_truth": 1,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    },
+    "GridSybil_1416|GridSybil": {
+     "test_tracks": 38,
+     "test_windows": 4743,
+     "tracks_without_ground_truth": 0,
+     "near_copy_3m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_1m": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     },
+     "near_copy_near_full": {
+      "tracks": 0,
+      "track_share": 0.0,
+      "windows": 0,
+      "window_share": 0.0
+     }
+    }
+   }
+  }
+ }
+}

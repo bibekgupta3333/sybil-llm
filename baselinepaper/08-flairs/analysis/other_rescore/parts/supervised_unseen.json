@@ -1,0 +1,1552 @@
+{
+ "model": "task/autoencoder_st_t32/runs/seed{0..3}/best.pt via task.autoencoder_st_t32.trainer.Trainer (from_checkpoint, predict), CPU",
+ "renormalisation": {
+  "rule": "all/T32_benign normalisation -> all/T32_benign_grid normalisation (real rows; missing first log_dtau kept 0).",
+  "verification": {
+   "shared_windows": 45448,
+   "masks_equal": true,
+   "padding_rows_zero": true,
+   "max_abs_diff": 0.00010697975158691087,
+   "max_abs_diff_per_feature": [
+    9.469146728513511e-05,
+    9.024715423588958e-05,
+    9.993648529049715e-05,
+    0.0001000259399415171,
+    0.00010697975158691087,
+    0.00010667285919185865,
+    9.984264373774643e-05,
+    9.975624084473944e-05,
+    9.735012054445935e-05,
+    9.859828948965976e-05,
+    6.771302223207432e-05,
+    0.00010002875328063432,
+    7.682914733875279e-05
+   ],
+   "share_real_values_within_1e-4": 0.9994203166351218,
+   "rounding_bound_per_feature": [
+    9.490282705143293e-05,
+    9.056408682401579e-05,
+    9.997529884156283e-05,
+    0.00010019237744591243,
+    0.0001070869411463396,
+    0.00010690826303815742,
+    0.00010003655196976986,
+    9.996333157881928e-05,
+    9.772424615520953e-05,
+    9.885545641407967e-05,
+    6.777189897285498e-05,
+    0.00010021640762505853,
+    8.136695428952252e-05
+   ],
+   "all_within_rounding_bound": true,
+   "note": "both inputs store 4 decimals; converting a 4-dp value with std_benign / std_grid adds up to 0.5e-4 * std_benign / std_grid, so the exact-arithmetic bound is 0.5e-4 * (1 + std_benign / std_grid) per feature"
+  },
+  "log_dtau_audit": {
+   "T32_benign/test": {
+    "windows": 60142,
+    "link_start_windows": 48188,
+    "link_start_row0_log_dtau_exactly_0": 48188,
+    "non_start_row0_log_dtau_exactly_0": 0,
+    "non_start_windows": 11954
+   },
+   "T32_benign/test_datareplay": {
+    "windows": 76283,
+    "link_start_windows": 76283,
+    "link_start_row0_log_dtau_exactly_0": 76283,
+    "non_start_row0_log_dtau_exactly_0": 0,
+    "non_start_windows": 0
+   },
+   "T32_benign/test_dosrandom": {
+    "windows": 199834,
+    "link_start_windows": 199834,
+    "link_start_row0_log_dtau_exactly_0": 199834,
+    "non_start_row0_log_dtau_exactly_0": 0,
+    "non_start_windows": 0
+   },
+   "T32_benign/test_dosdisruptive": {
+    "windows": 199826,
+    "link_start_windows": 199826,
+    "link_start_row0_log_dtau_exactly_0": 199826,
+    "non_start_row0_log_dtau_exactly_0": 0,
+    "non_start_windows": 0
+   }
+  }
+ },
+ "overlap": {
+  "T32_benign_test_benign_windows": 60142,
+  "of_which_in_T32_benign_grid_train": 0,
+  "of_which_in_T32_benign_grid_test": 45448,
+  "attack_vehicles_in_grid_train": {
+   "DataReplay": {
+    "vehicles": 173,
+    "in_grid_train": 0
+   },
+   "DoSRandom": {
+    "vehicles": 173,
+    "in_grid_train": 0
+   },
+   "DoSDisruptive": {
+    "vehicles": 173,
+    "in_grid_train": 0
+   }
+  },
+  "attack_window_ids_in_grid_train": {
+   "DataReplay": 0,
+   "DoSRandom": 0,
+   "DoSDisruptive": 0
+  }
+ },
+ "summary": {
+  "grid_test_benign (primary)|DataReplay|prob|raw": {
+   "n": 4,
+   "mean": 0.8493317591401739,
+   "sd": 0.01744685937202701,
+   "per_seed": [
+    0.8750933463863103,
+    0.8368769833267746,
+    0.8443904095832683,
+    0.8409662972643421
+   ]
+  },
+  "grid_test_benign (primary)|DataReplay|prob|length_matched": {
+   "n": 4,
+   "mean": 0.6078209515045463,
+   "sd": 0.023245186734965295,
+   "per_seed": [
+    0.6154256980523278,
+    0.6113865095366223,
+    0.6295129223463805,
+    0.5749586760828543
+   ]
+  },
+  "grid_test_benign (primary)|DataReplay|prob|length_start_matched": {
+   "n": 4,
+   "mean": 0.6174675149738293,
+   "sd": 0.027386073328229645,
+   "per_seed": [
+    0.630703636996747,
+    0.6200689420388692,
+    0.6407145446668704,
+    0.5783829361928307
+   ]
+  },
+  "grid_test_benign (primary)|DataReplay|prob|length_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DataReplay|prob|length_start_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DataReplay|error|raw": {
+   "n": 4,
+   "mean": 0.4337782161409136,
+   "sd": 0.007558478488559471,
+   "per_seed": [
+    0.4333066057654299,
+    0.44440444098386156,
+    0.42687134298387036,
+    0.43053047483049245
+   ]
+  },
+  "grid_test_benign (primary)|DataReplay|error|length_matched": {
+   "n": 4,
+   "mean": 0.4680525150325317,
+   "sd": 0.020810412285451423,
+   "per_seed": [
+    0.46557956035061604,
+    0.4925786160856611,
+    0.47199931835840647,
+    0.442052565335443
+   ]
+  },
+  "grid_test_benign (primary)|DataReplay|error|length_start_matched": {
+   "n": 4,
+   "mean": 0.4569460645009594,
+   "sd": 0.02190937300320983,
+   "per_seed": [
+    0.4521317686547641,
+    0.48317886553563827,
+    0.46203789413717017,
+    0.43043572967626503
+   ]
+  },
+  "grid_test_benign (primary)|DataReplay|error|length_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DataReplay|error|length_start_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DataReplay|length_only": 0.9529355210646,
+  "grid_test_benign (primary)|DoSRandom|prob|raw": {
+   "n": 4,
+   "mean": 0.7274280528900641,
+   "sd": 0.07084052925896565,
+   "per_seed": [
+    0.6352711461787708,
+    0.7084003336019203,
+    0.7861172733675234,
+    0.7799234584120416
+   ]
+  },
+  "grid_test_benign (primary)|DoSRandom|prob|length_matched": {
+   "n": 4,
+   "mean": 0.3325670074197482,
+   "sd": 0.18865883191927318,
+   "per_seed": [
+    0.1204214884445415,
+    0.23819842153139656,
+    0.5400912926879844,
+    0.4315568270150704
+   ]
+  },
+  "grid_test_benign (primary)|DoSRandom|prob|length_start_matched": {
+   "n": 4,
+   "mean": 0.3372395160471643,
+   "sd": 0.19159559558559303,
+   "per_seed": [
+    0.12456434444953714,
+    0.23949576485671123,
+    0.5522908249230333,
+    0.43260712995937545
+   ]
+  },
+  "grid_test_benign (primary)|DoSRandom|prob|length_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DoSRandom|prob|length_start_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DoSRandom|error|raw": {
+   "n": 4,
+   "mean": 0.9716894191779599,
+   "sd": 0.004623747533699699,
+   "per_seed": [
+    0.9757144132961639,
+    0.9679950459700067,
+    0.9673868694487645,
+    0.9756613479969046
+   ]
+  },
+  "grid_test_benign (primary)|DoSRandom|error|length_matched": {
+   "n": 4,
+   "mean": 0.9855583646531176,
+   "sd": 0.0016165423593206489,
+   "per_seed": [
+    0.9872546092627339,
+    0.984283918946136,
+    0.9840728647142737,
+    0.9866220656893268
+   ]
+  },
+  "grid_test_benign (primary)|DoSRandom|error|length_start_matched": {
+   "n": 4,
+   "mean": 0.9896228354176256,
+   "sd": 0.001413669608530387,
+   "per_seed": [
+    0.9912710548078357,
+    0.9885480361025624,
+    0.9883463882257957,
+    0.9903258625343088
+   ]
+  },
+  "grid_test_benign (primary)|DoSRandom|error|length_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DoSRandom|error|length_start_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DoSRandom|length_only": 0.9686955729495581,
+  "grid_test_benign (primary)|DoSDisruptive|prob|raw": {
+   "n": 4,
+   "mean": 0.8576539008047853,
+   "sd": 0.021516273100899763,
+   "per_seed": [
+    0.8806477937953529,
+    0.8460323384002065,
+    0.870139213786739,
+    0.833796257236843
+   ]
+  },
+  "grid_test_benign (primary)|DoSDisruptive|prob|length_matched": {
+   "n": 4,
+   "mean": 0.6084026006590089,
+   "sd": 0.062455258061855895,
+   "per_seed": [
+    0.5956612637727422,
+    0.6043764920276226,
+    0.6922278668397599,
+    0.5413447799959108
+   ]
+  },
+  "grid_test_benign (primary)|DoSDisruptive|prob|length_start_matched": {
+   "n": 4,
+   "mean": 0.6179201188642806,
+   "sd": 0.0671729677625497,
+   "per_seed": [
+    0.609541820537674,
+    0.6125183178541722,
+    0.7064872824881957,
+    0.5431330545770802
+   ]
+  },
+  "grid_test_benign (primary)|DoSDisruptive|prob|length_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DoSDisruptive|prob|length_start_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DoSDisruptive|error|raw": {
+   "n": 4,
+   "mean": 0.6321684631185371,
+   "sd": 0.01012808754422518,
+   "per_seed": [
+    0.642781427860193,
+    0.6327539214199085,
+    0.6184435408418067,
+    0.6346949623522403
+   ]
+  },
+  "grid_test_benign (primary)|DoSDisruptive|error|length_matched": {
+   "n": 4,
+   "mean": 0.6780744034120463,
+   "sd": 0.01557958144256355,
+   "per_seed": [
+    0.689316441614855,
+    0.6924277202223095,
+    0.6711165824210689,
+    0.6594368693899517
+   ]
+  },
+  "grid_test_benign (primary)|DoSDisruptive|error|length_start_matched": {
+   "n": 4,
+   "mean": 0.677103103470833,
+   "sd": 0.016042489099068035,
+   "per_seed": [
+    0.6866498636488041,
+    0.6932638155885599,
+    0.6709328565881951,
+    0.6575658780577732
+   ]
+  },
+  "grid_test_benign (primary)|DoSDisruptive|error|length_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DoSDisruptive|error|length_start_matched_coverage_min": 1.0,
+  "grid_test_benign (primary)|DoSDisruptive|length_only": 0.968693382577026,
+  "T32_benign_test_benign|DataReplay|prob|raw": {
+   "n": 4,
+   "mean": 0.8470729445364005,
+   "sd": 0.01752239031517886,
+   "per_seed": [
+    0.8727143448064419,
+    0.8333760320806646,
+    0.8426304512414057,
+    0.8395709500170895
+   ]
+  },
+  "T32_benign_test_benign|DataReplay|prob|length_matched": {
+   "n": 4,
+   "mean": 0.6104539070512861,
+   "sd": 0.02134176817336733,
+   "per_seed": [
+    0.613688924656118,
+    0.6147083929896797,
+    0.632300177974475,
+    0.5811181325848717
+   ]
+  },
+  "T32_benign_test_benign|DataReplay|prob|length_start_matched": {
+   "n": 4,
+   "mean": 0.6183476486579131,
+   "sd": 0.024452621545546976,
+   "per_seed": [
+    0.6282324767788238,
+    0.620405018008037,
+    0.6408418047562094,
+    0.5839112950885825
+   ]
+  },
+  "T32_benign_test_benign|DataReplay|prob|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DataReplay|prob|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DataReplay|error|raw": {
+   "n": 4,
+   "mean": 0.4342023284712554,
+   "sd": 0.0077547394376692984,
+   "per_seed": [
+    0.4334414567074433,
+    0.44520004387555373,
+    0.4272835181618745,
+    0.4308842951401498
+   ]
+  },
+  "T32_benign_test_benign|DataReplay|error|length_matched": {
+   "n": 4,
+   "mean": 0.47066484895385696,
+   "sd": 0.021601025524706056,
+   "per_seed": [
+    0.464987303566229,
+    0.4965704071166546,
+    0.47623354315300337,
+    0.4448681419795408
+   ]
+  },
+  "T32_benign_test_benign|DataReplay|error|length_start_matched": {
+   "n": 4,
+   "mean": 0.4588840216708251,
+   "sd": 0.022220401334399103,
+   "per_seed": [
+    0.4518101602935459,
+    0.4855419890632048,
+    0.4653520941532858,
+    0.4328318431732639
+   ]
+  },
+  "T32_benign_test_benign|DataReplay|error|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DataReplay|error|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DataReplay|length_only": 0.9515067811234938,
+  "T32_benign_test_benign|DoSRandom|prob|raw": {
+   "n": 4,
+   "mean": 0.7247562424244866,
+   "sd": 0.0713788696813891,
+   "per_seed": [
+    0.6331361400718474,
+    0.7031925858227551,
+    0.7845350502278335,
+    0.7781611935755101
+   ]
+  },
+  "T32_benign_test_benign|DoSRandom|prob|length_matched": {
+   "n": 4,
+   "mean": 0.33477648097605706,
+   "sd": 0.19067334306178524,
+   "per_seed": [
+    0.12018302826283797,
+    0.23873164044741413,
+    0.5427546026601725,
+    0.43743665253380365
+   ]
+  },
+  "T32_benign_test_benign|DoSRandom|prob|length_start_matched": {
+   "n": 4,
+   "mean": 0.3379793142789176,
+   "sd": 0.19314148573824075,
+   "per_seed": [
+    0.1236096891251255,
+    0.2379425681549626,
+    0.5522943665737625,
+    0.4380706332618198
+   ]
+  },
+  "T32_benign_test_benign|DoSRandom|prob|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DoSRandom|prob|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DoSRandom|error|raw": {
+   "n": 4,
+   "mean": 0.9721864625008981,
+   "sd": 0.004561741226265589,
+   "per_seed": [
+    0.9761866880537418,
+    0.9685142051561471,
+    0.9679673958456717,
+    0.9760775609480321
+   ]
+  },
+  "T32_benign_test_benign|DoSRandom|error|length_matched": {
+   "n": 4,
+   "mean": 0.9857320642487377,
+   "sd": 0.0014603445067402937,
+   "per_seed": [
+    0.9872724836211594,
+    0.9845022505459837,
+    0.9844667508942079,
+    0.9866867719335998
+   ]
+  },
+  "T32_benign_test_benign|DoSRandom|error|length_start_matched": {
+   "n": 4,
+   "mean": 0.9898543648567483,
+   "sd": 0.001334108754741102,
+   "per_seed": [
+    0.9913856655004178,
+    0.988723471593396,
+    0.9887498453371013,
+    0.9905584769960777
+   ]
+  },
+  "T32_benign_test_benign|DoSRandom|error|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DoSRandom|error|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DoSRandom|length_only": 0.9674642102940453,
+  "T32_benign_test_benign|DoSDisruptive|prob|raw": {
+   "n": 4,
+   "mean": 0.855513817406232,
+   "sd": 0.021533693594860744,
+   "per_seed": [
+    0.8783445880280913,
+    0.8426653642611408,
+    0.8686189250368948,
+    0.8324263922988012
+   ]
+  },
+  "T32_benign_test_benign|DoSDisruptive|prob|length_matched": {
+   "n": 4,
+   "mean": 0.6111194769081795,
+   "sd": 0.06174839413823134,
+   "per_seed": [
+    0.5934632201178479,
+    0.6075212071760026,
+    0.6955302889394387,
+    0.5479631913994284
+   ]
+  },
+  "T32_benign_test_benign|DoSDisruptive|prob|length_start_matched": {
+   "n": 4,
+   "mean": 0.6185461611336484,
+   "sd": 0.06505732033014817,
+   "per_seed": [
+    0.606412519512067,
+    0.6121422597903384,
+    0.7063557160493369,
+    0.5492741491828511
+   ]
+  },
+  "T32_benign_test_benign|DoSDisruptive|prob|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DoSDisruptive|prob|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DoSDisruptive|error|raw": {
+   "n": 4,
+   "mean": 0.6333256192676961,
+   "sd": 0.010095668621461957,
+   "per_seed": [
+    0.6438024209242015,
+    0.634141642955353,
+    0.6195682770863766,
+    0.6357901361048534
+   ]
+  },
+  "T32_benign_test_benign|DoSDisruptive|error|length_matched": {
+   "n": 4,
+   "mean": 0.6808563249663848,
+   "sd": 0.015283867908874222,
+   "per_seed": [
+    0.6900747547824148,
+    0.6958833360757223,
+    0.675664644857854,
+    0.6618025641495484
+   ]
+  },
+  "T32_benign_test_benign|DoSDisruptive|error|length_start_matched": {
+   "n": 4,
+   "mean": 0.6795550985836956,
+   "sd": 0.01540254233226346,
+   "per_seed": [
+    0.687593505466959,
+    0.6954657011465869,
+    0.6749009130145323,
+    0.6602602747067042
+   ]
+  },
+  "T32_benign_test_benign|DoSDisruptive|error|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DoSDisruptive|error|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign|DoSDisruptive|length_only": 0.9674619784098601,
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|prob|raw": {
+   "n": 4,
+   "mean": 0.8470729445364005,
+   "sd": 0.01752239031517886,
+   "per_seed": [
+    0.8727143448064419,
+    0.8333760320806646,
+    0.8426304512414057,
+    0.8395709500170895
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|prob|length_matched": {
+   "n": 4,
+   "mean": 0.6104539070512861,
+   "sd": 0.02134176817336733,
+   "per_seed": [
+    0.613688924656118,
+    0.6147083929896797,
+    0.632300177974475,
+    0.5811181325848717
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|prob|length_start_matched": {
+   "n": 4,
+   "mean": 0.6183476486579131,
+   "sd": 0.024452621545546976,
+   "per_seed": [
+    0.6282324767788238,
+    0.620405018008037,
+    0.6408418047562094,
+    0.5839112950885825
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|prob|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|prob|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|error|raw": {
+   "n": 4,
+   "mean": 0.4342023284712554,
+   "sd": 0.0077547394376692984,
+   "per_seed": [
+    0.4334414567074433,
+    0.44520004387555373,
+    0.4272835181618745,
+    0.4308842951401498
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|error|length_matched": {
+   "n": 4,
+   "mean": 0.47066484895385696,
+   "sd": 0.021601025524706056,
+   "per_seed": [
+    0.464987303566229,
+    0.4965704071166546,
+    0.47623354315300337,
+    0.4448681419795408
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|error|length_start_matched": {
+   "n": 4,
+   "mean": 0.4588840216708251,
+   "sd": 0.022220401334399103,
+   "per_seed": [
+    0.4518101602935459,
+    0.4855419890632048,
+    0.4653520941532858,
+    0.4328318431732639
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|error|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|error|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DataReplay|length_only": 0.9515067811234938,
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|prob|raw": {
+   "n": 4,
+   "mean": 0.7247562424244866,
+   "sd": 0.0713788696813891,
+   "per_seed": [
+    0.6331361400718474,
+    0.7031925858227551,
+    0.7845350502278335,
+    0.7781611935755101
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|prob|length_matched": {
+   "n": 4,
+   "mean": 0.33477648097605706,
+   "sd": 0.19067334306178524,
+   "per_seed": [
+    0.12018302826283797,
+    0.23873164044741413,
+    0.5427546026601725,
+    0.43743665253380365
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|prob|length_start_matched": {
+   "n": 4,
+   "mean": 0.3379793142789176,
+   "sd": 0.19314148573824075,
+   "per_seed": [
+    0.1236096891251255,
+    0.2379425681549626,
+    0.5522943665737625,
+    0.4380706332618198
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|prob|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|prob|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|error|raw": {
+   "n": 4,
+   "mean": 0.9721864625008981,
+   "sd": 0.004561741226265589,
+   "per_seed": [
+    0.9761866880537418,
+    0.9685142051561471,
+    0.9679673958456717,
+    0.9760775609480321
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|error|length_matched": {
+   "n": 4,
+   "mean": 0.9857320642487377,
+   "sd": 0.0014603445067402937,
+   "per_seed": [
+    0.9872724836211594,
+    0.9845022505459837,
+    0.9844667508942079,
+    0.9866867719335998
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|error|length_start_matched": {
+   "n": 4,
+   "mean": 0.9898543648567483,
+   "sd": 0.001334108754741102,
+   "per_seed": [
+    0.9913856655004178,
+    0.988723471593396,
+    0.9887498453371013,
+    0.9905584769960777
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|error|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|error|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DoSRandom|length_only": 0.9674642102940453,
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|prob|raw": {
+   "n": 4,
+   "mean": 0.855513817406232,
+   "sd": 0.021533693594860744,
+   "per_seed": [
+    0.8783445880280913,
+    0.8426653642611408,
+    0.8686189250368948,
+    0.8324263922988012
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|prob|length_matched": {
+   "n": 4,
+   "mean": 0.6111194769081795,
+   "sd": 0.06174839413823134,
+   "per_seed": [
+    0.5934632201178479,
+    0.6075212071760026,
+    0.6955302889394387,
+    0.5479631913994284
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|prob|length_start_matched": {
+   "n": 4,
+   "mean": 0.6185461611336484,
+   "sd": 0.06505732033014817,
+   "per_seed": [
+    0.606412519512067,
+    0.6121422597903384,
+    0.7063557160493369,
+    0.5492741491828511
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|prob|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|prob|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|error|raw": {
+   "n": 4,
+   "mean": 0.6333256192676961,
+   "sd": 0.010095668621461957,
+   "per_seed": [
+    0.6438024209242015,
+    0.634141642955353,
+    0.6195682770863766,
+    0.6357901361048534
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|error|length_matched": {
+   "n": 4,
+   "mean": 0.6808563249663848,
+   "sd": 0.015283867908874222,
+   "per_seed": [
+    0.6900747547824148,
+    0.6958833360757223,
+    0.675664644857854,
+    0.6618025641495484
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|error|length_start_matched": {
+   "n": 4,
+   "mean": 0.6795550985836956,
+   "sd": 0.01540254233226346,
+   "per_seed": [
+    0.687593505466959,
+    0.6954657011465869,
+    0.6749009130145323,
+    0.6602602747067042
+   ]
+  },
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|error|length_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|error|length_start_matched_coverage_min": 1.0,
+  "T32_benign_test_benign_not_in_grid_train|DoSDisruptive|length_only": 0.9674619784098601,
+  "reproduction|GridSybil|prob": {
+   "n": 4,
+   "mean": 0.928931535123138,
+   "sd": 0.0017953591252997717,
+   "per_seed": [
+    0.9262864960535104,
+    0.9293833281972282,
+    0.9302076442015225,
+    0.9298486720402905
+   ]
+  },
+  "reproduction|GridSybil|error": {
+   "n": 4,
+   "mean": 0.597396281680579,
+   "sd": 0.0019399565255408798,
+   "per_seed": [
+    0.5974794135827571,
+    0.5954883793678261,
+    0.6000375969436107,
+    0.596579736828122
+   ]
+  }
+ },
+ "per_seed": {
+  "0": {
+   "reproduction": {
+    "prob": {
+     "gridsybil_auroc_recomputed": 0.9262864960535104,
+     "values_baselines": 0.9263,
+     "abs_diff": 1.35039464895792e-05
+    },
+    "error": {
+     "gridsybil_auroc_recomputed": 0.5974794135827571,
+     "values_baselines": 0.5975,
+     "abs_diff": 2.0586417242896005e-05
+    }
+   },
+   "unseen": {
+    "grid_test_benign (primary)": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8750933463863103,
+       "length_matched": 0.6154256980523278,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.630703636996747,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.4333066057654299,
+       "length_matched": 0.46557956035061604,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4521317686547641,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9529355210646,
+      "n_benign": 45448,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.6352711461787708,
+       "length_matched": 0.1204214884445415,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.12456434444953714,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9757144132961639,
+       "length_matched": 0.9872546092627339,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.9912710548078357,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9686955729495581,
+      "n_benign": 45448,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.8806477937953529,
+       "length_matched": 0.5956612637727422,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.609541820537674,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.642781427860193,
+       "length_matched": 0.689316441614855,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6866498636488041,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.968693382577026,
+      "n_benign": 45448,
+      "n_attack": 199826
+     }
+    },
+    "T32_benign_test_benign": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8727143448064419,
+       "length_matched": 0.613688924656118,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6282324767788238,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.4334414567074433,
+       "length_matched": 0.464987303566229,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4518101602935459,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9515067811234938,
+      "n_benign": 60142,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.6331361400718474,
+       "length_matched": 0.12018302826283797,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.1236096891251255,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9761866880537418,
+       "length_matched": 0.9872724836211594,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.9913856655004178,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674642102940453,
+      "n_benign": 60142,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.8783445880280913,
+       "length_matched": 0.5934632201178479,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.606412519512067,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.6438024209242015,
+       "length_matched": 0.6900747547824148,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.687593505466959,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674619784098601,
+      "n_benign": 60142,
+      "n_attack": 199826
+     }
+    },
+    "T32_benign_test_benign_not_in_grid_train": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8727143448064419,
+       "length_matched": 0.613688924656118,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6282324767788238,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.4334414567074433,
+       "length_matched": 0.464987303566229,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4518101602935459,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9515067811234938,
+      "n_benign": 60142,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.6331361400718474,
+       "length_matched": 0.12018302826283797,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.1236096891251255,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9761866880537418,
+       "length_matched": 0.9872724836211594,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.9913856655004178,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674642102940453,
+      "n_benign": 60142,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.8783445880280913,
+       "length_matched": 0.5934632201178479,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.606412519512067,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.6438024209242015,
+       "length_matched": 0.6900747547824148,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.687593505466959,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674619784098601,
+      "n_benign": 60142,
+      "n_attack": 199826
+     }
+    }
+   }
+  },
+  "1": {
+   "reproduction": {
+    "prob": {
+     "gridsybil_auroc_recomputed": 0.9293833281972282,
+     "values_baselines": 0.9293833276891189,
+     "abs_diff": 5.081093323866526e-10
+    },
+    "error": {
+     "gridsybil_auroc_recomputed": 0.5954883793678261,
+     "values_baselines": 0.5954883783516074,
+     "abs_diff": 1.0162186647733051e-09
+    }
+   },
+   "unseen": {
+    "grid_test_benign (primary)": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8368769833267746,
+       "length_matched": 0.6113865095366223,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6200689420388692,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.44440444098386156,
+       "length_matched": 0.4925786160856611,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.48317886553563827,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9529355210646,
+      "n_benign": 45448,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.7084003336019203,
+       "length_matched": 0.23819842153139656,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.23949576485671123,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9679950459700067,
+       "length_matched": 0.984283918946136,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.9885480361025624,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9686955729495581,
+      "n_benign": 45448,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.8460323384002065,
+       "length_matched": 0.6043764920276226,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6125183178541722,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.6327539214199085,
+       "length_matched": 0.6924277202223095,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6932638155885599,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.968693382577026,
+      "n_benign": 45448,
+      "n_attack": 199826
+     }
+    },
+    "T32_benign_test_benign": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8333760320806646,
+       "length_matched": 0.6147083929896797,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.620405018008037,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.44520004387555373,
+       "length_matched": 0.4965704071166546,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4855419890632048,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9515067811234938,
+      "n_benign": 60142,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.7031925858227551,
+       "length_matched": 0.23873164044741413,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.2379425681549626,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9685142051561471,
+       "length_matched": 0.9845022505459837,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.988723471593396,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674642102940453,
+      "n_benign": 60142,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.8426653642611408,
+       "length_matched": 0.6075212071760026,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6121422597903384,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.634141642955353,
+       "length_matched": 0.6958833360757223,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6954657011465869,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674619784098601,
+      "n_benign": 60142,
+      "n_attack": 199826
+     }
+    },
+    "T32_benign_test_benign_not_in_grid_train": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8333760320806646,
+       "length_matched": 0.6147083929896797,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.620405018008037,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.44520004387555373,
+       "length_matched": 0.4965704071166546,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4855419890632048,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9515067811234938,
+      "n_benign": 60142,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.7031925858227551,
+       "length_matched": 0.23873164044741413,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.2379425681549626,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9685142051561471,
+       "length_matched": 0.9845022505459837,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.988723471593396,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674642102940453,
+      "n_benign": 60142,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.8426653642611408,
+       "length_matched": 0.6075212071760026,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6121422597903384,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.634141642955353,
+       "length_matched": 0.6958833360757223,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6954657011465869,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674619784098601,
+      "n_benign": 60142,
+      "n_attack": 199826
+     }
+    }
+   }
+  },
+  "2": {
+   "reproduction": {
+    "prob": {
+     "gridsybil_auroc_recomputed": 0.9302076442015225,
+     "values_baselines": 0.9302076477582881,
+     "abs_diff": 3.5567656597734754e-09
+    },
+    "error": {
+     "gridsybil_auroc_recomputed": 0.6000375969436107,
+     "values_baselines": 0.6000375918625169,
+     "abs_diff": 5.0810937679557355e-09
+    }
+   },
+   "unseen": {
+    "grid_test_benign (primary)": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8443904095832683,
+       "length_matched": 0.6295129223463805,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6407145446668704,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.42687134298387036,
+       "length_matched": 0.47199931835840647,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.46203789413717017,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9529355210646,
+      "n_benign": 45448,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.7861172733675234,
+       "length_matched": 0.5400912926879844,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.5522908249230333,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9673868694487645,
+       "length_matched": 0.9840728647142737,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.9883463882257957,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9686955729495581,
+      "n_benign": 45448,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.870139213786739,
+       "length_matched": 0.6922278668397599,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.7064872824881957,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.6184435408418067,
+       "length_matched": 0.6711165824210689,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6709328565881951,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.968693382577026,
+      "n_benign": 45448,
+      "n_attack": 199826
+     }
+    },
+    "T32_benign_test_benign": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8426304512414057,
+       "length_matched": 0.632300177974475,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6408418047562094,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.4272835181618745,
+       "length_matched": 0.47623354315300337,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4653520941532858,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9515067811234938,
+      "n_benign": 60142,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.7845350502278335,
+       "length_matched": 0.5427546026601725,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.5522943665737625,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9679673958456717,
+       "length_matched": 0.9844667508942079,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.9887498453371013,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674642102940453,
+      "n_benign": 60142,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.8686189250368948,
+       "length_matched": 0.6955302889394387,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.7063557160493369,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.6195682770863766,
+       "length_matched": 0.675664644857854,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6749009130145323,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674619784098601,
+      "n_benign": 60142,
+      "n_attack": 199826
+     }
+    },
+    "T32_benign_test_benign_not_in_grid_train": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8426304512414057,
+       "length_matched": 0.632300177974475,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6408418047562094,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.4272835181618745,
+       "length_matched": 0.47623354315300337,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4653520941532858,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9515067811234938,
+      "n_benign": 60142,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.7845350502278335,
+       "length_matched": 0.5427546026601725,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.5522943665737625,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9679673958456717,
+       "length_matched": 0.9844667508942079,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.9887498453371013,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674642102940453,
+      "n_benign": 60142,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.8686189250368948,
+       "length_matched": 0.6955302889394387,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.7063557160493369,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.6195682770863766,
+       "length_matched": 0.675664644857854,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6749009130145323,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674619784098601,
+      "n_benign": 60142,
+      "n_attack": 199826
+     }
+    }
+   }
+  },
+  "3": {
+   "reproduction": {
+    "prob": {
+     "gridsybil_auroc_recomputed": 0.9298486720402905,
+     "values_baselines": 0.9298486684835248,
+     "abs_diff": 3.556765770795778e-09
+    },
+    "error": {
+     "gridsybil_auroc_recomputed": 0.596579736828122,
+     "values_baselines": 0.5965797322551377,
+     "abs_diff": 4.5729843245467805e-09
+    }
+   },
+   "unseen": {
+    "grid_test_benign (primary)": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8409662972643421,
+       "length_matched": 0.5749586760828543,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.5783829361928307,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.43053047483049245,
+       "length_matched": 0.442052565335443,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.43043572967626503,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9529355210646,
+      "n_benign": 45448,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.7799234584120416,
+       "length_matched": 0.4315568270150704,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.43260712995937545,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9756613479969046,
+       "length_matched": 0.9866220656893268,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.9903258625343088,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9686955729495581,
+      "n_benign": 45448,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.833796257236843,
+       "length_matched": 0.5413447799959108,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.5431330545770802,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.6346949623522403,
+       "length_matched": 0.6594368693899517,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6575658780577732,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.968693382577026,
+      "n_benign": 45448,
+      "n_attack": 199826
+     }
+    },
+    "T32_benign_test_benign": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8395709500170895,
+       "length_matched": 0.5811181325848717,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.5839112950885825,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.4308842951401498,
+       "length_matched": 0.4448681419795408,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4328318431732639,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9515067811234938,
+      "n_benign": 60142,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.7781611935755101,
+       "length_matched": 0.43743665253380365,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4380706332618198,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9760775609480321,
+       "length_matched": 0.9866867719335998,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.9905584769960777,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674642102940453,
+      "n_benign": 60142,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.8324263922988012,
+       "length_matched": 0.5479631913994284,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.5492741491828511,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.6357901361048534,
+       "length_matched": 0.6618025641495484,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6602602747067042,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674619784098601,
+      "n_benign": 60142,
+      "n_attack": 199826
+     }
+    },
+    "T32_benign_test_benign_not_in_grid_train": {
+     "DataReplay": {
+      "prob": {
+       "raw": 0.8395709500170895,
+       "length_matched": 0.5811181325848717,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.5839112950885825,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.4308842951401498,
+       "length_matched": 0.4448681419795408,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4328318431732639,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9515067811234938,
+      "n_benign": 60142,
+      "n_attack": 76283
+     },
+     "DoSRandom": {
+      "prob": {
+       "raw": 0.7781611935755101,
+       "length_matched": 0.43743665253380365,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.4380706332618198,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.9760775609480321,
+       "length_matched": 0.9866867719335998,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.9905584769960777,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674642102940453,
+      "n_benign": 60142,
+      "n_attack": 199834
+     },
+     "DoSDisruptive": {
+      "prob": {
+       "raw": 0.8324263922988012,
+       "length_matched": 0.5479631913994284,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.5492741491828511,
+       "length_start_matched_coverage": 1.0
+      },
+      "error": {
+       "raw": 0.6357901361048534,
+       "length_matched": 0.6618025641495484,
+       "length_matched_coverage": 1.0,
+       "length_start_matched": 0.6602602747067042,
+       "length_start_matched_coverage": 1.0
+      },
+      "length_only": 0.9674619784098601,
+      "n_benign": 60142,
+      "n_attack": 199826
+     }
+    }
+   }
+  }
+ },
+ "bootstrap_head_t32": {
+  "statistic": "seed-mean GridSybil AUROC of the T32 supervised head on its own test split",
+  "point": 0.928931535123138,
+  "ci95": {
+   "lo": 0.9225969750521991,
+   "hi": 0.934489227579263,
+   "sd": 0.003036896259824564,
+   "n_reps": 1000
+  },
+  "n_clusters": 524,
+  "reps": 1000,
+  "seed": 20261205,
+  "t32_vs_t5_difference": "not computable: task/autoencoder_st_t5 saved no per-window test scores (only test_results.json + judge verdict) and all/T5_benign_grid is not on this machine, so T5 cannot be re-scored here"
+ },
+ "score_files": "baselinepaper/08-flairs/analysis/other_rescore/scores",
+ "seconds": 451.6
+}

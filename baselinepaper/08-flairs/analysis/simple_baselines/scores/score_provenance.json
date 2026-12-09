@@ -1,0 +1,104 @@
+{
+ "reference": {
+  "size": 100000,
+  "seed": 0,
+  "rule": "numpy default_rng(seed).choice(n_train, size, replace=False), sorted; ids in scores/T<T>/reference_ids.npz"
+ },
+ "knn": {
+  "k": 5,
+  "metric": "euclidean",
+  "statistic": "mean of the k smallest distances"
+ },
+ "iforest": {
+  "n_estimators": 200,
+  "max_samples": 256,
+  "random_state": 0
+ },
+ "residual": {
+  "max_gap_s": 1.5,
+  "fill_no_valid_pair": 0.0
+ },
+ "versions": {
+  "numpy": "2.5.3",
+  "sklearn": "1.9.1",
+  "torch": "2.14.1"
+ },
+ "windows": {
+  "T32": {
+   "window": 32,
+   "train_windows": 502773,
+   "reference_size": 100000,
+   "splits": {
+    "val": {
+     "windows": 65313,
+     "no_valid_pair_share": 0.05951341999295699
+    },
+    "test": {
+     "windows": 60142,
+     "no_valid_pair_share": 0.05784643011539357
+    },
+    "test_gridsybil": {
+     "windows": 28087,
+     "no_valid_pair_share": 0.10638373624808631
+    },
+    "test_datareplay": {
+     "windows": 76283,
+     "no_valid_pair_share": 0.7060026480342934
+    },
+    "test_dosrandom": {
+     "windows": 199834,
+     "no_valid_pair_share": 1.0
+    },
+    "test_dosdisruptive": {
+     "windows": 199826,
+     "no_valid_pair_share": 0.9999549608159098
+    }
+   },
+   "knn_exactness_check": {
+    "n_queries": 300,
+    "max_abs_diff": 1.3265222253977527e-12,
+    "max_rel_diff": 9.96133003761331e-12
+   },
+   "seconds": 103.6,
+   "knn_device": "mps"
+  },
+  "T5": {
+   "window": 5,
+   "train_windows": 1843237,
+   "reference_size": 100000,
+   "splits": {
+    "val": {
+     "windows": 238931,
+     "no_valid_pair_share": 0.05442575471579661
+    },
+    "test": {
+     "windows": 219722,
+     "no_valid_pair_share": 0.0529259700894767
+    },
+    "test_gridsybil": {
+     "windows": 91436,
+     "no_valid_pair_share": 0.07618443501465506
+    },
+    "test_datareplay": {
+     "windows": 78040,
+     "no_valid_pair_share": 0.7104433623782676
+    },
+    "test_dosrandom": {
+     "windows": 199834,
+     "no_valid_pair_share": 1.0
+    },
+    "test_dosdisruptive": {
+     "windows": 199826,
+     "no_valid_pair_share": 0.9999549608159098
+    }
+   },
+   "knn_exactness_check": {
+    "n_queries": 300,
+    "max_abs_diff": 6.805007946031338e-13,
+    "max_rel_diff": 7.217815339487934e-11
+   },
+   "seconds": 131.8,
+   "knn_device": "mps"
+  }
+ }
+}

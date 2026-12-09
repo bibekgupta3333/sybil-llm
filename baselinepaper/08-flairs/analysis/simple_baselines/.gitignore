@@ -1,0 +1,3 @@
+# per-window score files (65 MB, regenerable with score.py + f2md_windows.py)
+scores/T*/
+__pycache__/

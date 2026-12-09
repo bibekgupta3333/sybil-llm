@@ -1,0 +1,76 @@
+{
+ "variant": "catch",
+ "config": {
+  "max_plausible_range": 420.0,
+  "max_plausible_speed": 70.01,
+  "max_plausible_accel": 2.61,
+  "max_plausible_decel": 4.51,
+  "max_time_delta": 3.1,
+  "max_mgt_rng": 4.0,
+  "max_mgt_rng_down": 6.2,
+  "max_mgt_rng_up": 2.1,
+  "max_delta_inter": 2.0,
+  "receiver_inter_dt": 0.11,
+  "intersection_limit": 0.5,
+  "vehicle_width": 1.8,
+  "vehicle_length": 5.0,
+  "max_heading_change": 90.0,
+  "pos_heading_time": 1.1,
+  "pos_heading_min_distance": 1.0,
+  "pos_heading_min_speed": 1.0,
+  "max_beacon_frequency": 0.99,
+  "max_sa_range": 210.0,
+  "max_sa_time": 2.1,
+  "max_kalman_time": 3.1,
+  "kalman_pos_range": 1.0,
+  "kalman_speed_range": 4.0,
+  "kalman_min_pos_range": 4.0,
+  "kalman_min_speed_range": 1.0,
+  "kalman_binarise": null,
+  "svi_q": [
+   50.0,
+   10.0
+  ],
+  "svi_p0": [
+   1.0,
+   1.0
+  ],
+  "sc_q": [
+   10.0,
+   10.0
+  ],
+  "sc_p0": [
+   10.0,
+   10.0
+  ],
+  "si_q": 10.0,
+  "si_p0": 10.0,
+  "max_nodes": 200,
+  "threshold": 0.28125,
+  "decision_checks": [
+   "range_plausibility",
+   "speed_plausibility",
+   "intersection",
+   "position_consistency",
+   "speed_consistency",
+   "beacon_frequency",
+   "position_heading_consistency",
+   "position_speed_consistency",
+   "position_speed_max_consistency",
+   "kalman_pscp",
+   "kalman_pscs",
+   "kalman_pscsp",
+   "kalman_pscss",
+   "kalman_pcc",
+   "kalman_pacs",
+   "kalman_scc"
+  ],
+  "checks_version": "catch",
+  "ellipse_vertices": 256
+ },
+ "receiver_files": 23032,
+ "rows": 20364658,
+ "unmatched": 2,
+ "messages": 20364658,
+ "seconds": 294.4
+}

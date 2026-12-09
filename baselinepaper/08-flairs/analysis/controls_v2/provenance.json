@@ -1,0 +1,187 @@
+{
+ "git_head": "a4e21bd6a20846d020d87c8e7a1b80496985a81d",
+ "git_dirty_paths_outside_this_folder": [
+  " M agent.md",
+  " M docs/changelog.md",
+  "?? .claude/worktrees/",
+  "?? baselinepaper/07-paper/Bibek_sybil/",
+  "?? baselinepaper/08-flairs/",
+  "?? baselinepaper/new-results-slides.html",
+  "?? baselinepaper/slides-src/new-results/",
+  "?? baselinepaper/timesnet-results-slides.html",
+  "?? task/autoencoder/evaluate_mahalanobis.py"
+ ],
+ "python": "3.14.5",
+ "numpy": "2.5.3",
+ "sklearn": "1.9.1",
+ "platform": "macOS-26.4-arm64-arm-64bit-Mach-O",
+ "bootstrap": {
+  "reps": 1000,
+  "seed": 20261205,
+  "unit": "sender vehicle key <group>:<sender> parsed from the window id",
+  "interval": "percentile 2.5 / 97.5 of the seed-mean statistic"
+ },
+ "cv": {
+  "folds": 5,
+  "splitter": "sklearn StratifiedGroupKFold(shuffle=True, random_state=20261205), groups = sender vehicle"
+ },
+ "knn_scoring": {
+  "seed0_provenance.json": {
+   "checkpoint": "task/autoencoder_benign_t32/runs/seed0/best.pt",
+   "checkpoint_sha256": "bcbf3657f9c11692c18e1620f883c1031948248c4ccd191b095d3be623a4c29f",
+   "device": "mps",
+   "bank": {
+    "metric": "cosine",
+    "score": "1 - mean cosine similarity of the K nearest bank windows",
+    "k_values": [
+     5,
+     10,
+     20
+    ],
+    "bank_size": 200000,
+    "max_bank": 200000,
+    "bank_seed": 0
+   },
+   "bank_rows_equal_timesnet": true,
+   "z_dim": 16,
+   "train_windows": 502773,
+   "splits_scored": {
+    "val": 65313,
+    "test": 60142,
+    "test_gridsybil": 28087,
+    "test_datareplay": 76283,
+    "test_dosrandom": 199834,
+    "test_dosdisruptive": 199826
+   },
+   "recon_check_vs_oneclass_rescore": {
+    "same_ids_and_order": true,
+    "max_abs_diff_reconstruction": 0.0,
+    "ref_windows_excl_val": 564172
+   },
+   "seconds": 1061.0,
+   "git_commit": "a4e21bd6a20846d020d87c8e7a1b80496985a81d",
+   "scores_written_before_labels_read": true
+  },
+  "seed1_provenance.json": {
+   "checkpoint": "task/autoencoder_benign_t32/runs/seed1/best.pt",
+   "checkpoint_sha256": "cb5b9d8d3caae98a2d703c0803c30ea16c0c26a4571e00238cd24eb5ef63e2a3",
+   "device": "mps",
+   "bank": {
+    "metric": "cosine",
+    "score": "1 - mean cosine similarity of the K nearest bank windows",
+    "k_values": [
+     5,
+     10,
+     20
+    ],
+    "bank_size": 200000,
+    "max_bank": 200000,
+    "bank_seed": 0
+   },
+   "bank_rows_equal_timesnet": true,
+   "z_dim": 16,
+   "train_windows": 502773,
+   "splits_scored": {
+    "val": 65313,
+    "test": 60142,
+    "test_gridsybil": 28087,
+    "test_datareplay": 76283,
+    "test_dosrandom": 199834,
+    "test_dosdisruptive": 199826
+   },
+   "recon_check_vs_oneclass_rescore": {
+    "same_ids_and_order": true,
+    "max_abs_diff_reconstruction": 0.0,
+    "ref_windows_excl_val": 564172
+   },
+   "seconds": 811.6,
+   "git_commit": "a4e21bd6a20846d020d87c8e7a1b80496985a81d",
+   "scores_written_before_labels_read": true
+  },
+  "seed2_provenance.json": {
+   "checkpoint": "task/autoencoder_benign_t32/runs/seed2/best.pt",
+   "checkpoint_sha256": "c4aadfef1667a4e474de620c71c10f595ceee0a6af8c6a1140daaa044988c6d2",
+   "device": "mps",
+   "bank": {
+    "metric": "cosine",
+    "score": "1 - mean cosine similarity of the K nearest bank windows",
+    "k_values": [
+     5,
+     10,
+     20
+    ],
+    "bank_size": 200000,
+    "max_bank": 200000,
+    "bank_seed": 0
+   },
+   "bank_rows_equal_timesnet": true,
+   "z_dim": 16,
+   "train_windows": 502773,
+   "splits_scored": {
+    "val": 65313,
+    "test": 60142,
+    "test_gridsybil": 28087,
+    "test_datareplay": 76283,
+    "test_dosrandom": 199834,
+    "test_dosdisruptive": 199826
+   },
+   "recon_check_vs_oneclass_rescore": {
+    "same_ids_and_order": true,
+    "max_abs_diff_reconstruction": 0.0,
+    "ref_windows_excl_val": 564172
+   },
+   "seconds": 751.5,
+   "git_commit": "a4e21bd6a20846d020d87c8e7a1b80496985a81d",
+   "scores_written_before_labels_read": true
+  },
+  "seed3_provenance.json": {
+   "checkpoint": "task/autoencoder_benign_t32/runs/seed3/best.pt",
+   "checkpoint_sha256": "ff33f4a67004651309a7dbdf356b3775fa1681be2184d3323729f25bd61e65b0",
+   "device": "mps",
+   "bank": {
+    "metric": "cosine",
+    "score": "1 - mean cosine similarity of the K nearest bank windows",
+    "k_values": [
+     5,
+     10,
+     20
+    ],
+    "bank_size": 200000,
+    "max_bank": 200000,
+    "bank_seed": 0
+   },
+   "bank_rows_equal_timesnet": true,
+   "z_dim": 16,
+   "train_windows": 502773,
+   "splits_scored": {
+    "val": 65313,
+    "test": 60142,
+    "test_gridsybil": 28087,
+    "test_datareplay": 76283,
+    "test_dosrandom": 199834,
+    "test_dosdisruptive": 199826
+   },
+   "recon_check_vs_oneclass_rescore": {
+    "same_ids_and_order": true,
+    "max_abs_diff_reconstruction": 0.0,
+    "ref_windows_excl_val": 564172
+   },
+   "seconds": 772.5,
+   "git_commit": "a4e21bd6a20846d020d87c8e7a1b80496985a81d",
+   "scores_written_before_labels_read": true
+  }
+ },
+ "inputs": {
+  "oc_convae T32/T20/T10/T5": "baselinepaper/08-flairs/analysis/oneclass_rescore/T<T>/seed<k>/scores.npz",
+  "oc_convae T48": "task/autoencoder_benign_t48/runs/seed<k>/scores/",
+  "oc_convae T64": "task/encoder/runs/ae-seed<k>/scores_test.npz",
+  "oc_convae_knn T32": "baselinepaper/08-flairs/analysis/controls_v2/knn_scores/seed<k>.npz (knn_convae.py; checkpoints task/autoencoder_benign_t32/runs/seed<k>/best.pt)",
+  "masked AE": "task/masked_autoencoder/runs/{mlp,resnet}/T<T>-seed<k>/scores/*.npz (T64 labels: src/data/encoder_input/benign_gridsybil/T64/test info)",
+  "unlabelled ConvAE": "loaders of other_rescore/controls.py (UnlabelledRun): task/autoencoder_t64, task/autoencoder (mahalanobis_eval), task/autoencoder_t{32,20,10,5}",
+  "supervised ConvAE T32": "baselinepaper/08-flairs/analysis/other_rescore/scores/supervised_t32_seed<k>.npz + supervised_t32_ids.npz; labels all/T32_benign_grid/test info",
+  "supervised ConvAE T64": "task/autoencoder_st_t64/runs/seed<k>/test_scores.npz",
+  "TimesNet": "src/runs/evaluation/all/T32_benign/model-t32b-seed0{,-random-init}/scores/*.npz",
+  "ghost flags": "baselinepaper/08-flairs/analysis/audit/ghost_flags_*.npz (+ id rule audit/ghost_audit.GenuinePseudonyms.is_genuine)"
+ },
+ "seeds": "0-3 for every ConvAE / masked AE cell; TimesNet seed 0 only"
+}

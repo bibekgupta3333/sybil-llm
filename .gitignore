@@ -91,3 +91,8 @@ simulation/.cache/
 /task/autoencoder_st_t5/cache/
 /task/autoencoder_st_t64/runs/
 /task/autoencoder_st_t64/cache/
+
+# Claude Code agent worktrees (separate checkouts)
+.claude/worktrees/
+# FLAIRS analysis score files: on private HF baselines/flairs/oneclass_rescore (npm run hf:download:flairs)
+baselinepaper/08-flairs/analysis/oneclass_rescore/**/scores.npz

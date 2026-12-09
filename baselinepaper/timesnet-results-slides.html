@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TimesNet Results</title>
+<style>:root {
+  --bg: #ffffff; --stage-bg: #eef0f3; --text: #1b1d21; --muted: #5b616c; --border: #d9dce1; --surface: #f5f6f8;
+  --accent: #2c5bc9; --train: #2c5bc9; --val: #d9730d; --warm-text: #b35c00; --grid: #e6e8ec; --cell: #ffffff;
+  --bar-u: #c3c8d0; --bar-s: #6b7280; --bar-k: #2c5bc9; --ref: #8a909a;
+  --hl-bg: #fff0b8; --hl-text: #1b1d21;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191d; --stage-bg: #0e0f12; --text: #e8eaee; --muted: #a3a9b4; --border: #3a3e46; --surface: #22252b;
+    --accent: #8db0ff; --train: #7ea6ff; --val: #ffa65a; --warm-text: #ffa65a; --grid: #2c3037; --cell: #17191d;
+    --bar-u: #4a4f58; --bar-s: #9aa1ad; --bar-k: #6f98f5; --ref: #8a909a;
+    --hl-bg: #4d3f0a; --hl-text: #ffe9a3;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17191d; --stage-bg: #0e0f12; --text: #e8eaee; --muted: #a3a9b4; --border: #3a3e46; --surface: #22252b;
+  --accent: #8db0ff; --train: #7ea6ff; --val: #ffa65a; --warm-text: #ffa65a; --grid: #2c3037; --cell: #17191d;
+  --bar-u: #4a4f58; --bar-s: #9aa1ad; --bar-k: #6f98f5; --ref: #8a909a;
+  --hl-bg: #4d3f0a; --hl-text: #ffe9a3;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--stage-bg); color: var(--text); overflow: hidden; font-family: var(--font); }
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#stage { width: 1280px; height: 720px; position: relative; flex: none; transform-origin: center center; }
+.slide { position: absolute; inset: 0; background: var(--bg); padding: 26px 60px 44px; display: none;
+  flex-direction: column; font-size: 23px; line-height: 1.4; border-radius: 4px; overflow: hidden; }
+.slide.active { display: flex; }
+.strip { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 14px; opacity: 0.85; }
+.strip span.on { color: var(--accent); opacity: 1; }
+.strip span.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); margin-right: 6px; vertical-align: 1px; }
+.strip i { font-style: normal; opacity: 0.5; }
+h1 { font-size: 48px; line-height: 1.14; margin: 0 0 16px; letter-spacing: -0.6px; font-weight: 700; }
+h2 { font-size: 31px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.3px; font-weight: 700; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0; padding-left: 26px; }
+li { margin-bottom: 8px; }
+b { font-weight: 650; }
+.key { color: var(--accent); }
+.lead { font-size: 22px; color: var(--muted); }
+.foot { font-size: 16px; color: var(--muted); margin: auto 0 0; padding-top: 10px; line-height: 1.35; }
+.cols { display: flex; gap: 28px; flex: 1; min-height: 0; }
+.cols > div { flex: 1; min-width: 0; }
+.cards3, .cards4 { display: grid; gap: 18px; }
+.cards3 { grid-template-columns: repeat(3, 1fr); }
+.cards4 { grid-template-columns: repeat(4, 1fr); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.card h3 { font-size: 22px; margin: 0 0 6px; color: var(--text); }
+table { border-collapse: collapse; width: 100%; font-size: 20px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 17px; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.sep td { border-top: 2px solid var(--border); }
+table.roomy { font-size: 22px; } table.roomy th, table.roomy td { padding: 9px 10px; }
+.title-slide { justify-content: center; }
+.title-slide .strip { position: absolute; top: 26px; left: 60px; }
+.title-slide .kicker { font-size: 18px; color: var(--accent); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+.title-slide .sub { font-size: 26px; color: var(--muted); margin-bottom: 40px; }
+.title-slide .foot { position: absolute; left: 60px; bottom: 40px; }
+svg text { fill: var(--text); font-family: var(--font); }
+svg .mut { fill: var(--muted); }
+svg .ax { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg .gl { stroke: var(--grid); stroke-width: 1; }
+svg .bar-u { fill: var(--bar-u); } svg .bar-s { fill: var(--bar-s); } svg .bar-k { fill: var(--bar-k); }
+svg .bar-va { fill: var(--val); }
+.notes { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--surface);
+  border-top: 3px solid var(--accent); padding: 14px 60px 22px; font-size: 20px; line-height: 1.45; color: var(--text); }
+.notes::before { content: "Speaker notes"; display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+body.show-notes .slide.active .notes { display: block; }
+#ui { position: fixed; top: 12px; right: 14px; z-index: 10; display: flex; gap: 8px; }
+#ui button { font: 600 15px var(--font); color: var(--text); background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+#ui button:hover { border-color: var(--accent); }
+#counter { position: absolute; right: 24px; bottom: 14px; font-size: 16px; color: var(--muted); z-index: 3;
+  font-variant-numeric: tabular-nums; }
+#progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); z-index: 3; transition: width 0.2s ease; }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: var(--bg); }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #ui, #counter, #progress, .notes { display: none !important; }
+  #viewport { position: static; display: block; }
+  #stage { transform: none !important; width: 1280px; height: auto; }
+  .slide { display: flex !important; position: relative; inset: auto; width: 1280px; height: 720px; border-radius: 0;
+    break-after: page; page-break-after: always; }
+  .slide:last-of-type { break-after: auto; page-break-after: auto; }
+}
+
+.hl { background: var(--hl-bg); color: var(--hl-text); font-weight: 700; border-radius: 5px; padding: 0 6px;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.lab { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 4px; }
+.lab.warm { color: var(--warm-text); }
+.num { font-size: 60px; font-weight: 700; line-height: 1.15; letter-spacing: -1.2px; font-variant-numeric: tabular-nums;
+  white-space: nowrap; margin: 2px 0 8px; color: var(--text); }
+.num.k { color: var(--accent); } .num.w { color: var(--warm-text); }
+.tile { display: flex; flex-direction: column; padding: 18px 20px 16px; }
+.tile h3 { font-size: 23px; margin: 0; }
+.tile .txt { font-size: 19px; line-height: 1.4; color: var(--muted); margin: 0; }
+.meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; margin: 0 0 10px; }
+.meter i { display: block; height: 100%; border-radius: 4px; background: var(--bar-s); }
+.statcard { border-left: 5px solid var(--accent); display: flex; flex-direction: column; justify-content: center; padding: 22px 26px; }
+.statcard .big { font-size: 21px; line-height: 1.4; margin: 0 0 12px; }
+.statcard .small { font-size: 18px; line-height: 1.45; color: var(--muted); margin: 0; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.stack .card { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 24px; }
+.stack .card p { font-size: 22px; color: var(--muted); margin: 0; }
+.stack .card h3 { color: var(--accent); font-size: 24px; }
+.note { font-size: 21px; line-height: 1.45; color: var(--muted); margin: 14px 0 0; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+  background: var(--hl-bg); color: var(--hl-text); border: 1px solid var(--val); border-radius: 999px;
+  padding: 1px 8px; margin: 0 8px 0 0; vertical-align: 3px; }
+table.grid { font-size: 27px; } table.grid th { font-size: 19px; } table.grid td, table.grid th { padding: 15px 14px; }
+table.grid td.n { width: 190px; font-weight: 650; }
+table.grid tr.refrow td { background: var(--surface); color: var(--muted); font-weight: 400; border-top: 2px solid var(--border); }
+table.att { font-size: 21px; } table.att th { font-size: 16px; } table.att td, table.att th { padding: 9px 8px; }
+table.att td:first-child { font-weight: 650; white-space: nowrap; }
+.sub2 { display: flex; gap: 28px; margin-top: 26px; }
+.sub2 > div { flex: 1; min-width: 0; }
+.sub2 h3 { font-size: 22px; margin: 0 0 4px; color: var(--accent); }
+.sub2 p { font-size: 21px; color: var(--muted); margin: 0; }
+ol.plan { font-size: 27px; padding: 16px 0 0 34px; margin-top: 0; border-top: 1px solid var(--border); } ol.plan li { margin-bottom: 22px; }
+.dec { border-top: 1px solid var(--border); padding: 16px 0 18px; }
+.dec h3 { font-size: 25px; margin: 0 0 3px; }
+.dec p { font-size: 22px; line-height: 1.4; color: var(--muted); margin: 0; }
+.mid { margin-top: auto; margin-bottom: 0; }
+.t3 .num { font-size: 68px; } .t3 .txt { font-size: 23px; } .t3 .tile { padding: 24px 26px; }
+.t5 .num { font-size: 72px; } .t5 .txt { font-size: 21px; } .t5 .tile h3 { font-size: 25px; } .t5 .tile { padding: 22px 22px 20px; }
+.t9 .num { font-size: 64px; } .t9 .txt { font-size: 21px; } .t9 .tile { padding: 22px 22px 20px; } .t9 .lab { font-size: 14px; }
+table.reg { font-size: 24px; } table.reg th, table.reg td { padding: 12px 10px; } table.reg th { font-size: 18px; }
+.author { font-size: 24px; margin: 0; } .author span { color: var(--muted); font-size: 20px; }
+svg .chance-bg { stroke: var(--bg); stroke-width: 5; }
+svg .chance { stroke: var(--text); stroke-width: 1.8; stroke-dasharray: 6 5; }
+svg .v { font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+svg .hatch-bg { fill: var(--bar-u); } svg .hatch-ln { stroke: var(--bar-s); stroke-width: 2; }
+svg .vin { fill: var(--bg); font-weight: 700; }
+svg .hatch-box { stroke: var(--bar-s); stroke-width: 1.2; }
+svg .bx { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+svg .bx-k { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+svg .bx-w { fill: var(--surface); stroke: var(--val); stroke-width: 3; }
+svg .bx-d { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 6 4; }
+svg .arr { stroke: var(--muted); stroke-width: 2; fill: none; }
+svg .arr-d { stroke: var(--muted); stroke-width: 2; fill: none; stroke-dasharray: 6 4; }
+svg .dot { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 4; }
+svg .ahp { fill: var(--muted); }
+.callout { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+  border-radius: 8px; padding: 16px 22px; font-size: 26px; line-height: 1.4; margin-top: 8px; }
+.na { border: 2px dashed var(--border); border-radius: 10px; padding: 26px 30px; font-size: 23px; color: var(--muted); }
+.na b { color: var(--text); }
+table.atk { font-size: 19px; } table.atk td { padding: 9px 8px; } table.atk td:first-child { font-weight: 650; white-space: nowrap; }
+.qs .card { padding: 22px 24px; } .qs .card h3 { font-size: 24px; color: var(--accent); margin-bottom: 8px; } .qs .card p { font-size: 22px; color: var(--muted); margin: 0; }
+.t6 .tile { padding: 18px 22px; } .t6 .num { font-size: 44px; margin: 0 0 6px; } .t6 .txt { font-size: 20px; }
+table.reg2 { font-size: 19px; } table.reg2 th { font-size: 15px; } table.reg2 th, table.reg2 td { padding: 5px 10px; }
+.dets { font-size: 18px; color: var(--muted); margin: 12px 0 14px; line-height: 1.5; } .dets b { color: var(--accent); }
+.ev .card { padding: 14px 18px; } .ev .card h3 { font-size: 21px; color: var(--accent); } .ev .card p { font-size: 19px; color: var(--muted); margin: 0; line-height: 1.4; }
+.disc ul { font-size: 19px; line-height: 1.4; padding-left: 22px; } .disc li { margin-bottom: 10px; } .disc svg { margin-top: 8px; }
+ol.take { font-size: 25px; line-height: 1.4; padding-left: 34px; margin-top: 6px; } ol.take li { margin-bottom: 20px; padding-left: 6px; }
+.t15 .tile { padding: 14px 18px 12px; } .t15 .num { font-size: 42px; margin: 0 0 6px; } .t15 .txt { font-size: 17px; line-height: 1.35; }
+.sm ol.plan { font-size: 20px; padding: 10px 0 0 28px; } .sm ol.plan li { margin-bottom: 8px; }
+.sm .dec { padding: 8px 0 9px; } .sm .dec h3 { font-size: 20px; margin: 0; } .sm .dec p { font-size: 18px; }
+.refs { columns: 2; column-gap: 44px; font-size: 17px; line-height: 1.4; padding-left: 30px; margin: 0; } .refs li { margin-bottom: 16px; break-inside: avoid; padding-left: 4px; }
+.prop { gap: 18px; } .prop > .card { flex: 0 0 524px; padding: 12px 20px 6px; } .prop .stack { gap: 12px; } .prop .stack .card { padding: 10px 20px 6px; flex: 1; justify-content: flex-start; }
+.prop .card h3 { font-size: 20px; color: var(--accent); margin: 0 0 6px; } .prop .card p { font-size: 16px; line-height: 1.38; margin: 0 0 6px; color: var(--muted); } .prop .card p b { color: var(--text); }
+.prop .stack .card p { font-size: 15.5px; margin-bottom: 4px; }
+.callout.takes { font-size: 17px; padding: 8px 18px; margin-top: 12px; }
+svg .mk { fill: var(--bg); stroke: var(--val); stroke-width: 2.5; }
+table.relc { font-size: 19px; } table.relc td, table.relc th { padding: 9px 8px; }
+table.rel { font-size: 15px; table-layout: fixed; } table.rel th { font-size: 14px; } table.rel td, table.rel th { padding: 4px 8px; line-height: 1.3; }
+table.rel td:first-child { font-weight: 650; } table.rel th:first-child { width: 200px; } table.relc th:first-child { width: 250px; } table.rel tr.grp td { font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent); padding-top: 7px; border-bottom: 2px solid var(--border); }
+table.rel.rel3 th:first-child { width: 250px; }
+table.pairs { font-size: 16px; margin-top: 6px; } table.pairs th { font-size: 15px; } table.pairs td, table.pairs th { padding: 5px 8px; white-space: nowrap; } table.pairs td:last-child { white-space: normal; } table.pairs td:first-child { font-weight: 650; }
+svg .pl { fill: var(--bg); stroke: var(--text); stroke-width: 2; } svg .mkf { fill: var(--val); stroke: var(--val); stroke-width: 1.5; }
+.qbig .card { padding: 30px 28px; } .qbig .card h3 { font-size: 27px; margin-bottom: 12px; } .qbig .card p { font-size: 24px; line-height: 1.45; }
+.slide .callout:not(.takes) { font-size: 28px; padding: 22px 26px; }
+table.mdl th { font-size: 16px !important; }
+table.inp { font-size: 17px !important; } table.inp td, table.inp th { padding: 4px 8px !important; }
+.ev .card { padding: 11px 16px !important; } .ev .card p { font-size: 17px !important; } .ev .card h3 { font-size: 20px !important; }
+.prop .card p, .prop .stack .card p { font-size: 17px !important; }
+table.grid td, table.grid th { padding: 11px 14px !important; }
+ol.take { font-size: 23px !important; }
+.cap { font-size: 16px; color: var(--muted); margin: 4px 0 0; line-height: 1.35; }
+svg .dot2 { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 3; }
+table.rel18 { font-size: 18px; } table.rel18 th { font-size: 16px; } table.rel18 td, table.rel18 th { padding: 8px 8px; line-height: 1.32; } table.rel18 tr.grp td { font-size: 14px; }
+table.inp { font-size: 18px; margin-top: 12px; } table.inp th { font-size: 16px; } table.inp td, table.inp th { padding: 7px 8px; line-height: 1.3; } table.inp td:first-child { font-weight: 650; white-space: nowrap; }
+table.mdl { font-size: 16px; margin-bottom: 12px; } table.mdl th { font-size: 15px; } table.mdl td, table.mdl th { padding: 7px 5px; white-space: nowrap; } table.mdl td:first-child { font-weight: 650; }
+.slide > svg { flex: none; }
+table.mdl tr.refrow td { background: var(--surface); color: var(--muted); font-weight: 400; }
+table.rel.relc { font-size: 17px; } table.rel.relc th { font-size: 16px; } table.rel.relc td, table.rel.relc th { padding: 6px 8px; }
+.t15 .lab { font-size: 16px; } .t15 .num { white-space: nowrap; }
+
+:root { --oc: #2c5bc9; --ul: #d9730d; --sup: #6b7280; --s0: #2c5bc9; --s1: #d9730d; --s2: #1f8a5b; --s3: #8a4bbf; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --oc: #8db0ff; --ul: #ffa65a; --sup: #9aa1ad;
+  --s0: #8db0ff; --s1: #ffa65a; --s2: #5fd39a; --s3: #c99ae6; } }
+:root[data-theme="dark"] { --oc: #8db0ff; --ul: #ffa65a; --sup: #9aa1ad; --s0: #8db0ff; --s1: #ffa65a; --s2: #5fd39a; --s3: #c99ae6; }
+svg .c-oc { fill: var(--oc); } svg .c-ul { fill: var(--ul); } svg .c-sup { fill: var(--sup); }
+svg .l-oc { stroke: var(--oc); } svg .l-ul { stroke: var(--ul); } svg .l-sup { stroke: var(--sup); }
+svg .sd0 { fill: var(--bg); stroke: var(--text); stroke-width: 1.8; } svg .sdx { fill: var(--text); stroke: var(--bg); stroke-width: 1; }
+svg .eb { stroke: var(--text); stroke-width: 2; }
+svg .len { stroke: var(--text); stroke-width: 2.5; stroke-dasharray: 5 4; }
+svg .lenmk { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
+svg .ln0 { stroke: var(--s0); } svg .ln1 { stroke: var(--s1); } svg .ln2 { stroke: var(--s2); } svg .ln3 { stroke: var(--s3); }
+svg .f0 { fill: var(--s0); } svg .f1 { fill: var(--s1); } svg .f2 { fill: var(--s2); } svg .f3 { fill: var(--s3); }
+svg .crv { fill: none; stroke-width: 2.2; }
+svg .frame { fill: none; stroke: var(--border); stroke-width: 1; }
+svg .diag { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; }
+table.mg { font-size: 26px; } table.mg th { font-size: 18px; } table.mg td, table.mg th { padding: 12px 14px; }
+table.mg td.n { font-weight: 650; }
+table.mg tr.refrow td { background: var(--surface); color: var(--muted); font-weight: 400; border-top: 2px solid var(--border); }
+table.sm { font-size: 17px; } table.sm th { font-size: 15px; } table.sm td, table.sm th { padding: 5px 8px; }
+table.md { font-size: 18px; } table.md th { font-size: 15px; } table.md td, table.md th { padding: 7px 9px; line-height: 1.3; }
+table.md td:first-child { font-weight: 650; white-space: nowrap; }
+table.md3 { font-size: 16.5px; } table.md3 td, table.md3 th { padding: 6px 8px; white-space: nowrap; } table.md3 code { font-size: 15px; }
+.sw { display: inline-block; width: 13px; height: 13px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.sw.oc { background: var(--oc); } .sw.ul { background: var(--ul); } .sw.sup { background: var(--sup); }
+ul.short { font-size: 23px; line-height: 1.4; padding-left: 28px; } ul.short li { margin-bottom: 12px; }
+ul.tight { font-size: 19px; line-height: 1.38; padding-left: 24px; } ul.tight li { margin-bottom: 7px; }
+.legend { font-size: 16px; color: var(--muted); display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin: 0 0 4px; }
+.legend svg { vertical-align: -3px; }
+
+:root { --mae: #0f8b8d; --mae2: #7cc7c4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mae: #4fd1d3; --mae2: #2b6f70; } }
+:root[data-theme="dark"] { --mae: #4fd1d3; --mae2: #2b6f70; }
+svg .c-mae { fill: var(--mae); } svg .c-mae2 { fill: var(--mae2); } svg .l-mae { stroke: var(--mae); }
+svg .ring-mae { fill: var(--bg); stroke: var(--mae); stroke-width: 3; }
+.sw.mae { background: var(--mae); } .sw.mae2 { background: var(--mae2); } .sw.mah { background: var(--bar-u); }
+table.mae-t { font-size: 18px; } table.mae-t th { font-size: 14.5px; } table.mae-t td, table.mae-t th { padding: 6px 8px; }
+table.mg tr.maerow td { border-top: 2px dashed var(--border); font-size: 22px; color: var(--muted); }
+table.mg tr.maerow td:first-child { color: var(--text); }
+
+
+:root { --res: #c0398a; --tn: #8a4bbf; --mix: #b5452f; --bad: 214, 60, 60; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --res: #f28cc4; --tn: #c99ae6; --mix: #ff8a73; --bad: 255, 110, 110; } }
+:root[data-theme="dark"] { --res: #f28cc4; --tn: #c99ae6; --mix: #ff8a73; --bad: 255, 110, 110; }
+svg .l-res { stroke: var(--res); } svg .c-res { fill: var(--res); } svg .l-mae { stroke: var(--mae); } svg .c-mae { fill: var(--mae); }
+svg .l-tn { stroke: var(--tn); } svg .c-tn { fill: var(--tn); } svg .c-mix { fill: var(--mix); } svg .l-mix { stroke: var(--mix); }
+svg .ln { fill: none; stroke-width: 2.6; } svg .ln.dsh { stroke-dasharray: 7 5; stroke-width: 2; }
+svg .pt-oc { fill: var(--oc); } svg .pt-ul { fill: var(--ul); } svg .pt-sup { fill: var(--sup); } svg .pt-res { fill: var(--res); }
+svg .pt-mae { fill: var(--mae); } svg .ptr { stroke: var(--bg); stroke-width: 1.3; }
+svg .ptd { fill: var(--bg); stroke-width: 2; }
+svg .tl-oc { fill: var(--oc); } svg .tl-ul { fill: var(--ul); } svg .tl-sup { fill: var(--sup); } svg .tl-res { fill: var(--res); }
+svg .tl-mae { fill: var(--mae); } svg .tl-tn { fill: var(--tn); } svg .tl-len { fill: var(--text); }
+svg .bnd { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.sw.res { background: var(--res); } .sw.mae { background: var(--mae); } .sw.tn { background: var(--tn); } .sw.mix { background: var(--mix); }
+.sw.len { background: none; border-top: 2.5px dashed var(--text); height: 0; border-radius: 0; width: 18px; vertical-align: 4px; }
+table.big6 { font-size: 16px; } table.big6 th { font-size: 14.5px; } table.big6 td, table.big6 th { padding: 7px 7px; white-space: nowrap; }
+table.big6 td:first-child { font-weight: 600; }
+table.big6 td.bd, table.big6 th.bd { border-left: 2px dashed var(--muted); }
+table.big6 tr.refrow td { background: var(--surface); color: var(--muted); }
+table.big6 tr.suprow td { border-bottom: 2px solid var(--border); }
+table.big6 td.best { background: var(--hl-bg); color: var(--hl-text); font-weight: 700; }
+td.miss { color: var(--muted); text-align: center !important; }
+table.cmp td { padding: 4px 8px !important; font-size: 15.5px; } table.cmp td.att { vertical-align: middle; font-weight: 700 !important; color: var(--accent); background: none !important; } table.cmp tr.sep td { border-top: 2px solid var(--border); } table.cmp td:first-child { font-weight: 400; }
+table.cmp tr.refrow td:first-child { font-weight: 600; } table.cmp tr.grp td { padding-top: 6px !important; font-size: 12.5px; }
+table.inp2 code { font-size: 14.5px; } table.inp2 td, table.inp2 th { padding: 5px 6px; }
+sup.fn { font-size: 11px; color: var(--muted); margin-left: 2px; }
+table.t16 { font-size: 16px; } table.t16 th { font-size: 14px; } table.t16 td, table.t16 th { padding: 5px 8px; white-space: nowrap; }
+table.t16 td:first-child { font-weight: 600; }
+table.t16 tr.grp td { font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent);
+  padding-top: 8px; border-bottom: 2px solid var(--border); background: none; }
+table.t16 tr.refrow td { background: var(--surface); color: var(--muted); }
+table.t16 td.win { font-weight: 700; }
+table.t16 td.bd, table.t16 th.bd { border-left: 2px solid var(--border); }
+table.t18 { font-size: 18px; } table.t18 th { font-size: 15px; } table.t18 td, table.t18 th { padding: 7px 9px; white-space: nowrap; }
+table.t18 td:first-child { font-weight: 600; }
+table.t18 tr.refrow td { background: var(--surface); color: var(--muted); }
+table.hm { font-size: 17px; } table.hm th { font-size: 14.5px; } table.hm td, table.hm th { padding: 6px 7px; white-space: nowrap; text-align: center; }
+table.hm td:first-child, table.hm th:first-child { text-align: left; font-weight: 600; }
+table.hm td small { color: var(--muted); font-size: 13px; display: block; line-height: 1.1; }
+table.hm td.dg { outline: 2px solid var(--text); outline-offset: -2px; }
+table.hm tr.refrow td { background: var(--surface); color: var(--muted); }
+table.rs td:first-child { font-weight: 400; } table.rs td[rowspan] { font-weight: 400; }
+.fnote { font-size: 13.5px; color: var(--muted); line-height: 1.35; margin: 6px 0 0; }
+.cap3 { font-size: 17px; color: var(--muted); line-height: 1.4; margin: 8px 0 0; }
+.cap3 b { color: var(--text); }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+  border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; color: var(--muted); vertical-align: 2px; }
+.pill.ours { border-color: var(--val); color: var(--warm-text); }
+.tiles4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.tiles4 .tile .num { font-size: 50px; margin: 2px 0 6px; }
+.tiles4 .tile .txt { font-size: 17.5px; }
+.tiles4 .tile h3 { font-size: 20px; }
+ul.cv { font-size: 17.5px; line-height: 1.38; padding-left: 22px; margin: 0; } ul.cv li { margin-bottom: 7px; }
+ul.cv b { color: var(--text); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.sub2.sm2 { margin-top: 14px; } .sub2.sm2 h3 { font-size: 18px; } .sub2.sm2 p { font-size: 17px; line-height: 1.35; }
+dl.gloss { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 18px; margin: 14px 0 0; padding-top: 10px;
+  border-top: 1px solid var(--border); font-size: 13.5px; line-height: 1.3; }
+dl.gloss dt { font-weight: 700; color: var(--text); } dl.gloss dd { margin: 0; color: var(--muted); }
+svg .bar-ri { fill: var(--bar-u); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) svg .bar-ri { fill: #8a909a; } }
+:root[data-theme="dark"] svg .bar-ri { fill: #8a909a; }
+svg .chance2 { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 3; }
+svg .lenbar { fill: none; stroke: var(--text); stroke-width: 2; stroke-dasharray: 5 3; }
+.two h3 { font-size: 19px; margin: 0 0 6px; color: var(--accent); }
+
+table.mst { font-size: 15px; line-height: 1.2; } table.mst th { font-size: 12px; line-height: 1.15; padding: 3px 4px; text-align: center; vertical-align: bottom; }
+table.mst th.gh span { font-weight: 400; font-size: 12px; } table.mst td { padding: 2px 6px; border-bottom: 1px solid var(--grid); }
+table.mst td.att { font-weight: 700; color: var(--accent); vertical-align: middle; white-space: nowrap; border-bottom: 1px solid var(--border); }
+table.mst tr.asep td { border-top: 2px solid var(--border); }
+table.mst td.tcol { font-weight: 600; color: var(--muted); }
+table.mst td.nx { color: var(--muted); opacity: 0.45; text-align: center; }
+table.mst td.best { background: var(--hl-bg); color: var(--hl-text); font-weight: 700; }
+table.mst td.lelen { color: var(--muted); font-style: italic; }
+table.mst .gl0 { border-left: 2px solid var(--border); }
+table.mst td.g-len { background: var(--surface); }
+
+
+table.lb { font-size: 16px; } table.lb th { font-size: 13.5px; text-align: center; } table.lb td, table.lb th { padding: 5px 7px; white-space: nowrap; }
+table.lb td.att { font-weight: 700; color: var(--accent); vertical-align: middle; }
+table.lb td.up { background: var(--hl-bg); color: var(--hl-text); font-weight: 700; }
+table.lb td.ri { color: var(--muted); } table.lb .gl0 { border-left: 2px solid var(--border); }
+table.lb tr.sep td { border-top: 2px solid var(--border); }
+table.cl td.up { background: var(--hl-bg); color: var(--hl-text); font-weight: 700; }
+table.cl td.ri { color: var(--muted); } table.cl .gl0 { border-left: 2px solid var(--border); }
+ul.mp { font-size: 19px; line-height: 1.38; padding-left: 22px; margin: 0; } ul.mp li { margin-bottom: 9px; }
+ul.mp b { color: var(--text); } ul.mp code { font-size: 16.5px; }
+.two h3.mt { margin-top: 14px; }
+.hl6 .tile { padding: 14px 18px 12px; } .hl6 .num { font-size: 46px; margin: 2px 0 4px; } .hl6 .txt { font-size: 17px; line-height: 1.35; }
+.hl6 .tile h3 { font-size: 19px; }
+.tag { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--warm-text); margin-left: 6px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="hatchG" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="hatch-bg"/><line x1="0" y1="0" x2="0" y2="7" class="hatch-ln"/></pattern></defs></svg>
+<div id="ui">
+  <button id="prev" aria-label="Previous slide">&larr;</button>
+  <button id="next" aria-label="Next slide">&rarr;</button>
+  <button id="notes" aria-label="Toggle speaker notes (N)" aria-pressed="false">Notes</button>
+  <button id="theme" aria-label="Toggle light or dark theme">Dark</button>
+</div>
+<div id="viewport"><div id="stage">
+<section class="slide title-slide" data-stage="">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span>Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<div class="kicker">TimesNet · one-class · contamination</div>
+<h1>TimesNet one-class: preliminary results (clean + 10% contamination)</h1>
+<p class="sub">Seed 0 · test window AUROC · side experiment, not yet a thesis result</p>
+<p class="author">Bibek Gupta<br><span>Department of Computer Science, Florida Polytechnic University</span></p>
+<p class="foot">2 December 2026 · press N for speaker notes</p>
+<aside class="notes">This deck is only about the TimesNet. First the clean one-class model: how it trained and how it does on the four attacks, including inside window-length bins. Then the contamination experiment, where 10% of the training data is unlabelled attack traffic. Then how it compares with the autoencoder baselines. Everything is seed 0 and test window AUROC, so these are side experiments, not thesis results yet.</aside>
+</section>
+<section class="slide" data-stage="Model">
+<div class="strip" aria-label="sections"><span class="on">Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span>Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Model and protocol: one-class TimesNet on <code>all/T32_benign</code></h2>
+<div class="two">
+<div><h3>Model and data</h3><ul class="mp">
+<li><b>TimesNet</b> encoder + heads, <b>2,402,461</b> parameters, pretrained self-supervised on <b>benign windows only</b> (the labels select the data; the training code never opens them).</li>
+<li>Windows of all 8 folders, split by vehicle: train <b>502,773</b> · val <b>65,313</b> · test <b>60,142</b> benign, plus the 4 attack test splits of the same test vehicles.</li>
+<li>Losses: masked reconstruction · physics heads P1–P3 on <b>injected</b> violations · contrastive (InfoNCE).</li>
+<li>Training: 20 epochs, 37,220 updates, 8.18 h on one T4, LR → 0 at the last update.</li>
+</ul></div>
+<div><h3>Scores (anomaly = higher)</h3><ul class="mp">
+<li><b>Reconstruction</b>: masked reconstruction MSE; windows with < 2 real rows filled with the val median.</li>
+<li><b>Mahalanobis on z</b> (z = the 128-d average-pooled embedding): mean / covariance fitted on the 502,773 train windows.</li>
+<li><b>kNN-5</b>: 1 − mean cosine similarity to 5 nearest bank windows, a 200,000-window benign-train bank.</li>
+<li>Alarm thresholds: p95 / p99 of the <b>benign val</b> scores.</li>
+</ul>
+<h3 class="mt">Controls</h3><ul class="mp">
+<li><b>Random-init</b>: same architecture and scorers, untrained weights.</li>
+<li><b>Length only</b>: score = −(number of messages in the window), no model.</li>
+</ul></div>
+</div>
+<p class="foot">Run <code>model-t32b-seed0</code>, one seed. Same benign test windows as the one-class ConvAE and masked AE at T32.</p>
+<aside class="notes">This is the model. A TimesNet encoder with about 2.4 million parameters, trained only on benign windows from all eight folders. It never sees an attack label; the labels are only used to pick the benign data. Three self-supervised losses: fill in masked rows, spot physics violations that we inject ourselves, and a contrastive loss. It trained for 20 epochs on one T4 in about 8 hours. To detect attacks I use three scores: reconstruction error, Mahalanobis distance of the embedding, and the distance to the five nearest benign training windows. Two controls keep me honest: the same network with random weights, and simply counting the messages in a window.</aside>
+</section>
+<section class="slide" data-stage="Model">
+<div class="strip" aria-label="sections"><span class="on">Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span>Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Training health of the clean run: healthy, but the physics task is too easy</h2>
+<div class="cards3 hl6"><div class="card tile"><span class="lab">Best val_joint</span><div class="num k">0.314</div><p class="txt">Joint validation loss; best epoch 20 of 20 (the last one).</p></div><div class="card tile"><span class="lab">Val recon vs interpolation</span><div class="num k">0.45×</div><p class="txt">Masked reconstruction 0.132 vs 0.293 for linear interpolation between neighbours.</p></div><div class="card tile"><span class="lab">z effective rank</span><div class="num k">81.4<span style='font-size:0.5em'> / 128</span></div><p class="txt">Last epoch. The embedding spreads over most of its dimensions: not collapsed.</p></div><div class="card tile"><span class="lab">Length-probe R²</span><div class="num k">0.925</div><p class="txt">Last epoch. A linear probe reads the window length from z almost perfectly, so z carries length (F11: DataReplay / DoS windows are mostly 1–3 messages).</p></div><div class="card tile"><span class="lab">P1 AUROC</span><div class="num k">0.9991</div><p class="txt">Last epoch, on injected violations. ≈ 0.999 means the injection task is <b>too easy</b>; it says little about real attacks.</p></div><div class="card tile"><span class="lab">Skipped steps</span><div class="num k">0</div><p class="txt">37,220 of 37,220 updates ran; no batch skipped.</p></div></div>
+<p class="foot">Source: the run's own <code>src/runs/pretraining/all/T32_benign/model-t32b-seed0/summary.json</code> + <code>history.jsonl</code> (via <code>values_mix10.json</code>). Val-based numbers are not comparable with the mix10 runs (different val sets).</p>
+<aside class="notes">Training was healthy. The best validation loss came at the last epoch, so a longer schedule might help a little. Reconstruction error is about 0.45 of what simple interpolation gets. The embedding uses about 81 of 128 dimensions, so it did not collapse. Two warning signs. A linear probe recovers the window length from the embedding with R squared 0.93, so length is strongly encoded, which matters for the short-window attacks. And the physics head detects injected violations at 0.999: that task is too easy and does not tell us much.</aside>
+</section>
+<section class="slide" data-stage="Clean results">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span class="on">Clean results</span><i>&rsaquo;</i><span>Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Clean model on all four attacks: only GridSybil is clearly above length</h2>
+<table class="t18 cl"><tr><th>Test attack</th><th class="n gl0">kNN-5</th><th class="n">Mahalanobis</th><th class="n">recon</th><th class="n gl0">random-init kNN-5</th><th class="n">random-init Maha</th><th class="n gl0">length only</th><th class="n gl0">kNN-5 recall @ p95</th></tr><tr><td>GridSybil</td><td class="n up gl0">0.886</td><td class="n up">0.880</td><td class="n up">0.741</td><td class="n ri gl0">0.839</td><td class="n ri">0.673</td><td class="n gl0"><b>0.559</b></td><td class="n gl0">0.717 <span style="color:var(--muted)">(FPR 0.052)</span></td></tr><tr><td>DataReplay</td><td class="n gl0">0.840</td><td class="n">0.946</td><td class="n">0.486</td><td class="n ri gl0">0.867</td><td class="n ri">0.944</td><td class="n gl0"><b>0.952</b></td><td class="n gl0">0.326 <span style="color:var(--muted)">(FPR 0.052)</span></td></tr><tr><td>DoSRandom</td><td class="n gl0">0.971</td><td class="n">0.960</td><td class="n">0.550</td><td class="n ri gl0">0.993</td><td class="n ri">0.995</td><td class="n gl0"><b>0.967</b></td><td class="n gl0">0.844 <span style="color:var(--muted)">(FPR 0.052)</span></td></tr><tr><td>DoSDisruptive</td><td class="n gl0">0.859</td><td class="n">0.954</td><td class="n">0.549</td><td class="n ri gl0">0.903</td><td class="n ri">0.982</td><td class="n gl0"><b>0.967</b></td><td class="n gl0">0.409 <span style="color:var(--muted)">(FPR 0.052)</span></td></tr></table>
+<div class="two" style="margin-top: 16px">
+<div><h3>Reading</h3><p class="cap3"><b>GridSybil</b>: kNN-5 0.886 vs length only 0.559 and random-init 0.839; Mahalanobis 0.880 vs random-init 0.673. Pretraining adds a gain here (seed 0; seeds 1–2 pending).</p></div>
+<div><h3>DataReplay / DoS</h3><p class="cap3">Length only gives 0.952 / 0.967; ~95–100% of these test windows have 1–3 rows (F11). Random-init ties or beats pretrained. The one learned score past length, DoSRandom kNN-5 (+0.004), is below its own random-init (0.993).</p></div>
+</div>
+<p class="fnote">Seed 0, test window AUROC vs 60,142 benign test windows. Highlighted = pretrained score above both length only and its own random-init control (recon's random-init: 0.553, 0.466, 0.537, 0.535). Recall / FPR at the benign-val p95 threshold.</p>
+<aside class="notes">One table for the clean model. GridSybil is the only attack where the pretrained scores are well above both controls: kNN-5 0.886, against 0.559 for counting messages and 0.839 for the untrained network. At the p95 threshold kNN-5 catches 72% of GridSybil windows. For DataReplay and the two DoS attacks almost every window has one to three messages, so counting messages already gives about 0.952 to 0.967, and the untrained network does as well as or better than the trained one. So on those three attacks I see no evidence that pretraining helps.</aside>
+</section>
+<section class="slide" data-stage="Clean results">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span class="on">Clean results</span><i>&rsaquo;</i><span>Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Length bins: the GridSybil gain holds; on DoS, n = 1 goes to random-init</h2>
+<table class="lb"><tr><th rowspan="2" style="text-align:left">Attack</th><th rowspan="2" style="text-align:left">Score</th><th colspan="2" class="gl0">All windows</th><th colspan="2" class="gl0">n = 1</th><th colspan="2" class="gl0">n = 2</th><th colspan="2" class="gl0">n = 3</th><th colspan="2" class="gl0">n ≥ 4</th></tr><tr><th class="gl0">pre</th><th>RI</th><th class="gl0">pre</th><th>RI</th><th class="gl0">pre</th><th>RI</th><th class="gl0">pre</th><th>RI</th><th class="gl0">pre</th><th>RI</th></tr><tr class="sep"><td rowspan="2" class="att">GridSybil</td><td>kNN-5</td><td class="n gl0 up">0.886</td><td class="n ri">0.839</td><td class="n gl0">0.775</td><td class="n ri">0.806</td><td class="n gl0 up">0.812</td><td class="n ri">0.803</td><td class="n gl0 up">0.849</td><td class="n ri">0.813</td><td class="n gl0 up">0.897</td><td class="n ri">0.845</td></tr><tr><td>Mahalanobis</td><td class="n gl0 up">0.880</td><td class="n ri">0.673</td><td class="n gl0 up">0.621</td><td class="n ri">0.513</td><td class="n gl0 up">0.713</td><td class="n ri">0.605</td><td class="n gl0 up">0.787</td><td class="n ri">0.580</td><td class="n gl0 up">0.892</td><td class="n ri">0.676</td></tr><tr class="sep"><td rowspan="2" class="att">DataReplay</td><td>kNN-5</td><td class="n gl0">0.840</td><td class="n ri">0.867</td><td class="n gl0">0.785</td><td class="n ri">0.807</td><td class="n gl0 up">0.755</td><td class="n ri">0.721</td><td class="n gl0 up">0.764</td><td class="n ri">0.702</td><td class="n gl0">0.863</td><td class="n ri">0.871</td></tr><tr><td>Mahalanobis</td><td class="n gl0 up">0.946</td><td class="n ri">0.944</td><td class="n gl0">0.586</td><td class="n ri">0.670</td><td class="n gl0 up">0.540</td><td class="n ri">0.457</td><td class="n gl0 up">0.610</td><td class="n ri">0.547</td><td class="n gl0">0.877</td><td class="n ri">0.896</td></tr><tr class="sep"><td rowspan="2" class="att">DoSRandom</td><td>kNN-5</td><td class="n gl0">0.971</td><td class="n ri">0.993</td><td class="n gl0">0.962</td><td class="n ri">0.994</td><td class="n gl0 up">0.996</td><td class="n ri">0.951</td><td class="n gl0 up">0.993</td><td class="n ri">0.963</td><td class="n gl0 up">1.000</td><td class="n ri">0.993</td></tr><tr><td>Mahalanobis</td><td class="n gl0">0.960</td><td class="n ri">0.995</td><td class="n gl0">0.468</td><td class="n ri">0.951</td><td class="n gl0 up">0.948</td><td class="n ri">0.933</td><td class="n gl0">0.985</td><td class="n ri">0.990</td><td class="n gl0 up">1.000</td><td class="n ri">0.999</td></tr><tr class="sep"><td rowspan="2" class="att">DoSDisruptive</td><td>kNN-5</td><td class="n gl0">0.859</td><td class="n ri">0.903</td><td class="n gl0">0.810</td><td class="n ri">0.854</td><td class="n gl0 up">0.982</td><td class="n ri">0.789</td><td class="n gl0 up">0.991</td><td class="n ri">0.839</td><td class="n gl0 up">0.999</td><td class="n ri">0.973</td></tr><tr><td>Mahalanobis</td><td class="n gl0">0.954</td><td class="n ri">0.982</td><td class="n gl0">0.416</td><td class="n ri">0.746</td><td class="n gl0 up">0.954</td><td class="n ri">0.891</td><td class="n gl0 up">0.985</td><td class="n ri">0.969</td><td class="n gl0 up">1.000</td><td class="n ri">0.998</td></tr></table>
+<div class="two" style="margin-top: 12px">
+<div><h3>GridSybil</h3><p class="cap3">kNN-5 pretrained 0.775–0.897 in every bin; above random-init at n ≥ 2 (n ≥ 4: 0.897 vs 0.845), slightly below at n = 1 (0.775 vs 0.806). Mahalanobis beats random-init in all four bins. Not a length artefact.</p></div>
+<div><h3>DataReplay / DoS</h3><p class="cap3">DoS: pretrained beats random-init at n ≥ 2 but is lower at n = 1 (Mahalanobis also at DoSRandom n = 3). The 1–3-row windows are ~95–100% of these test sets, so the short bins drive the all-window number. DataReplay: pretrained wins only at n = 2 / 3, every bin ≤ 0.877.</p></div>
+</div>
+<p class="fnote">Seed 0. pre = pretrained, RI = random-init; highlighted = pretrained above random-init in that bin. AUROC of each bin's attack windows vs that bin's benign windows (<code>auroc_by_length_bin</code>, recomputed from the score files). n = number of real messages (rows) in the window.</p>
+<aside class="notes">Here I split the test windows by how many messages they contain and compute AUROC inside each bin, so length cannot help. For GridSybil, kNN-5 stays between 0.775 and 0.897 in every bin, and Mahalanobis beats the untrained network in every bin. At one message, random-init kNN is slightly better. For the DoS attacks, the trained encoder wins once a window has two or more messages, but loses in the single-message bin, and those very short windows are most of the DoS test set. That is why random-init looks as good or better overall. DataReplay is weak in every bin.</aside>
+</section>
+<section class="slide" data-stage="Contamination">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span class="on">Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>mix10: the one-class TimesNet trained with 10% unlabelled attack windows</h2>
+<p class="lead" style="font-size: 19px; margin-bottom: 8px">Same config as the clean run (<code>model-t32b-seed0</code>, all/T32_benign). Train + val get 10% windows of ONE attack; the model never sees the label. Test windows identical to the clean run.</p>
+<table class="t16" style="font-size: 17px"><tr><th></th><th class="n">GridSybil</th><th class="n">DataReplay</th><th class="n">DoSRandom</th><th class="n">DoSDisruptive</th><th class="n">clean (reference)</th></tr><tr><td>Train windows benign / attack</td><td class='n'>502,773 / 55,864</td><td class='n'>502,773 / 55,864</td><td class='n'>502,773 / 55,864</td><td class='n'>502,773 / 55,864</td><td class='n'>502,773 / 0</td></tr><tr><td>Val windows benign / attack</td><td class='n'>65,313 / 7,257</td><td class='n'>65,313 / 7,257</td><td class='n'>65,313 / 7,257</td><td class='n'>65,313 / 7,257</td><td class='n'>65,313 / 0</td></tr><tr><td>Attack vehicles in train</td><td class='n'>1,375</td><td class='n'>1,370</td><td class='n'>1,373</td><td class='n'>1,371</td><td class='n'>—</td></tr><tr><td>Epochs (best epoch)</td><td class='n'>20 (20)</td><td class='n'>20 (20)</td><td class='n'>20 (19)</td><td class='n'>20 (19)</td><td class='n'>20 (20)</td></tr><tr><td>Updates</td><td class='n'>41,280</td><td class='n'>38,580</td><td class='n'>37,760</td><td class='n'>37,780</td><td class='n'>37,220</td></tr><tr><td>Wall hours (T4)</td><td class='n'>25.72</td><td class='n'>23.55</td><td class='n'>23.29</td><td class='n'>10.58</td><td class='n'>8.18</td></tr><tr><td>Val recon / interpolation</td><td class='n'>0.127 / 0.260</td><td class='n'>0.128 / 0.286</td><td class='n'>0.127 / 0.319</td><td class='n'>0.135 / 0.315</td><td class='n'>0.132 / 0.293</td></tr><tr><td>z effective rank · length R² (last epoch)</td><td class='n'>80.4 · 0.890</td><td class='n'>80.9 · 0.925</td><td class='n'>79.5 · 0.907</td><td class='n'>80.7 · 0.903</td><td class='n'>81.4 · 0.925</td></tr><tr><td>P1 AUROC, injected (last epoch)</td><td class='n'>0.9967</td><td class='n'>0.9988</td><td class='n'>0.9977</td><td class='n'>0.9984</td><td class='n'>0.9991</td></tr></table>
+<p class="fnote"><b>Seed 0 only per run.</b> Three mix10 runs shared one T4 (wall hours reflect sharing, not cost). GridSybil contaminants: 44,426 from GridSybil_0709, 11,438 from _1416 (F14). Val sets differ between runs, so val numbers are not comparable across columns.</p>
+<aside class="notes">This is the contamination test. A one-class detector assumes clean benign training data; in practice some attack traffic slips in. I took the clean TimesNet setup and added 10% windows of one attack to train and validation, without labels, four runs, one per attack. Everything trained normally: 20 epochs, the learning rate went to 0.0, injected-violation heads are near perfect. One seed only, so small differences mean nothing.</aside>
+</section>
+<section class="slide" data-stage="Contamination">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span class="on">Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Contamination lowers kNN-5 / Mahalanobis on its own attack in all four runs</h2>
+<table class="t16 rs" style="font-size: 16.5px"><tr><th>Contaminant = test attack</th><th>Score</th><th class="n">mix10</th><th class="n">clean</th><th class="n">Δ</th><th class="n bd">mix10 rand-init</th><th class="n">clean rand-init</th><th class="n bd">recall @ p95 mix10 / clean</th><th class="n">length only</th></tr><tr class="sep"><td rowspan="3" style="vertical-align: middle"><b>GridSybil</b></td><td>kNN-5</td><td class='n'><b>0.778</b></td><td class='n'>0.886</td><td class='n' style="color: rgb(var(--bad)); font-weight: 700">−0.108</td><td class='n bd'>0.774</td><td class='n'>0.839</td><td class='n bd'>0.142 / 0.717</td><td rowspan="3" class="n" style="vertical-align: middle">0.559</td></tr><tr><td>Mahalanobis</td><td class='n'><b>0.732</b></td><td class='n'>0.880</td><td class='n' style="color: rgb(var(--bad)); font-weight: 700">−0.148</td><td class='n bd'>0.647</td><td class='n'>0.673</td><td class='n bd'>0.093 / 0.657</td></tr><tr><td>recon</td><td class='n'><b>0.677</b></td><td class='n'>0.741</td><td class='n' style="color: rgb(var(--bad)); font-weight: 700">−0.064</td><td class='n bd'>0.533</td><td class='n'>0.553</td><td class='n bd'>0.150 / 0.310</td></tr><tr class="sep"><td rowspan="3" style="vertical-align: middle"><b>DataReplay</b></td><td>kNN-5</td><td class='n'><b>0.525</b></td><td class='n'>0.840</td><td class='n' style="color: rgb(var(--bad)); font-weight: 700">−0.315</td><td class='n bd'>0.619</td><td class='n'>0.867</td><td class='n bd'>0.060 / 0.326</td><td rowspan="3" class="n" style="vertical-align: middle">0.952</td></tr><tr><td>Mahalanobis</td><td class='n'><b>0.852</b></td><td class='n'>0.946</td><td class='n' style="color: rgb(var(--bad)); font-weight: 700">−0.094</td><td class='n bd'>0.882</td><td class='n'>0.944</td><td class='n bd'>0.171 / 0.611</td></tr><tr><td>recon</td><td class='n'><b>0.449</b></td><td class='n'>0.486</td><td class='n'>−0.037</td><td class='n bd'>0.463</td><td class='n'>0.466</td><td class='n bd'>0.017 / 0.027</td></tr><tr class="sep"><td rowspan="3" style="vertical-align: middle"><b>DoSRandom</b></td><td>kNN-5</td><td class='n'><b>0.208</b></td><td class='n'>0.971</td><td class='n' style="color: rgb(var(--bad)); font-weight: 700">−0.763</td><td class='n bd'>0.698</td><td class='n'>0.993</td><td class='n bd'>0.007 / 0.844</td><td rowspan="3" class="n" style="vertical-align: middle">0.967</td></tr><tr><td>Mahalanobis</td><td class='n'><b>0.244</b></td><td class='n'>0.960</td><td class='n' style="color: rgb(var(--bad)); font-weight: 700">−0.716</td><td class='n bd'>0.597</td><td class='n'>0.995</td><td class='n bd'>0.013 / 0.638</td></tr><tr><td>recon</td><td class='n'><b>0.551</b></td><td class='n'>0.550</td><td class='n'>+0.001</td><td class='n bd'>0.543</td><td class='n'>0.537</td><td class='n bd'>0.099 / 0.112</td></tr><tr class="sep"><td rowspan="3" style="vertical-align: middle"><b>DoSDisruptive</b></td><td>kNN-5</td><td class='n'><b>0.444</b></td><td class='n'>0.859</td><td class='n' style="color: rgb(var(--bad)); font-weight: 700">−0.415</td><td class='n bd'>0.563</td><td class='n'>0.903</td><td class='n bd'>0.043 / 0.409</td><td rowspan="3" class="n" style="vertical-align: middle">0.967</td></tr><tr><td>Mahalanobis</td><td class='n'><b>0.736</b></td><td class='n'>0.954</td><td class='n' style="color: rgb(var(--bad)); font-weight: 700">−0.219</td><td class='n bd'>0.849</td><td class='n'>0.982</td><td class='n bd'>0.192 / 0.590</td></tr><tr><td>recon</td><td class='n'><b>0.552</b></td><td class='n'>0.549</td><td class='n'>+0.002</td><td class='n bd'>0.540</td><td class='n'>0.535</td><td class='n bd'>0.086 / 0.111</td></tr></table>
+<p class="fnote">TimesNet, seed 0, test window AUROC on the contaminant's own test split vs 60,142 benign test windows. Red Δ ≤ −0.05. mix10 p95 thresholds come from the <b>mixed</b> val (benign test FPR 0.035–0.056, not 0.05).</p>
+<aside class="notes">Each row pair compares the contaminated model with the clean one on the attack that contaminated it. kNN and Mahalanobis drop in every case; DoSRandom falls far below chance. Recall at the p95 threshold collapses, for GridSybil kNN-5 from 0.717 to 0.142. The random-init columns are the control: an untrained encoder with the same scoring. Reconstruction barely moves on DoS because it was near chance to start with.</aside>
+</section>
+<section class="slide" data-stage="Contamination">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span class="on">Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Clean vs mix10 on the contaminating attack: the drop is largest for DoS</h2>
+<svg width="100%" viewBox="0 0 1160 430" role="img" aria-label="clean vs mix10 AUROC on the contaminating attack, kNN-5 and Mahalanobis"><text x="310.0" y="20.0" font-size="18" text-anchor="middle" font-weight="700">kNN-5</text><line x1="50" y1="350.0" x2="570" y2="350.0" class="gl"/><text x="44.0" y="355.0" font-size="13" text-anchor="end" class="mut">0</text><line x1="50" y1="272.5" x2="570" y2="272.5" class="gl"/><text x="44.0" y="277.5" font-size="13" text-anchor="end" class="mut">0.25</text><line x1="50" y1="195.0" x2="570" y2="195.0" class="gl"/><text x="44.0" y="200.0" font-size="13" text-anchor="end" class="mut">0.5</text><line x1="50" y1="117.5" x2="570" y2="117.5" class="gl"/><text x="44.0" y="122.5" font-size="13" text-anchor="end" class="mut">0.75</text><line x1="50" y1="40.0" x2="570" y2="40.0" class="gl"/><text x="44.0" y="45.0" font-size="13" text-anchor="end" class="mut">1</text><line x1="50" y1="195.0" x2="570" y2="195.0" class="chance2"/><rect x="72.0" y="75.3" width="40" height="274.7" class="c-tn"/><rect x="118.0" y="108.8" width="40" height="241.2" class="c-mix"/><line x1="60.0" y1="176.8" x2="170.0" y2="176.8" class="len"/><text x="115.0" y="372.0" font-size="15" text-anchor="middle">GridSybil</text><rect x="202.0" y="89.7" width="40" height="260.3" class="c-tn"/><rect x="248.0" y="187.3" width="40" height="162.7" class="c-mix"/><line x1="190.0" y1="55.0" x2="300.0" y2="55.0" class="len"/><text x="245.0" y="372.0" font-size="15" text-anchor="middle">DataReplay</text><rect x="332.0" y="48.9" width="40" height="301.1" class="c-tn"/><rect x="378.0" y="285.4" width="40" height="64.6" class="c-mix"/><line x1="320.0" y1="50.1" x2="430.0" y2="50.1" class="len"/><text x="375.0" y="372.0" font-size="15" text-anchor="middle">DoSRandom</text><rect x="462.0" y="83.8" width="40" height="266.2" class="c-tn"/><rect x="508.0" y="212.5" width="40" height="137.5" class="c-mix"/><line x1="450.0" y1="50.1" x2="560.0" y2="50.1" class="len"/><text x="505.0" y="372.0" font-size="15" text-anchor="middle">DoSDisruptive</text><text x="92.0" y="68.3" font-size="13.5" text-anchor="middle" class="v">0.886</text><text x="138.0" y="101.8" font-size="13.5" text-anchor="middle" class="v">0.778</text><text x="222.0" y="82.7" font-size="13.5" text-anchor="middle" class="v">0.840</text><text x="268.0" y="180.3" font-size="13.5" text-anchor="middle" class="v">0.525</text><text x="352.0" y="41.9" font-size="13.5" text-anchor="middle" class="v">0.971</text><text x="398.0" y="278.4" font-size="13.5" text-anchor="middle" class="v">0.208</text><text x="482.0" y="76.8" font-size="13.5" text-anchor="middle" class="v">0.859</text><text x="528.0" y="205.5" font-size="13.5" text-anchor="middle" class="v">0.444</text><text x="870.0" y="20.0" font-size="18" text-anchor="middle" font-weight="700">Mahalanobis on z</text><line x1="610" y1="350.0" x2="1130" y2="350.0" class="gl"/><text x="604.0" y="355.0" font-size="13" text-anchor="end" class="mut">0</text><line x1="610" y1="272.5" x2="1130" y2="272.5" class="gl"/><text x="604.0" y="277.5" font-size="13" text-anchor="end" class="mut">0.25</text><line x1="610" y1="195.0" x2="1130" y2="195.0" class="gl"/><text x="604.0" y="200.0" font-size="13" text-anchor="end" class="mut">0.5</text><line x1="610" y1="117.5" x2="1130" y2="117.5" class="gl"/><text x="604.0" y="122.5" font-size="13" text-anchor="end" class="mut">0.75</text><line x1="610" y1="40.0" x2="1130" y2="40.0" class="gl"/><text x="604.0" y="45.0" font-size="13" text-anchor="end" class="mut">1</text><line x1="610" y1="195.0" x2="1130" y2="195.0" class="chance2"/><rect x="632.0" y="77.3" width="40" height="272.7" class="c-tn"/><rect x="678.0" y="123.1" width="40" height="226.9" class="c-mix"/><line x1="620.0" y1="176.8" x2="730.0" y2="176.8" class="len"/><text x="675.0" y="372.0" font-size="15" text-anchor="middle">GridSybil</text><rect x="762.0" y="56.7" width="40" height="293.3" class="c-tn"/><rect x="808.0" y="86.0" width="40" height="264.0" class="c-mix"/><line x1="750.0" y1="55.0" x2="860.0" y2="55.0" class="len"/><text x="805.0" y="372.0" font-size="15" text-anchor="middle">DataReplay</text><rect x="892.0" y="52.4" width="40" height="297.6" class="c-tn"/><rect x="938.0" y="274.5" width="40" height="75.5" class="c-mix"/><line x1="880.0" y1="50.1" x2="990.0" y2="50.1" class="len"/><text x="935.0" y="372.0" font-size="15" text-anchor="middle">DoSRandom</text><rect x="1022.0" y="54.2" width="40" height="295.8" class="c-tn"/><rect x="1068.0" y="122.0" width="40" height="228.0" class="c-mix"/><line x1="1010.0" y1="50.1" x2="1120.0" y2="50.1" class="len"/><text x="1065.0" y="372.0" font-size="15" text-anchor="middle">DoSDisruptive</text><text x="652.0" y="70.3" font-size="13.5" text-anchor="middle" class="v">0.880</text><text x="698.0" y="116.1" font-size="13.5" text-anchor="middle" class="v">0.732</text><text x="782.0" y="49.7" font-size="13.5" text-anchor="middle" class="v">0.946</text><text x="828.0" y="79.0" font-size="13.5" text-anchor="middle" class="v">0.852</text><text x="912.0" y="45.4" font-size="13.5" text-anchor="middle" class="v">0.960</text><text x="958.0" y="267.5" font-size="13.5" text-anchor="middle" class="v">0.244</text><text x="1042.0" y="47.2" font-size="13.5" text-anchor="middle" class="v">0.954</text><text x="1088.0" y="115.0" font-size="13.5" text-anchor="middle" class="v">0.736</text><rect x="380" y="396" width="14" height="14" class="c-tn"/><text x="400.0" y="408.0" font-size="15" text-anchor="start">clean TimesNet</text><rect x="540" y="396" width="14" height="14" class="c-mix"/><text x="560.0" y="408.0" font-size="15" text-anchor="start">mix10 (10% of that attack)</text><line x1="770" y1="403" x2="800" y2="403" class="len"/><text x="808.0" y="408.0" font-size="15" text-anchor="start">length only</text><line x1="920" y1="403" x2="950" y2="403" class="chance2"/><text x="958.0" y="408.0" font-size="15" text-anchor="start">chance (0.5)</text></svg>
+<p class="fnote">Seed 0. Dashed = length only (−n_real_rows): 0.559 on GridSybil, 0.952 / 0.967 on DataReplay / DoS. Off GridSybil, the clean learned scores are close to or below length only.</p>
+<aside class="notes">Same numbers as the previous table, as a chart. Purple is the clean model, red the contaminated one, each tested on the attack it was contaminated with. GridSybil loses 0.108 (kNN-5) and 0.148 (Mahalanobis). The DoS attacks lose much more, and DoSRandom ends below chance. The dashed line is length only: on the short-window attacks the clean model was not really ahead of it to begin with.</aside>
+</section>
+<section class="slide" data-stage="Contamination">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span class="on">Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Spill-over: GridSybil stays local; short-window attacks hurt each other</h2>
+<div class="two">
+<div><h3>kNN-5</h3><table class="hm"><tr><th>contaminant ↓ · test →</th><th>GridSybil</th><th>DataReplay</th><th>DoSRandom</th><th>DoSDisruptive</th></tr><tr><td>GridSybil</td><td class="dg" style="background: rgba(var(--bad), 0.15)">0.778<small>−0.108</small></td><td class="" style="background: rgba(var(--bad), 0.03)">0.821<small>−0.019</small></td><td class="" style="background: rgba(var(--bad), 0.00)">0.972<small>+0.001</small></td><td class="" style="background: rgba(var(--bad), 0.03)">0.835<small>−0.024</small></td></tr><tr><td>DataReplay</td><td class="" style="background: rgba(var(--bad), 0.02)">0.874<small>−0.012</small></td><td class="dg" style="background: rgba(var(--bad), 0.44)">0.525<small>−0.315</small></td><td class="" style="background: rgba(var(--bad), 0.23)">0.809<small>−0.162</small></td><td class="" style="background: rgba(var(--bad), 0.59)">0.434<small>−0.425</small></td></tr><tr><td>DoSRandom</td><td class="" style="background: rgba(var(--bad), 0.00)">0.886<small>−0.000</small></td><td class="" style="background: rgba(var(--bad), 0.05)">0.807<small>−0.032</small></td><td class="dg" style="background: rgba(var(--bad), 0.62)">0.208<small>−0.763</small></td><td class="" style="background: rgba(var(--bad), 0.19)">0.720<small>−0.139</small></td></tr><tr><td>DoSDisruptive</td><td class="" style="background: rgba(var(--bad), 0.00)">0.883<small>−0.003</small></td><td class="" style="background: rgba(var(--bad), 0.26)">0.655<small>−0.184</small></td><td class="" style="background: rgba(var(--bad), 0.16)">0.855<small>−0.116</small></td><td class="dg" style="background: rgba(var(--bad), 0.58)">0.444<small>−0.415</small></td></tr><tr class="refrow"><td>clean</td><td>0.886</td><td>0.840</td><td>0.971</td><td>0.859</td></tr></table></div>
+<div><h3>Mahalanobis on z</h3><table class="hm"><tr><th>contaminant ↓ · test →</th><th>GridSybil</th><th>DataReplay</th><th>DoSRandom</th><th>DoSDisruptive</th></tr><tr><td>GridSybil</td><td class="dg" style="background: rgba(var(--bad), 0.21)">0.732<small>−0.148</small></td><td class="" style="background: rgba(var(--bad), 0.00)">0.946<small>+0.000</small></td><td class="" style="background: rgba(var(--bad), 0.00)">0.986<small>+0.026</small></td><td class="" style="background: rgba(var(--bad), 0.00)">0.971<small>+0.016</small></td></tr><tr><td>DataReplay</td><td class="" style="background: rgba(var(--bad), 0.01)">0.875<small>−0.005</small></td><td class="dg" style="background: rgba(var(--bad), 0.13)">0.852<small>−0.094</small></td><td class="" style="background: rgba(var(--bad), 0.16)">0.845<small>−0.114</small></td><td class="" style="background: rgba(var(--bad), 0.22)">0.794<small>−0.160</small></td></tr><tr><td>DoSRandom</td><td class="" style="background: rgba(var(--bad), 0.01)">0.875<small>−0.005</small></td><td class="" style="background: rgba(var(--bad), 0.05)">0.910<small>−0.036</small></td><td class="dg" style="background: rgba(var(--bad), 0.62)">0.244<small>−0.716</small></td><td class="" style="background: rgba(var(--bad), 0.18)">0.824<small>−0.131</small></td></tr><tr><td>DoSDisruptive</td><td class="" style="background: rgba(var(--bad), 0.00)">0.882<small>+0.003</small></td><td class="" style="background: rgba(var(--bad), 0.09)">0.879<small>−0.068</small></td><td class="" style="background: rgba(var(--bad), 0.19)">0.823<small>−0.137</small></td><td class="dg" style="background: rgba(var(--bad), 0.31)">0.736<small>−0.219</small></td></tr><tr class="refrow"><td>clean</td><td>0.880</td><td>0.946</td><td>0.960</td><td>0.954</td></tr></table></div>
+</div>
+<p class="cap3">GridSybil contamination barely changes the other attacks (|Δ| ≤ 0.03 kNN-5 / Mahalanobis), and GridSybil detection moves by ≤ 0.012 under DataReplay / DoS contamination (kNN-5 0.874 / 0.886 / 0.883 vs clean 0.886); the short-window attacks spill onto each other (DataReplay → DoSDisruptive kNN-5 0.859 → 0.434).</p>
+<p class="fnote">Seed 0, test window AUROC; small number = Δ vs clean (last row). Red shade grows with the drop; outlined = the contaminant's own attack. Random-init matrices in <code>values_mix10.json</code> <code>table2_cross_matrix</code>.</p>
+<aside class="notes">Rows are which attack contaminated training, columns are which attack we test. The diagonal is the previous slide. Off the diagonal: GridSybil contamination does not hurt the other attacks, and the other contaminations do not hurt GridSybil detection. But DataReplay, DoSRandom and DoSDisruptive look alike, short windows, so contaminating with one of them hurts the others too.</aside>
+</section>
+<section class="slide" data-stage="Contamination">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span class="on">Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Refit on benign windows only: GridSybil and DoSDisruptive detection comes back</h2>
+<table class="t18"><tr><th>Contaminant = test</th><th>Score</th><th class="n">mix10 encoder, mixed fit</th><th class="n">mix10 encoder, benign-only fit</th><th class="n bd">clean encoder, mixed fit</th><th class="n">clean encoder, benign-only fit</th></tr><tr><td>GridSybil</td><td>Mahalanobis</td><td class='n'>0.730</td><td class='n'><b>0.887</b></td><td class='n bd'>0.724</td><td class='n'>0.879</td></tr><tr><td>GridSybil</td><td>kNN-5</td><td class='n'>0.763</td><td class='n'><b>0.878</b></td><td class='n bd'>0.739</td><td class='n'>0.881</td></tr><tr><td>DoSDisruptive</td><td>Mahalanobis</td><td class='n'>0.739</td><td class='n'><b>0.989</b></td><td class='n bd'>0.626</td><td class='n'>0.952</td></tr><tr><td>DoSDisruptive</td><td>kNN-5</td><td class='n'>0.486</td><td class='n'><b>0.928</b></td><td class='n bd'>0.420</td><td class='n'>0.861</td></tr></table>
+<div class="two" style="margin-top: 10px">
+<div><h3>Reading</h3><p class="cap3">Refitting Mahalanobis / the kNN bank on benign windows restores detection with the <b>contaminated encoder</b>; the clean encoder with a mixed fit drops just as far. So for these two, the loss sits in the <b>fit set / kNN bank</b>, not in the encoder.</p></div>
+<div><h3>Caveats</h3><ul class="cv"><li>Independent re-check on a subsample (seed 12345): 40,000 fit windows, 15,000 benign + 10,000 / 12,000 attack test, kNN bank = the fit windows: 40,000 mixed, 36,026 / 36,064 benign-only (not 200k).</li><li>Subsample estimates, so the mixed-fit values differ slightly from the full evaluation (GridSybil kNN-5 0.763 vs 0.778).</li><li>One seed; exists only for these two contaminations.</li><li>DoSDisruptive benign-only fit 0.989 / 0.928 vs clean 0.952 / 0.861: "encoder improves" needs more seeds.</li></ul></div>
+</div>
+<p class="fnote">Mixed fit = Mahalanobis mean / covariance and kNN bank fitted on the mix10 train windows (benign + 10% attack); benign-only fit = the same windows with the attack windows removed.</p>
+<aside class="notes">Why does detection drop? Two candidates: the encoder learned worse features, or the scorer, Mahalanobis and the kNN bank, was fitted on contaminated data. An independent re-check refitted the scorer on benign windows only. For GridSybil and DoSDisruptive, detection comes back almost fully with the contaminated encoder. So the problem is the reference set, which is fixable. This is on a subsample and one seed.</aside>
+</section>
+<section class="slide" data-stage="Contamination">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span class="on">Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Without a refit (indicative only): DoSRandom's drop is also in the encoder</h2>
+<table class="t16 rs" style="font-size: 17px"><tr><th>Contaminant = test</th><th>Score</th><th class="n">random-init clean → mix10</th><th class="n">pretrained clean → mix10</th><th class="n bd">total drop</th><th class="n">fit-set part</th><th class="n">encoder-training part</th></tr><tr class="sep"><td rowspan="2" style="vertical-align: middle"><b>GridSybil</b> <span class="pill ours">ours</span></td><td>kNN-5</td><td class='n'>0.839 → 0.774</td><td class='n'>0.886 → 0.778</td><td class='n bd'><b>−0.108</b></td><td class='n'>−0.065</td><td class='n'>−0.043</td></tr><tr><td>Mahalanobis</td><td class='n'>0.673 → 0.647</td><td class='n'>0.880 → 0.732</td><td class='n bd'><b>−0.148</b></td><td class='n'>−0.026</td><td class='n'>−0.122</td></tr><tr class="sep"><td rowspan="2" style="vertical-align: middle"><b>DataReplay</b> <span class="pill">re-check</span></td><td>kNN-5</td><td class='n'>0.867 → 0.619</td><td class='n'>0.840 → 0.525</td><td class='n bd'><b>−0.315</b></td><td class='n'>−0.249</td><td class='n'>−0.066</td></tr><tr><td>Mahalanobis</td><td class='n'>0.944 → 0.882</td><td class='n'>0.946 → 0.852</td><td class='n bd'><b>−0.094</b></td><td class='n'>−0.062</td><td class='n'>−0.032</td></tr><tr class="sep"><td rowspan="2" style="vertical-align: middle"><b>DoSRandom</b> <span class="pill ours">ours</span></td><td>kNN-5</td><td class='n'>0.993 → 0.698</td><td class='n'>0.971 → 0.208</td><td class='n bd'><b>−0.763</b></td><td class='n'>−0.295</td><td class='n'>−0.468</td></tr><tr><td>Mahalanobis</td><td class='n'>0.995 → 0.597</td><td class='n'>0.960 → 0.244</td><td class='n bd'><b>−0.716</b></td><td class='n'>−0.398</td><td class='n'>−0.319</td></tr><tr class="sep"><td rowspan="2" style="vertical-align: middle"><b>DoSDisruptive</b> <span class="pill ours">ours</span></td><td>kNN-5</td><td class='n'>0.903 → 0.563</td><td class='n'>0.859 → 0.444</td><td class='n bd'><b>−0.415</b></td><td class='n'>−0.339</td><td class='n'>−0.076</td></tr><tr><td>Mahalanobis</td><td class='n'>0.982 → 0.849</td><td class='n'>0.954 → 0.736</td><td class='n bd'><b>−0.219</b></td><td class='n'>−0.133</td><td class='n'>−0.086</td></tr></table>
+<p class="fnote">Full-eval AUROCs, no refit, seed 0. Fit-set part = random-init clean → random-init mix10 (same seed-fixed weights; includes a small normalisation difference); encoder part = the rest. <span class="pill">re-check</span> = independent recomputation from the saved scores; for DataReplay it made this split, here from full-precision AUROCs (its rounded arithmetic gives −0.248 / −0.067). <span class="pill ours">ours</span> = same arithmetic done by us; the DoSRandom re-check stated only 0.993 → 0.698 → 0.208.</p>
+<p class="cap3">For DoSRandom (no refit) the random-init control already drops with the mixed fit (kNN-5 0.993 → 0.698) and the trained encoder drops further to 0.208: here encoder training adds a second drop.</p>
+<p class="fnote"><b>Read with care:</b> this split assumes the fit set affects a random and a trained encoder equally. Where a direct refit exists (GridSybil, DoSDisruptive, previous slide), it puts the loss in the fit set, not the encoder, so the "encoder-training part" here is not evidence of a worse encoder.</p>
+<aside class="notes">For the two attacks without a refit I use the random-init control. With the same untrained weights, only the fit set changes, so that drop is the fit-set part; the rest is what encoder training added. For DataReplay and DoSDisruptive most of the drop is the fit set. For DoSRandom, encoder training adds a second large drop. DataReplay's split comes from the independent re-check; the other three use the same arithmetic but were done by us, so treat them as indicative.</aside>
+</section>
+<section class="slide" data-stage="Comparison">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span>Contamination</span><i>&rsaquo;</i><span class="on">Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>GridSybil, T32: TimesNet leads unsupervised models (seed 0)</h2>
+<svg width="100%" viewBox="0 0 1160 456" role="img" aria-label="GridSybil AUROC at T32 for every model"><line x1="280.0" y1="20" x2="280.0" y2="430" class="gl"/><text x="280.0" y="448.0" font-size="13" text-anchor="middle" class="mut">0.4</text><line x1="366.7" y1="20" x2="366.7" y2="430" class="gl"/><text x="366.7" y="448.0" font-size="13" text-anchor="middle" class="mut">0.5</text><line x1="453.3" y1="20" x2="453.3" y2="430" class="gl"/><text x="453.3" y="448.0" font-size="13" text-anchor="middle" class="mut">0.6</text><line x1="540.0" y1="20" x2="540.0" y2="430" class="gl"/><text x="540.0" y="448.0" font-size="13" text-anchor="middle" class="mut">0.7</text><line x1="626.7" y1="20" x2="626.7" y2="430" class="gl"/><text x="626.7" y="448.0" font-size="13" text-anchor="middle" class="mut">0.8</text><line x1="713.3" y1="20" x2="713.3" y2="430" class="gl"/><text x="713.3" y="448.0" font-size="13" text-anchor="middle" class="mut">0.9</text><line x1="800.0" y1="20" x2="800.0" y2="430" class="gl"/><text x="800.0" y="448.0" font-size="13" text-anchor="middle" class="mut">1.0</text><line x1="366.7" y1="20" x2="366.7" y2="430" class="chance"/><text x="370.7" y="14.0" font-size="12.5" text-anchor="start" class="mut">chance</text><text x="280.0" y="14.0" font-size="12.5" text-anchor="end" class="mut">axis starts at 0.4</text><text x="270.0" y="44.0" font-size="15.5" text-anchor="end" font-weight="600">Supervised ConvAE · head</text><rect x="280" y="30" width="458.4" height="24" rx="3" class="c-sup"/><text x="746.4" y="45.0" font-size="14.5" text-anchor="start" font-weight="700">0.929 ± 0.002</text><text x="905.0" y="45.0" font-size="13.5" text-anchor="start" class="mut">4 seeds · labels; other split</text><text x="270.0" y="80.0" font-size="15.5" text-anchor="end" font-weight="600">TimesNet clean · kNN-5</text><rect x="280" y="66" width="421.3" height="24" rx="3" class="c-tn"/><text x="709.3" y="81.0" font-size="14.5" text-anchor="start" font-weight="700">0.886</text><text x="905.0" y="81.0" font-size="13.5" text-anchor="start" class="mut">seed 0 · same test windows</text><text x="270.0" y="116.0" font-size="15.5" text-anchor="end" font-weight="600">TimesNet clean · Mahalanobis</text><rect x="280" y="102" width="415.7" height="24" rx="3" class="c-tn"/><text x="703.7" y="117.0" font-size="14.5" text-anchor="start" font-weight="700">0.880</text><text x="905.0" y="117.0" font-size="13.5" text-anchor="start" class="mut">seed 0 · same test windows</text><text x="270.0" y="152.0" font-size="15.5" text-anchor="end" font-weight="600">TimesNet random-init · kNN-5</text><rect x="280" y="138" width="380.4" height="24" rx="3" class="bar-ri"/><text x="668.4" y="153.0" font-size="14.5" text-anchor="start" font-weight="700">0.839</text><text x="905.0" y="153.0" font-size="13.5" text-anchor="start" class="mut">seed 0 · control, same windows</text><text x="270.0" y="188.0" font-size="15.5" text-anchor="end" font-weight="600">TimesNet mix10-GridSybil · kNN-5</text><rect x="280" y="174" width="327.8" height="24" rx="3" class="c-mix"/><text x="615.8" y="189.0" font-size="14.5" text-anchor="start" font-weight="700">0.778</text><text x="905.0" y="189.0" font-size="13.5" text-anchor="start" class="mut">seed 0 · 10% contaminated</text><text x="270.0" y="224.0" font-size="15.5" text-anchor="end" font-weight="600">TimesNet clean · recon</text><rect x="280" y="210" width="295.4" height="24" rx="3" class="c-tn"/><text x="583.4" y="225.0" font-size="14.5" text-anchor="start" font-weight="700">0.741</text><text x="905.0" y="225.0" font-size="13.5" text-anchor="start" class="mut">seed 0 · same test windows</text><text x="270.0" y="260.0" font-size="15.5" text-anchor="end" font-weight="600">One-class ConvAE · recon</text><rect x="280" y="246" width="289.1" height="24" rx="3" class="c-oc"/><text x="577.1" y="261.0" font-size="14.5" text-anchor="start" font-weight="700">0.734 ± 0.003</text><text x="905.0" y="261.0" font-size="13.5" text-anchor="start" class="mut">4 seeds · same test windows</text><text x="270.0" y="296.0" font-size="15.5" text-anchor="end" font-weight="600">Masked AE TabResnet</text><rect x="280" y="282" width="256.6" height="24" rx="3" class="c-res"/><text x="544.6" y="297.0" font-size="14.5" text-anchor="start" font-weight="700">0.696 ± 0.001</text><text x="905.0" y="297.0" font-size="13.5" text-anchor="start" class="mut">4 seeds · same test windows</text><text x="270.0" y="332.0" font-size="15.5" text-anchor="end" font-weight="600">Masked AE TabMlp</text><rect x="280" y="318" width="222.4" height="24" rx="3" class="c-mae"/><text x="510.4" y="333.0" font-size="14.5" text-anchor="start" font-weight="700">0.657 ± 0.002</text><text x="905.0" y="333.0" font-size="13.5" text-anchor="start" class="mut">4 seeds · same test windows</text><text x="270.0" y="368.0" font-size="15.5" text-anchor="end" font-weight="600">Unlabelled ConvAE · recon</text><rect x="280" y="354" width="183.6" height="24" rx="3" class="c-ul"/><text x="471.6" y="369.0" font-size="14.5" text-anchor="start" font-weight="700">0.612 ± 0.004</text><text x="905.0" y="369.0" font-size="13.5" text-anchor="start" class="mut">4 seeds · other split</text><text x="270.0" y="404.0" font-size="15.5" text-anchor="end" font-weight="600">Length only (no model)</text><rect x="280" y="390" width="137.5" height="24" rx="3" class="lenbar"/><text x="425.5" y="405.0" font-size="14.5" text-anchor="start" font-weight="700">0.559</text><text x="905.0" y="405.0" font-size="13.5" text-anchor="start" class="mut">same test windows</text></svg>
+<p class="fnote">TimesNet = one seed (0); baselines = mean ± sd over 4 seeds. "Same test windows" = <code>all/T32_benign</code> test (one-class ConvAE, masked AE, TimesNet). Supervised / unlabelled use <code>all/T32_benign_grid</code> (85 / 7.5 / 7.5 split). TimesNet clean kNN-5 − one-class ConvAE = 0.153, but the <b>untrained</b> (random-init) TimesNet with kNN-5 already reaches 0.839: pretraining adds 0.047 (kNN-5) / 0.207 (Mahalanobis) on one seed.</p>
+<aside class="notes">Putting everything at T = 32 on GridSybil. With labels, the supervised ConvAE is on top. Without labels, the pretrained TimesNet with kNN or Mahalanobis is clearly ahead of every autoencoder baseline on the same test windows. Two honest qualifiers: TimesNet is one seed, and even the untrained TimesNet with kNN scores 0.839, so a good part of the gain is the architecture plus the kNN scorer, not pretraining. And 10% contamination brings kNN-5 down to 0.778, only 0.045 above the one-class ConvAE (0.734).</aside>
+</section>
+<section class="slide" data-stage="Comparison">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span>Contamination</span><i>&rsaquo;</i><span class="on">Comparison</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2 style="margin-bottom:8px">All results in one table: test window AUROC by model, window size and attack</h2>
+<table class="mst"><tr><th rowspan="2">Test attack</th><th rowspan="2" class="n">T</th><th colspan="2" class="gh gl0">Supervised ConvAE<br><span>labels · 4 seeds</span></th><th colspan="2" class="gh gl0">One-class ConvAE<br><span>4 seeds</span></th><th colspan="2" class="gh gl0">Unlabelled ConvAE<br><span>4 seeds</span></th><th colspan="2" class="gh gl0">Masked AE<br><span>4 seeds</span></th><th colspan="2" class="gh gl0">TimesNet clean<br><span>seed 0</span></th><th colspan="2" class="gh gl0">TimesNet random-init<br><span>seed 0 · control</span></th><th colspan="2" class="gh gl0">TimesNet mix10<br><span>seed 0 · row's attack</span></th><th colspan="1" class="gh gl0">Length only<br><span>no model</span></th></tr><tr><th class="n gl0">Head</th><th class="n">Recon</th><th class="n gl0">Recon</th><th class="n">Maha</th><th class="n gl0">Recon</th><th class="n">Maha</th><th class="n gl0">TabMlp</th><th class="n">TabResnet</th><th class="n gl0">kNN-5</th><th class="n">Maha</th><th class="n gl0">kNN-5</th><th class="n">Maha</th><th class="n gl0">kNN-5</th><th class="n">Maha</th><th class="n gl0">−n_msg</th></tr><tr><td rowspan="6" class="att">GridSybil</td><td class="n tcol">T64</td><td class="n g-sup gl0">0.928</td><td class="n g-sup">0.481</td><td class="n g-oc gl0 best">0.657</td><td class="n g-oc lelen">0.322</td><td class="n g-ul gl0 lelen">0.482</td><td class="n g-ul lelen">0.340</td><td class="n g-mae gl0 lelen">0.531</td><td class="n g-mae">0.595</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.535</td></tr><tr><td class="n tcol">T48</td><td class="n g-sup gl0">0.928</td><td class="n g-sup">0.482</td><td class="n g-oc gl0 best">0.682</td><td class="n g-oc lelen">0.446</td><td class="n g-ul gl0 lelen">0.485</td><td class="n nx">·</td><td class="n g-mae gl0">0.607</td><td class="n g-mae">0.650</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.530</td></tr><tr><td class="n tcol">T32</td><td class="n g-sup gl0">0.929</td><td class="n g-sup">0.597</td><td class="n g-oc gl0">0.734</td><td class="n g-oc lelen">0.505</td><td class="n g-ul gl0">0.612</td><td class="n g-ul lelen">0.421</td><td class="n g-mae gl0">0.657</td><td class="n g-mae">0.696</td><td class="n g-tn gl0 best">0.886</td><td class="n g-tn">0.880</td><td class="n g-ri gl0">0.839</td><td class="n g-ri">0.673</td><td class="n g-mix gl0">0.778</td><td class="n g-mix">0.732</td><td class="n g-len gl0">0.559</td></tr><tr><td class="n tcol">T20</td><td class="n g-sup gl0">0.924</td><td class="n g-sup">0.606</td><td class="n g-oc gl0 best">0.756</td><td class="n g-oc lelen">0.540</td><td class="n g-ul gl0">0.619</td><td class="n g-ul lelen">0.468</td><td class="n g-mae gl0">0.667</td><td class="n g-mae">0.707</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.547</td></tr><tr><td class="n tcol">T10</td><td class="n g-sup gl0">0.916</td><td class="n g-sup">0.625</td><td class="n g-oc gl0 best">0.759</td><td class="n g-oc">0.616</td><td class="n g-ul gl0">0.636</td><td class="n g-ul lelen">0.530</td><td class="n g-mae gl0">0.668</td><td class="n g-mae">0.693</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.530</td></tr><tr><td class="n tcol">T5</td><td class="n g-sup gl0">0.909</td><td class="n g-sup">0.626</td><td class="n g-oc gl0 best">0.782</td><td class="n g-oc">0.608</td><td class="n g-ul gl0">0.643</td><td class="n g-ul">0.580</td><td class="n g-mae gl0">0.653</td><td class="n g-mae">0.685</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.517</td></tr><tr class="asep"><td rowspan="4" class="att">DataReplay</td><td class="n tcol">T32</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0 lelen">0.387</td><td class="n g-oc lelen">0.342</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0 lelen">0.693</td><td class="n g-mae lelen">0.695</td><td class="n g-tn gl0 lelen">0.840</td><td class="n g-tn best lelen">0.946</td><td class="n g-ri gl0">0.867</td><td class="n g-ri">0.944</td><td class="n g-mix gl0 lelen">0.525</td><td class="n g-mix lelen">0.852</td><td class="n g-len gl0">0.952</td></tr><tr><td class="n tcol">T20</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0 lelen">0.400</td><td class="n g-oc lelen">0.449</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0 best lelen">0.728</td><td class="n g-mae lelen">0.717</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.951</td></tr><tr><td class="n tcol">T10</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0 lelen">0.566</td><td class="n g-oc lelen">0.689</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0 lelen">0.733</td><td class="n g-mae best lelen">0.761</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.951</td></tr><tr><td class="n tcol">T5</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0 lelen">0.664</td><td class="n g-oc best lelen">0.754</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0 lelen">0.750</td><td class="n g-mae lelen">0.749</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.941</td></tr><tr class="asep"><td rowspan="4" class="att">DoSRandom</td><td class="n tcol">T32</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0 lelen">0.967</td><td class="n g-oc lelen">0.884</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0">0.988</td><td class="n g-mae best">0.994</td><td class="n g-tn gl0">0.971</td><td class="n g-tn lelen">0.960</td><td class="n g-ri gl0">0.993</td><td class="n g-ri">0.995</td><td class="n g-mix gl0 lelen">0.208</td><td class="n g-mix lelen">0.244</td><td class="n g-len gl0">0.967</td></tr><tr><td class="n tcol">T20</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0">0.978</td><td class="n g-oc lelen">0.826</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0">0.990</td><td class="n g-mae best">0.992</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.967</td></tr><tr><td class="n tcol">T10</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0">0.987</td><td class="n g-oc lelen">0.896</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0">0.990</td><td class="n g-mae best">0.993</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.968</td></tr><tr><td class="n tcol">T5</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0">0.991</td><td class="n g-oc lelen">0.936</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0">0.990</td><td class="n g-mae best">0.993</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.969</td></tr><tr class="asep"><td rowspan="4" class="att">DoSDisruptive</td><td class="n tcol">T32</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0 lelen">0.598</td><td class="n g-oc lelen">0.586</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0 lelen">0.851</td><td class="n g-mae lelen">0.859</td><td class="n g-tn gl0 lelen">0.859</td><td class="n g-tn best lelen">0.954</td><td class="n g-ri gl0">0.903</td><td class="n g-ri">0.982</td><td class="n g-mix gl0 lelen">0.444</td><td class="n g-mix lelen">0.736</td><td class="n g-len gl0">0.967</td></tr><tr><td class="n tcol">T20</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0 lelen">0.622</td><td class="n g-oc lelen">0.622</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0 best lelen">0.874</td><td class="n g-mae lelen">0.859</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.967</td></tr><tr><td class="n tcol">T10</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0 lelen">0.748</td><td class="n g-oc lelen">0.790</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0 lelen">0.882</td><td class="n g-mae best lelen">0.903</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.968</td></tr><tr><td class="n tcol">T5</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-oc gl0 lelen">0.792</td><td class="n g-oc lelen">0.878</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-mae gl0 best lelen">0.887</td><td class="n g-mae lelen">0.886</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n nx gl0">·</td><td class="n nx">·</td><td class="n g-len gl0">0.969</td></tr></table>
+<p class="fnote"><b>Highlighted</b> = best unsupervised score in the row; <i>italic</i> = at or below length only; · = not run; baselines = mean of 4 seeds, TimesNet = seed 0; T64 / T48 = GridSybil folders only, do not compare with T32–T5.</p>
+<aside class="notes">This is the single reference table: every number from the earlier slides in one place. Read down a column for the window-size trend, across a row to compare models on the same test data. On GridSybil, supervised is far ahead; among unsupervised models the one-class ConvAE wins at every window size, except T32 where TimesNet is better on one seed. On DataReplay and DoSDisruptive most learned scores are at or below simply counting messages, shown in grey italics. The mix10 columns show what happens to TimesNet when 10% of that row's attack leaks into training: every value drops, and DoSRandom falls below chance. Fine print. Highlighting leaves out supervised, random-init and length only. A dot means not run: the supervised and unlabelled models see benign plus GridSybil only; DataReplay and DoS exist only in the all-folder inputs, T32 to T5; TimesNet runs only at T32; and the unlabelled T48 package computes no Mahalanobis. Standard deviations are on the earlier slides. The mix10 columns are a different model per row, trained with that row's own attack. Masked AE is masked reconstruction, not length-matched. T64 and T48 use the GridSybil folders only, T32 to T5 all 8 folders. The unlabelled and supervised models at T32 to T5 use their own 85 / 7.5 / 7.5 test split, and length only is computed on the one-class, masked AE and TimesNet test windows.</aside>
+</section>
+<section class="slide" data-stage="Wrap-up">
+<div class="strip" aria-label="sections"><span>Model</span><i>&rsaquo;</i><span>Clean results</span><i>&rsaquo;</i><span>Contamination</span><i>&rsaquo;</i><span>Comparison</span><i>&rsaquo;</i><span class="on">Wrap-up</span></div>
+<h2>Takeaways and next steps (TimesNet only)</h2>
+<div class="two">
+<div><h3>What the data say (seed 0)</h3><ol class="take" style="font-size: 18.5px !important; padding-left: 24px">
+<li>On GridSybil the pretrained kNN-5 / Mahalanobis lead the unsupervised models (no attack labels) at T32: 0.886 / 0.880, <b>+0.047 / +0.207</b> over random-init; the Mahalanobis gain holds in every length bin, the kNN-5 gain at n ≥ 2 (at n = 1 random-init is slightly higher).</li>
+<li>DataReplay / DoS: no evidence of a pretraining gain at the window level; length only (0.952 / 0.967) and random-init match or beat it.</li>
+<li>10% unlabelled contamination lowers kNN-5 on the contaminating attack (−0.108 to −0.763); for GridSybil and DoSDisruptive mainly through the <b>fitted scorer</b>: a benign-only refit recovers kNN-5 to 0.878 / 0.928 (subsample re-check). For DoSRandom, encoder training adds a second drop.</li>
+</ol></div>
+<div><h3>Next</h3><ul class="cv">
+<li>Seeds 1 and 2 of the clean run, with the random-init control, before any number is quoted.</li>
+<li>A benign-only reference set for Mahalanobis / kNN <span class="tag">out of scope until you approve</span></li>
+<li>Choose T for the next run (now T32; the one-class ConvAE rises 0.734 → 0.782 from T32 to T5).</li>
+</ul>
+<h3 class="mt" style="margin-top: 14px">Caveats</h3><ul class="cv">
+<li><b>One seed</b>; differences of ~0.01 are not evidence.</li>
+<li><b>F11</b>: ~95–100% of DataReplay / DoS test windows have 1–3 rows.</li>
+<li><b>F14</b>: 79.5% of GridSybil contaminants are GridSybil_0709 (near-copies can straddle the split).</li>
+<li><b>mix10 thresholds</b> come from the mixed val (benign test FPR 0.035–0.056, not 0.05).</li>
+</ul></div>
+</div>
+<aside class="notes">Three things the data say. On GridSybil the pretrained TimesNet with kNN or Mahalanobis is the best unsupervised detector we have, and pretraining adds 0.047 and 0.207 over the untrained network. For Mahalanobis that gain holds in every length bin; for kNN-5 from two messages up, while with single messages the untrained network is slightly better. On the short-window attacks I cannot show any pretraining gain. Contamination hurts GridSybil and DoSDisruptive mainly through the reference set the scorer is fitted on: an independent re-check that refitted it on benign windows only, on a subsample, recovers most of the loss. For DoSRandom, encoder training itself adds a second drop. Next: seeds 1 and 2 of the clean run, with the random-init control, before I quote anything; a benign-only reference set for the scorers, which I will only do if you agree; and I would like your view on which window size to use for the next run.</aside>
+</section>
+
+<div id="counter"></div>
+<div id="progress"></div>
+</div></div>
+<script>(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var stage = document.getElementById("stage");
+  var counter = document.getElementById("counter");
+  var progress = document.getElementById("progress");
+  var themeBtn = document.getElementById("theme");
+  var notesBtn = document.getElementById("notes");
+  var i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle("active", k === i); });
+    counter.textContent = (i + 1) + " / " + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + "%";
+    try { history.replaceState(null, "", location.search + "#" + (i + 1)); } catch (e) {}
+  }
+  function fit() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = "scale(" + s + ")";
+  }
+  function toggleNotes() {
+    document.body.classList.toggle("show-notes");
+    notesBtn.setAttribute("aria-pressed", document.body.classList.contains("show-notes") ? "true" : "false");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); show(i + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(i - 1); }
+    else if (e.key === "Home") { show(0); } else if (e.key === "End") { show(slides.length - 1); }
+    else if (e.key === "n" || e.key === "N") { toggleNotes(); }
+  });
+  document.getElementById("prev").addEventListener("click", function () { show(i - 1); });
+  document.getElementById("next").addEventListener("click", function () { show(i + 1); });
+  notesBtn.addEventListener("click", toggleNotes);
+  function isDark() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t) return t === "dark";
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function label() { themeBtn.textContent = isDark() ? "Light" : "Dark"; }
+  var saved = null;
+  try { saved = localStorage.getItem("timesnet-deck-theme"); } catch (e) {}
+  var q = (location.search.match(/[?&]theme=(light|dark)/) || [])[1];
+  if (q) saved = q;
+  if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+  if (/[?&]notes=1/.test(location.search)) document.body.classList.add("show-notes");
+  themeBtn.addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("timesnet-deck-theme", next); } catch (e) {}
+    label();
+  });
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", label);
+  }
+  window.addEventListener("resize", fit);
+  var start = parseInt((location.hash || "").slice(1), 10);
+  fit(); label(); show(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>

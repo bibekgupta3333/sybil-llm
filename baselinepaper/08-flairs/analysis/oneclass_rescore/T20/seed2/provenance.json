@@ -1,0 +1,63 @@
+{
+ "package": "task/autoencoder_benign_t20",
+ "seed": 2,
+ "checkpoint": "task/autoencoder_benign_t20/runs/seed2/best.pt",
+ "checkpoint_sha256": "6d5dd903f9684b190502900f811f97edfe7ef933ef7d68ce2961cf7b9146c5aa",
+ "mahalanobis": "task/autoencoder_benign_t20/runs/seed2/mahalanobis.npz",
+ "mahalanobis_sha256": "19254d70f2bbfbcce560abffbc4490832f2b5133980a92de10fbebf7f9a9e525",
+ "mahalanobis_cond": 16.227252524984234,
+ "mahalanobis_shrinkage": 0.0,
+ "data_dir": "src/data/encoder_input/all/T20_benign",
+ "splits": {
+  "val": 82897,
+  "test": 76038,
+  "test_gridsybil": 34181,
+  "test_datareplay": 76283,
+  "test_dosrandom": 199834,
+  "test_dosdisruptive": 199826
+ },
+ "device": "mps",
+ "git_commit": "a4e21bd6a20846d020d87c8e7a1b80496985a81d",
+ "git_dirty": true,
+ "python": "3.14.5",
+ "torch": "2.14.1",
+ "numpy": "2.5.3",
+ "platform": "macOS-26.4-arm64-arm-64bit-Mach-O",
+ "script": "baselinepaper/08-flairs/analysis/oneclass_rescore.py",
+ "scores_written_before_labels_read": true,
+ "scoring_seconds": 3.5,
+ "label_check": {
+  "val": {
+   "expected_label": 0,
+   "all_equal": true
+  },
+  "test": {
+   "expected_label": 0,
+   "all_equal": true
+  },
+  "test_gridsybil": {
+   "expected_label": 16,
+   "all_equal": true
+  },
+  "test_datareplay": {
+   "expected_label": 17,
+   "all_equal": true
+  },
+  "test_dosrandom": {
+   "expected_label": 18,
+   "all_equal": true
+  },
+  "test_dosdisruptive": {
+   "expected_label": 19,
+   "all_equal": true
+  }
+ },
+ "link_index_check": {
+  "val": true,
+  "test": true,
+  "test_gridsybil": true,
+  "test_datareplay": true,
+  "test_dosrandom": true,
+  "test_dosdisruptive": true
+ }
+}

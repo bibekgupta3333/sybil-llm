@@ -1,0 +1,99 @@
+{
+ "links": 547297,
+ "rows": 1971686,
+ "links_per_split": {
+  "test": 48188,
+  "test_gridsybil": 23166,
+  "test_datareplay": 76283,
+  "test_dosrandom": 199834,
+  "test_dosdisruptive": 199826
+ },
+ "log_dtau_recompute": {
+  "first_rows_nan_stored": true,
+  "non_first_rows": 1424389,
+  "exact_equal": 1300126,
+  "max_abs_diff": 0.0004999999999999449,
+  "rows_abs_diff_gt_1e-4": 35371
+ },
+ "T32/test": {
+  "windows_cached": 60142,
+  "windows_rebuilt": 60142,
+  "same_ids": true,
+  "mask_equal": true,
+  "x_bit_equal_windows": 60142,
+  "x_max_abs_diff": 0.0
+ },
+ "T32/test_gridsybil": {
+  "windows_cached": 28087,
+  "windows_rebuilt": 28087,
+  "same_ids": true,
+  "mask_equal": true,
+  "x_bit_equal_windows": 28087,
+  "x_max_abs_diff": 0.0
+ },
+ "T32/test_datareplay": {
+  "windows_cached": 76283,
+  "windows_rebuilt": 76283,
+  "same_ids": true,
+  "mask_equal": true,
+  "x_bit_equal_windows": 76283,
+  "x_max_abs_diff": 0.0
+ },
+ "T32/test_dosrandom": {
+  "windows_cached": 199834,
+  "windows_rebuilt": 199834,
+  "same_ids": true,
+  "mask_equal": true,
+  "x_bit_equal_windows": 199834,
+  "x_max_abs_diff": 0.0
+ },
+ "T32/test_dosdisruptive": {
+  "windows_cached": 199826,
+  "windows_rebuilt": 199826,
+  "same_ids": true,
+  "mask_equal": true,
+  "x_bit_equal_windows": 199826,
+  "x_max_abs_diff": 0.0
+ },
+ "T5/test": {
+  "windows_cached": 219722,
+  "windows_rebuilt": 219722,
+  "same_ids": true,
+  "mask_equal": true,
+  "x_bit_equal_windows": 219722,
+  "x_max_abs_diff": 0.0
+ },
+ "T5/test_gridsybil": {
+  "windows_cached": 91436,
+  "windows_rebuilt": 91436,
+  "same_ids": true,
+  "mask_equal": true,
+  "x_bit_equal_windows": 91436,
+  "x_max_abs_diff": 0.0
+ },
+ "T5/test_datareplay": {
+  "windows_cached": 78040,
+  "windows_rebuilt": 78040,
+  "same_ids": true,
+  "mask_equal": true,
+  "x_bit_equal_windows": 78040,
+  "x_max_abs_diff": 0.0
+ },
+ "T5/test_dosrandom": {
+  "windows_cached": 199834,
+  "windows_rebuilt": 199834,
+  "same_ids": true,
+  "mask_equal": true,
+  "x_bit_equal_windows": 199834,
+  "x_max_abs_diff": 0.0
+ },
+ "T5/test_dosdisruptive": {
+  "windows_cached": 199826,
+  "windows_rebuilt": 199826,
+  "same_ids": true,
+  "mask_equal": true,
+  "x_bit_equal_windows": 199826,
+  "x_max_abs_diff": 0.0
+ },
+ "seconds": 19.3
+}

@@ -1,0 +1,326 @@
+{
+ "script": "baselinepaper/08-flairs/analysis/review_v3/pseudonym_only/build.py",
+ "rule": "Rebuilds the benign and GridSybil test windows of `all/T<T>_benign` with links keyed by (receiver, pseudonym) only.\n\nReviewer question: the paper keys a link by (receiver, sender pseudonym, true sender). The true sender is privileged\n(GridSybil ghosts share the sentinel pseudonym 1 across attackers, F13). What happens with the grouping a real\nreceiver could do, (receiver, pseudonym)?\n\nThree modes are built from the same prepared receiver files (`src/data/prepared_data/`, read only) with the same code:\n\n* `true`: links keyed by (receiver, pseudonym, true sender), i.e. the `all/T<T>_benign` rule. This mode exists only to\n  prove the builder: its windows must equal the stored `test` / `test_gridsybil` windows of `all/T<T>_benign` exactly\n  (same ids, same x in float64, same mask). The check is asserted.\n* `pseudo`: links keyed by (receiver, pseudonym). Messages of every kept sender that carry the same pseudonym at the\n  same receiver are merged into one link, sorted by receive time (ties: sender id, then position in its old link),\n  and log-\u0394\u03c4 is recomputed inside the new link: kept as stored where a message's predecessor is unchanged (its\n  previous message in the old link), recomputed as log(max(\u0394 rcv_time, 1e-3)) from the stored receive times otherwise,\n  missing (0 after normalisation) for the first message of the new link.\n* `pseudo_all` (sensitivity): as `pseudo`, but the GridSybil messages of attackers of *every* split (train / val\n  too) are merged into the pseudonym link before cropping, as a receiver would see them; windows holding no message\n  of a test vehicle are then skipped. Benign messages are still test-vehicle only. The models scored here never saw an\n  attack message in training (one-class / label-free, benign train only), so train / val attacker messages inside a\n  test window do not leak labels; they do mean the attack windows are no longer test-vehicle-only.\n\nEverything else is the T<T>_benign rule: crop stride T (non-overlapping, last window short), padding to T rows with a\nprefix mask, the stored normalisation of `all/T<T>_benign/metadata.json` (not refitted), 4 decimals.\n\nMessage filter (evaluation hygiene, uses the true sender): only messages whose true sender is a *test* vehicle of\n`all/T32_benign` (`metadata.json` split.vehicle_ids.test; T5 has the same split) and is either benign (code 0, never\nan attacker in its scenario folder) or a GridSybil attacker (code 16) are kept, so no train / val sender and no other\nattack class enters the test windows. A receiver could not apply this filter; it only keeps the test set clean.\nDropped messages that would have shared a pseudonym link with kept ones are counted. This filter is applied to the\nmessages before merging in `pseudo` (primary, as specified) and only to the windows after merging in `pseudo_all`.\n\nLabels (pseudo mode): a window is attack (1) if any of its messages comes from a GridSybil attacker. Per window we\nalso record the number of distinct senders, whether it mixes benign and attacker messages, and ghost vs own-track\n(own-track = the window's pseudonym is the genuine `k = 1` pseudonym of an attacker sender in it, the rule of\n`audit/ghost_audit.GenuinePseudonyms`; ghost = any other pseudonym, e.g. the sentinel 1).",
+ "tallies": {
+  "dropped_messages_in_kept_pseudonym:train_val_sender": 607791,
+  "kept_multi:GridSybil_0709:grid": 963,
+  "kept_multi:GridSybil_1416:grid": 122,
+  "kept_pseudonyms_sharing_with_dropped": 2895,
+  "kept_pseudonyms_with_several_kept_senders": 1085,
+  "multi_sender_pseudonym_categories:grid": 5319,
+  "multi_sender_pseudonym_categories:grid+unknown": 12,
+  "pseudo:dtau_recomputed": 6826,
+  "pseudo:merged_links": 1085,
+  "pseudo:merged_messages": 58216,
+  "pseudo_all:T32:windows_without_test_sender_skipped": 13291,
+  "pseudo_all:T5:windows_without_test_sender_skipped": 102263,
+  "pseudo_all:dtau_recomputed": 398777,
+  "pseudo_all:merged_links": 2895,
+  "pseudo_all:merged_messages": 708341,
+  "pseudonyms_with_several_senders_all": 5331,
+  "scenario:GridSybil_0709:pseudonyms_with_several_senders_all": 3909,
+  "scenario:GridSybil_1416:pseudonyms_with_several_senders_all": 1422
+ },
+ "windows": {
+  "T32": {
+   "true": {
+    "benign": {
+     "windows": 60142,
+     "messages": 996650,
+     "mixed_sender_windows": 0,
+     "mixed_sender_share": 0.0,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 8369,
+     "full_windows": 12540,
+     "windows_with_non_test_messages": 0,
+     "messages_from_non_test_senders": 0
+    },
+    "gridsybil": {
+     "windows": 28087,
+     "messages": 405921,
+     "mixed_sender_windows": 0,
+     "mixed_sender_share": 0.0,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 5722,
+     "full_windows": 5136,
+     "windows_with_non_test_messages": 0,
+     "messages_from_non_test_senders": 0,
+     "own_track_windows": 5660,
+     "ghost_windows": 22427,
+     "mixed_label_share": 0.0,
+     "ghost_senders_per_window": {
+      "mean": 1.0,
+      "max": 1,
+      "share_gt1": 0.0
+     }
+    }
+   },
+   "pseudo": {
+    "benign": {
+     "windows": 60142,
+     "messages": 996650,
+     "mixed_sender_windows": 0,
+     "mixed_sender_share": 0.0,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 8369,
+     "full_windows": 12540,
+     "windows_with_non_test_messages": 0,
+     "messages_from_non_test_senders": 0
+    },
+    "gridsybil": {
+     "windows": 26930,
+     "messages": 405921,
+     "mixed_sender_windows": 1476,
+     "mixed_sender_share": 0.05480876346082436,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 5046,
+     "full_windows": 5456,
+     "windows_with_non_test_messages": 0,
+     "messages_from_non_test_senders": 0,
+     "own_track_windows": 5660,
+     "ghost_windows": 21270,
+     "mixed_label_share": 0.0,
+     "ghost_senders_per_window": {
+      "mean": 1.0844851904090267,
+      "max": 5,
+      "share_gt1": 0.0693935119887165
+     }
+    }
+   },
+   "pseudo_all": {
+    "benign": {
+     "windows": 60142,
+     "messages": 996650,
+     "mixed_sender_windows": 0,
+     "mixed_sender_share": 0.0,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 8369,
+     "full_windows": 12540,
+     "windows_with_non_test_messages": 0,
+     "messages_from_non_test_senders": 0
+    },
+    "gridsybil": {
+     "windows": 32189,
+     "messages": 615409,
+     "mixed_sender_windows": 10000,
+     "mixed_sender_share": 0.31066513405200535,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 4453,
+     "full_windows": 12306,
+     "windows_with_non_test_messages": 9926,
+     "messages_from_non_test_senders": 209488,
+     "own_track_windows": 5660,
+     "ghost_windows": 26529,
+     "mixed_label_share": 0.0,
+     "ghost_senders_per_window": {
+      "mean": 2.1182856496664026,
+      "max": 12,
+      "share_gt1": 0.3769459836405443
+     }
+    }
+   },
+   "check_true_vs_stored": {
+    "test": {
+     "stored_windows": 60142,
+     "rebuilt_windows": 60142,
+     "missing_in_rebuild": 0,
+     "extra_in_rebuild": 0,
+     "x_identical_float64": true,
+     "mask_identical": true,
+     "max_abs_diff": 0.0,
+     "labels_consistent": true
+    },
+    "test_gridsybil": {
+     "stored_windows": 28087,
+     "rebuilt_windows": 28087,
+     "missing_in_rebuild": 0,
+     "extra_in_rebuild": 0,
+     "x_identical_float64": true,
+     "mask_identical": true,
+     "max_abs_diff": 0.0,
+     "labels_consistent": true
+    }
+   },
+   "check_benign_pseudo_vs_true": {
+    "benign_windows_pseudo": 60142,
+    "benign_windows_true": 60142,
+    "benign_from_single_sender_link": 60142,
+    "matched_to_true_key_window": 60142,
+    "x_and_mask_byte_identical": true,
+    "benign_windows_with_several_senders": 0,
+    "true_benign_windows_absorbed_into_attack_windows": 0,
+    "assert_passed": true
+   },
+   "check_benign_pseudo_all_vs_true": {
+    "benign_windows_pseudo": 60142,
+    "benign_windows_true": 60142,
+    "benign_from_single_sender_link": 60142,
+    "matched_to_true_key_window": 60142,
+    "x_and_mask_byte_identical": true,
+    "benign_windows_with_several_senders": 0,
+    "true_benign_windows_absorbed_into_attack_windows": 0,
+    "assert_passed": true
+   },
+   "true_npz_sha256": "fd99285f2826694e4cd420451dcbed853adefd01c574ea9451bcea0d4234cb02",
+   "pseudo_npz_sha256": "b738d4ef3d888e9841e8efd0022915cb624bbe5e0961ea4eec6dea8e56e789fe",
+   "pseudo_all_npz_sha256": "ef8c52d22c92821ad4205a3e3dc3fc72845e849fd8cd915fefa35c5a213b513d"
+  },
+  "T5": {
+   "true": {
+    "benign": {
+     "windows": 219722,
+     "messages": 996650,
+     "mixed_sender_windows": 0,
+     "mixed_sender_share": 0.0,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 30552,
+     "full_windows": 180053,
+     "windows_with_non_test_messages": 0,
+     "messages_from_non_test_senders": 0
+    },
+    "gridsybil": {
+     "windows": 91436,
+     "messages": 405921,
+     "mixed_sender_windows": 0,
+     "mixed_sender_share": 0.0,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 15368,
+     "full_windows": 71966,
+     "windows_with_non_test_messages": 0,
+     "messages_from_non_test_senders": 0,
+     "own_track_windows": 18665,
+     "ghost_windows": 72771,
+     "mixed_label_share": 0.0,
+     "ghost_senders_per_window": {
+      "mean": 1.0,
+      "max": 1,
+      "share_gt1": 0.0
+     }
+    }
+   },
+   "pseudo": {
+    "benign": {
+     "windows": 219722,
+     "messages": 996650,
+     "mixed_sender_windows": 0,
+     "mixed_sender_share": 0.0,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 30552,
+     "full_windows": 180053,
+     "windows_with_non_test_messages": 0,
+     "messages_from_non_test_senders": 0
+    },
+    "gridsybil": {
+     "windows": 90685,
+     "messages": 405921,
+     "mixed_sender_windows": 2997,
+     "mixed_sender_share": 0.033048464464905995,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 14264,
+     "full_windows": 72539,
+     "windows_with_non_test_messages": 0,
+     "messages_from_non_test_senders": 0,
+     "own_track_windows": 18665,
+     "ghost_windows": 72020,
+     "mixed_label_share": 0.0,
+     "ghost_senders_per_window": {
+      "mean": 1.044112746459317,
+      "max": 3,
+      "share_gt1": 0.041613440710913635
+     }
+    }
+   },
+   "pseudo_all": {
+    "benign": {
+     "windows": 219722,
+     "messages": 996650,
+     "mixed_sender_windows": 0,
+     "mixed_sender_share": 0.0,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 30552,
+     "full_windows": 180053,
+     "windows_with_non_test_messages": 0,
+     "messages_from_non_test_senders": 0
+    },
+    "gridsybil": {
+     "windows": 109912,
+     "messages": 506987,
+     "mixed_sender_windows": 35204,
+     "mixed_sender_share": 0.3202925977145353,
+     "mixed_label_windows": 0,
+     "windows_1_3_rows": 12803,
+     "full_windows": 93604,
+     "windows_with_non_test_messages": 34233,
+     "messages_from_non_test_senders": 101066,
+     "own_track_windows": 18665,
+     "ghost_windows": 91247,
+     "mixed_label_share": 0.0,
+     "ghost_senders_per_window": {
+      "mean": 1.6438567843326355,
+      "max": 5,
+      "share_gt1": 0.38580994443652944
+     }
+    }
+   },
+   "check_true_vs_stored": {
+    "test": {
+     "stored_windows": 219722,
+     "rebuilt_windows": 219722,
+     "missing_in_rebuild": 0,
+     "extra_in_rebuild": 0,
+     "x_identical_float64": true,
+     "mask_identical": true,
+     "max_abs_diff": 0.0,
+     "labels_consistent": true
+    },
+    "test_gridsybil": {
+     "stored_windows": 91436,
+     "rebuilt_windows": 91436,
+     "missing_in_rebuild": 0,
+     "extra_in_rebuild": 0,
+     "x_identical_float64": true,
+     "mask_identical": true,
+     "max_abs_diff": 0.0,
+     "labels_consistent": true
+    }
+   },
+   "check_benign_pseudo_vs_true": {
+    "benign_windows_pseudo": 219722,
+    "benign_windows_true": 219722,
+    "benign_from_single_sender_link": 219722,
+    "matched_to_true_key_window": 219722,
+    "x_and_mask_byte_identical": true,
+    "benign_windows_with_several_senders": 0,
+    "true_benign_windows_absorbed_into_attack_windows": 0,
+    "assert_passed": true
+   },
+   "check_benign_pseudo_all_vs_true": {
+    "benign_windows_pseudo": 219722,
+    "benign_windows_true": 219722,
+    "benign_from_single_sender_link": 219722,
+    "matched_to_true_key_window": 219722,
+    "x_and_mask_byte_identical": true,
+    "benign_windows_with_several_senders": 0,
+    "true_benign_windows_absorbed_into_attack_windows": 0,
+    "assert_passed": true
+   },
+   "true_npz_sha256": "e60f92ccb54396fd5028387f464d5f2654605f7f733c2d93aa15bf532f451a21",
+   "pseudo_npz_sha256": "4841070d4063eabf35fea1fc8e00e10e437173b4e8dba70556bd632f031aff52",
+   "pseudo_all_npz_sha256": "7058d3bdfa926af5c6ce81381ab70c5469b04ce375f673f8dd5f0933b0065f2f"
+  }
+ },
+ "provenance": {
+  "git_commit": "802afb015583573359110fdb97c43e04293f7954",
+  "git_dirty": true,
+  "python": "3.14.5",
+  "numpy": "2.5.3",
+  "platform": "macOS-26.4-arm64-arm-64bit-Mach-O",
+  "prepared_index_sha256": "e46b22ca07a7b93b928df6f7a1b29233f13b712fd2fb41787ce8878d8c31e452",
+  "metadata_sha256": {
+   "T32": "d716d2881b39c2f8bd0a917ca8eeb728069bd8bc78b1f219af18224d9d524f3f",
+   "T5": "e94a307889a7fb1969d464180ff4819b497ca30c737f4a9d76a2d9414ce820c5"
+  },
+  "cache_dir": "src/data/cache/review_v3/pseudonym_only",
+  "seconds": 30.9
+ }
+}

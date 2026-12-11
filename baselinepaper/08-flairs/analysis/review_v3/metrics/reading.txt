@@ -1,0 +1,60 @@
+**Sanity check passed.** All 202 AUROC values checked against the paper's Tables 2-4 (raw and length-matched) and the T = 5 F2MD / residual values in the text are reproduced from the same score files. The largest gap is 0.0005, which is rounding.
+
+**Does any label-free or benign-labeled model beat F2MD on GridSybil? (paired cluster bootstrap, same windows)**
+
+* At **T = 32**, no four-seed label-free or benign-labeled model does.
+  * The one-class ConvAE is below F2MD by −0.109 [−0.130, −0.089] raw and −0.105 length-matched.
+  * The masked AEs are below by −0.146 to −0.214.
+  * The unlabeled ConvAE is below by −0.23 to −0.42.
+  * The kinematic residual is also below F2MD: −0.052 [−0.061, −0.044] raw, −0.024 [−0.032, −0.016] length-matched.
+* The only model that beats F2MD with a CI excluding 0 is **TimesNet pretrained, kNN-5**. It is benign-labeled and has **one seed**. Its lead is +0.044 [+0.034, +0.055] raw and +0.030 [+0.020, +0.040] length-matched. Its lead over the residual is +0.096 raw and +0.054 length-matched.
+  * TimesNet Mahalanobis is +0.037 [+0.026, +0.049] raw, but only +0.001 [−0.010, +0.012] length-matched: a tie.
+  * Random-init kNN-5 ties F2MD: −0.003 [−0.022, +0.016].
+  * The contaminated encoder is below F2MD: −0.064 for kNN-5, −0.110 for Mahalanobis.
+* The **supervised head** (GridSybil labels) beats F2MD by +0.084 [+0.075, +0.095] at T = 32 and +0.076 [+0.062, +0.091] at T = 5.
+* At **T = 5**, every label-free or benign-labeled model is below F2MD with a CI excluding 0. The closest is the one-class ConvAE at −0.051 [−0.071, −0.030]. Against the residual it is −0.019 [−0.039, +0.002], a tie.
+  * There is no TimesNet at T = 5.
+
+**At an operating point the gap widens. GridSybil, T = 32, recall at a benign test FPR of 1%:**
+
+| Model | Recall at 1% FPR |
+|---|---|
+| F2MD | 0.677 |
+| Residual | 0.630 |
+| TimesNet kNN-5 | 0.628 |
+| Supervised head | 0.819 |
+| One-class ConvAE | 0.185 |
+| TabResnet | 0.131 |
+| Unlabeled ConvAE | 0.03–0.06 |
+| Raw kNN-5 | 0.113 |
+| Isolation Forest | 0.014 |
+| Length only | 0.016 |
+
+* The benign-val p99 threshold gives almost the same recalls, and realised test FPRs of 0.006–0.013. So p99 transfers from val to test at about the intended rate.
+* AUPRC, with GridSybil prevalence 0.318 (0.323 on the mixed test):
+
+| Model | AUPRC |
+|---|---|
+| Supervised head | 0.927 |
+| TimesNet kNN-5 | 0.871 |
+| Residual | 0.808 |
+| F2MD | 0.794 |
+| One-class ConvAE | 0.630 |
+| TabResnet | 0.566 |
+| Length only | 0.367 |
+
+* So TimesNet's AUROC lead over F2MD shows in AUPRC. It does not show in recall at a 1% FPR, where TimesNet (0.628) is below F2MD (0.677). In AUPRC the residual edges out F2MD.
+
+**DataReplay and DoS.** Prevalence is high there: 0.56 for DataReplay and 0.77 for DoS at T = 32. So AUPRC is high even for weak scores, and the length-only rule's AUPRC (0.93–0.98) is above almost every score. At 1% FPR:
+
+* F2MD recalls 0.36 (DataReplay), 0.82 (DoSRandom) and 0.53 (DoSDisruptive).
+* On DoSRandom, one-class reconstruction and the masked AEs reach 0.72–0.89, and random-init TimesNet 0.82–0.84. This is the attack where length matching already left the scores high.
+* On DataReplay every learned score recalls ≤ 0.30 at 1% FPR.
+
+**Caveats**
+
+* TimesNet, contaminated TimesNet and the simple baselines are one seed / one fit. Their CIs cover test-vehicle resampling only, not training variation.
+* The val thresholds are held fixed in the bootstrap.
+* The length-only rule has no usable val-p99 threshold: more than 1% of benign val windows have the smallest n, so the threshold raises no alarm. Its recall at 1% FPR comes from a randomised tie-break inside n = 1.
+* Supervised and unlabeled rows use the benign + GridSybil test windows. All of them are also scored by F2MD, so the paired comparison drops no window. Their prevalence differs slightly from the one-class rows.
+* The supervised scores at T48, T20, T10 and T5, and the val scores at T64 and T32, are new inference with the saved `best.pt` (`supervised_scores.py`). They reproduce the paper's test AUROCs within 0.0005.

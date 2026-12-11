@@ -1,0 +1,279 @@
+{
+ "models": {
+  "git_commit": "802afb015583573359110fdb97c43e04293f7954",
+  "git_dirty": true,
+  "torch": "2.14.1",
+  "numpy": "2.5.3",
+  "python": "3.14.5",
+  "platform": "macOS-26.4-arm64-arm-64bit-Mach-O",
+  "started_utc": "2026-12-09T22:32:33Z",
+  "windows": {
+   "T32": {
+    "true": {
+     "windows": 88229,
+     "convae": {
+      "seed0": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed0/best.pt",
+       "sha256": "bcbf3657f9c11692c18e1620f883c1031948248c4ccd191b095d3be623a4c29f",
+       "device": "mps"
+      },
+      "seed1": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed1/best.pt",
+       "sha256": "cb5b9d8d3caae98a2d703c0803c30ea16c0c26a4571e00238cd24eb5ef63e2a3",
+       "device": "mps"
+      },
+      "seed2": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed2/best.pt",
+       "sha256": "c4aadfef1667a4e474de620c71c10f595ceee0a6af8c6a1140daaa044988c6d2",
+       "device": "mps"
+      },
+      "seed3": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed3/best.pt",
+       "sha256": "ff33f4a67004651309a7dbdf356b3775fa1681be2184d3323729f25bd61e65b0",
+       "device": "mps"
+      }
+     },
+     "seconds": 1.5
+    },
+    "pseudo": {
+     "windows": 87072,
+     "convae": {
+      "seed0": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed0/best.pt",
+       "sha256": "bcbf3657f9c11692c18e1620f883c1031948248c4ccd191b095d3be623a4c29f",
+       "device": "mps"
+      },
+      "seed1": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed1/best.pt",
+       "sha256": "cb5b9d8d3caae98a2d703c0803c30ea16c0c26a4571e00238cd24eb5ef63e2a3",
+       "device": "mps"
+      },
+      "seed2": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed2/best.pt",
+       "sha256": "c4aadfef1667a4e474de620c71c10f595ceee0a6af8c6a1140daaa044988c6d2",
+       "device": "mps"
+      },
+      "seed3": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed3/best.pt",
+       "sha256": "ff33f4a67004651309a7dbdf356b3775fa1681be2184d3323729f25bd61e65b0",
+       "device": "mps"
+      }
+     },
+     "seconds": 1.9
+    },
+    "pseudo_all": {
+     "windows": 92331,
+     "convae": {
+      "seed0": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed0/best.pt",
+       "sha256": "bcbf3657f9c11692c18e1620f883c1031948248c4ccd191b095d3be623a4c29f",
+       "device": "mps"
+      },
+      "seed1": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed1/best.pt",
+       "sha256": "cb5b9d8d3caae98a2d703c0803c30ea16c0c26a4571e00238cd24eb5ef63e2a3",
+       "device": "mps"
+      },
+      "seed2": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed2/best.pt",
+       "sha256": "c4aadfef1667a4e474de620c71c10f595ceee0a6af8c6a1140daaa044988c6d2",
+       "device": "mps"
+      },
+      "seed3": {
+       "checkpoint": "task/autoencoder_benign_t32/runs/seed3/best.pt",
+       "sha256": "ff33f4a67004651309a7dbdf356b3775fa1681be2184d3323729f25bd61e65b0",
+       "device": "mps"
+      }
+     },
+     "seconds": 2.0
+    },
+    "timesnet_knn5": {
+     "checkpoint": "/Users/bibekgupta/Downloads/projects/sybil-llm/src/runs/pretraining/all/T32_benign/model-t32b-seed0/best.pt",
+     "sha256": "b02b833e309459f13f88dec48a7a42387e08d265598786a5a15f591897c712f6",
+     "weights": "checkpoint",
+     "device": "mps",
+     "train_windows": 502773,
+     "bank_rows": "src/runs/evaluation/all/T32_benign/model-t32b-seed0/fit/knn_bank_rows.npy",
+     "bank_size": 200000,
+     "k": 5,
+     "metric": "cosine"
+    },
+    "timesnet_ri_knn5": {
+     "checkpoint": "/Users/bibekgupta/Downloads/projects/sybil-llm/src/runs/pretraining/all/T32_benign/model-t32b-seed0/best.pt",
+     "sha256": "b02b833e309459f13f88dec48a7a42387e08d265598786a5a15f591897c712f6",
+     "weights": "random init (seed-fixed control)",
+     "device": "mps",
+     "train_windows": 502773,
+     "bank_rows": "src/runs/evaluation/all/T32_benign/model-t32b-seed0-random-init/fit/knn_bank_rows.npy",
+     "bank_size": 200000,
+     "k": 5,
+     "metric": "cosine"
+    }
+   },
+   "T5": {
+    "true": {
+     "windows": 311158,
+     "convae": {
+      "seed0": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed0/best.pt",
+       "sha256": "49a63503d4116ce8e835cdb512d762c3d7de9d4648c4defb488eeb4c0bbc0f7f",
+       "device": "mps"
+      },
+      "seed1": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed1/best.pt",
+       "sha256": "f9035a7bf5e172c9a74765cb1b4736c3fac37b316514120bb8e0662dedbcfcf2",
+       "device": "mps"
+      },
+      "seed2": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed2/best.pt",
+       "sha256": "456cc70da668491f489be094967ff47b6f4600713fa7bb63ea3d660e92721548",
+       "device": "mps"
+      },
+      "seed3": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed3/best.pt",
+       "sha256": "9e9eec788758a995ad45d52cba84cba443bde391ae71aa9e553088ffda097dea",
+       "device": "mps"
+      }
+     },
+     "seconds": 5.9
+    },
+    "pseudo": {
+     "windows": 310407,
+     "convae": {
+      "seed0": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed0/best.pt",
+       "sha256": "49a63503d4116ce8e835cdb512d762c3d7de9d4648c4defb488eeb4c0bbc0f7f",
+       "device": "mps"
+      },
+      "seed1": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed1/best.pt",
+       "sha256": "f9035a7bf5e172c9a74765cb1b4736c3fac37b316514120bb8e0662dedbcfcf2",
+       "device": "mps"
+      },
+      "seed2": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed2/best.pt",
+       "sha256": "456cc70da668491f489be094967ff47b6f4600713fa7bb63ea3d660e92721548",
+       "device": "mps"
+      },
+      "seed3": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed3/best.pt",
+       "sha256": "9e9eec788758a995ad45d52cba84cba443bde391ae71aa9e553088ffda097dea",
+       "device": "mps"
+      }
+     },
+     "seconds": 4.5
+    },
+    "pseudo_all": {
+     "windows": 329634,
+     "convae": {
+      "seed0": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed0/best.pt",
+       "sha256": "49a63503d4116ce8e835cdb512d762c3d7de9d4648c4defb488eeb4c0bbc0f7f",
+       "device": "mps"
+      },
+      "seed1": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed1/best.pt",
+       "sha256": "f9035a7bf5e172c9a74765cb1b4736c3fac37b316514120bb8e0662dedbcfcf2",
+       "device": "mps"
+      },
+      "seed2": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed2/best.pt",
+       "sha256": "456cc70da668491f489be094967ff47b6f4600713fa7bb63ea3d660e92721548",
+       "device": "mps"
+      },
+      "seed3": {
+       "checkpoint": "task/autoencoder_benign_t5/runs/seed3/best.pt",
+       "sha256": "9e9eec788758a995ad45d52cba84cba443bde391ae71aa9e553088ffda097dea",
+       "device": "mps"
+      }
+     },
+     "seconds": 6.4
+    }
+   }
+  },
+  "finished_utc": "2026-12-09T23:36:08Z"
+ },
+ "f2md": {
+  "variant": "catch",
+  "config": {
+   "max_plausible_range": 420.0,
+   "max_plausible_speed": 70.01,
+   "max_plausible_accel": 2.61,
+   "max_plausible_decel": 4.51,
+   "max_time_delta": 3.1,
+   "max_mgt_rng": 4.0,
+   "max_mgt_rng_down": 6.2,
+   "max_mgt_rng_up": 2.1,
+   "max_delta_inter": 2.0,
+   "receiver_inter_dt": 0.11,
+   "intersection_limit": 0.5,
+   "vehicle_width": 1.8,
+   "vehicle_length": 5.0,
+   "max_heading_change": 90.0,
+   "pos_heading_time": 1.1,
+   "pos_heading_min_distance": 1.0,
+   "pos_heading_min_speed": 1.0,
+   "max_beacon_frequency": 0.99,
+   "max_sa_range": 210.0,
+   "max_sa_time": 2.1,
+   "max_kalman_time": 3.1,
+   "kalman_pos_range": 1.0,
+   "kalman_speed_range": 4.0,
+   "kalman_min_pos_range": 4.0,
+   "kalman_min_speed_range": 1.0,
+   "kalman_binarise": null,
+   "svi_q": [
+    50.0,
+    10.0
+   ],
+   "svi_p0": [
+    1.0,
+    1.0
+   ],
+   "sc_q": [
+    10.0,
+    10.0
+   ],
+   "sc_p0": [
+    10.0,
+    10.0
+   ],
+   "si_q": 10.0,
+   "si_p0": 10.0,
+   "max_nodes": 200,
+   "threshold": 0.28125,
+   "decision_checks": [
+    "range_plausibility",
+    "speed_plausibility",
+    "intersection",
+    "position_consistency",
+    "speed_consistency",
+    "beacon_frequency",
+    "position_heading_consistency",
+    "position_speed_consistency",
+    "position_speed_max_consistency",
+    "kalman_pscp",
+    "kalman_pscs",
+    "kalman_pscsp",
+    "kalman_pscss",
+    "kalman_pcc",
+    "kalman_pacs",
+    "kalman_scc"
+   ],
+   "checks_version": "catch",
+   "ellipse_vertices": 256
+  },
+  "receiver_files": 19244,
+  "stream_messages": 18822354,
+  "git_commit": "802afb015583573359110fdb97c43e04293f7954",
+  "seconds": 528.4,
+  "unmatched": {
+   "T32/true": 0,
+   "T32/pseudo": 0,
+   "T32/pseudo_all": 0,
+   "T5/true": 0,
+   "T5/pseudo": 0,
+   "T5/pseudo_all": 0
+  }
+ }
+}

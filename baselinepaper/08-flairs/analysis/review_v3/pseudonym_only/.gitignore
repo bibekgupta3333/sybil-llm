@@ -1,0 +1,4 @@
+# large per-window score arrays (regenerable with score.py)
+scores/
+*.npz
+__pycache__/

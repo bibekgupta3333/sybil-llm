@@ -1,0 +1,4 @@
+scores/
+*.npz
+__pycache__/
+logs/

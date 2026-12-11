@@ -1,0 +1,52 @@
+{
+ "git_head": "802afb015583573359110fdb97c43e04293f7954",
+ "python": "3.14.5",
+ "numpy": "2.5.3",
+ "torch": "2.14.1",
+ "sklearn": "1.9.1",
+ "platform": "macOS-26.4-arm64-arm-64bit-Mach-O",
+ "device": "mps (Apple GPU) for ConvAE / TimesNet inference; CPU elsewhere",
+ "training": "none (frozen checkpoints only)",
+ "checkpoints_sha256": {
+  "task/autoencoder_benign_t32/runs/seed0/best.pt": "bcbf3657f9c11692c18e1620f883c1031948248c4ccd191b095d3be623a4c29f",
+  "task/autoencoder_benign_t32/runs/seed1/best.pt": "cb5b9d8d3caae98a2d703c0803c30ea16c0c26a4571e00238cd24eb5ef63e2a3",
+  "task/autoencoder_benign_t32/runs/seed2/best.pt": "c4aadfef1667a4e474de620c71c10f595ceee0a6af8c6a1140daaa044988c6d2",
+  "task/autoencoder_benign_t32/runs/seed3/best.pt": "ff33f4a67004651309a7dbdf356b3775fa1681be2184d3323729f25bd61e65b0",
+  "task/autoencoder_benign_t5/runs/seed0/best.pt": "49a63503d4116ce8e835cdb512d762c3d7de9d4648c4defb488eeb4c0bbc0f7f",
+  "task/autoencoder_benign_t5/runs/seed1/best.pt": "f9035a7bf5e172c9a74765cb1b4736c3fac37b316514120bb8e0662dedbcfcf2",
+  "task/autoencoder_benign_t5/runs/seed2/best.pt": "456cc70da668491f489be094967ff47b6f4600713fa7bb63ea3d660e92721548",
+  "task/autoencoder_benign_t5/runs/seed3/best.pt": "9e9eec788758a995ad45d52cba84cba443bde391ae71aa9e553088ffda097dea",
+  "src/runs/pretraining/all/T32_benign/model-t32b-seed0/best.pt": "b02b833e309459f13f88dec48a7a42387e08d265598786a5a15f591897c712f6",
+  "src/runs/evaluation/all/T32_benign/model-t32b-seed0/fit/knn_bank_rows.npy": "2b99408178e976e295963928188e4a36ea0a3c8b5e3a91f0fc247b0e5ea54a6c"
+ },
+ "inputs_read_only": [
+  "src/data/prepared_data/ (test links)",
+  "data/VeReMi-Dataset/ (raw streams, F2MD only)",
+  "src/data/cache/simple_baselines/T{32,5}/ (reproduction check)",
+  "src/data/cache/all/T32_benign/train (TimesNet bank windows)",
+  "src/data/encoder_input/all/T{32,5}_benign/metadata.json"
+ ],
+ "caches_written": [
+  "src/data/cache/review_v3/robustness/test_links.npz",
+  "src/data/cache/review_v3/robustness/timesnet_bank_z.npz"
+ ],
+ "run_order": [
+  "extract_links.py",
+  "score_models.py --no-timesnet",
+  "score_models.py --windows 32 --tags clean <rot/loss>_s0",
+  "f2md_perturbed.py (clean, rotations s0, losses s0-2)",
+  "f2md_perturbed.py --prov f2md_provenance_rot_s12.json --tags <rotations s1, s2>",
+  "analyze.py --workers 8"
+ ],
+ "runtime_seconds": {
+  "extract_links": 20,
+  "score_models_no_timesnet_all_conditions": 254.9,
+  "timesnet_bank_200k": 713,
+  "timesnet_9_conditions": 5456.6,
+  "f2md_13_conditions": 2814.7,
+  "f2md_rotation_seeds_1_2": 2427.9,
+  "analyze_bootstrap": 886
+ },
+ "note": "machine shared with another agent job (review_v3/pseudonym_only) during scoring; runtimes are wall clock under contention",
+ "rng": "counter-based splitmix64 of blake2b(link key) x row, salted by condition name and seed (robust_common.py); identical draws in the window pipeline and the F2MD stream"
+}

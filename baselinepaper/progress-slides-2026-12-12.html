@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress Report December</title>
+<style>:root {
+  --bg: #ffffff; --stage-bg: #eef0f3; --text: #1b1d21; --muted: #5b616c; --border: #d9dce1; --surface: #f5f6f8;
+  --accent: #2c5bc9; --train: #2c5bc9; --val: #d9730d; --warm-text: #b35c00; --grid: #e6e8ec; --cell: #ffffff;
+  --bar-u: #c3c8d0; --bar-s: #6b7280; --bar-k: #2c5bc9; --ref: #8a909a;
+  --hl-bg: #fff0b8; --hl-text: #1b1d21;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191d; --stage-bg: #0e0f12; --text: #e8eaee; --muted: #a3a9b4; --border: #3a3e46; --surface: #22252b;
+    --accent: #8db0ff; --train: #7ea6ff; --val: #ffa65a; --warm-text: #ffa65a; --grid: #2c3037; --cell: #17191d;
+    --bar-u: #4a4f58; --bar-s: #9aa1ad; --bar-k: #6f98f5; --ref: #8a909a;
+    --hl-bg: #4d3f0a; --hl-text: #ffe9a3;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17191d; --stage-bg: #0e0f12; --text: #e8eaee; --muted: #a3a9b4; --border: #3a3e46; --surface: #22252b;
+  --accent: #8db0ff; --train: #7ea6ff; --val: #ffa65a; --warm-text: #ffa65a; --grid: #2c3037; --cell: #17191d;
+  --bar-u: #4a4f58; --bar-s: #9aa1ad; --bar-k: #6f98f5; --ref: #8a909a;
+  --hl-bg: #4d3f0a; --hl-text: #ffe9a3;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--stage-bg); color: var(--text); overflow: hidden; font-family: var(--font); }
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#stage { width: 1280px; height: 720px; position: relative; flex: none; transform-origin: center center; }
+.slide { position: absolute; inset: 0; background: var(--bg); padding: 26px 60px 44px; display: none;
+  flex-direction: column; font-size: 23px; line-height: 1.4; border-radius: 4px; overflow: hidden; }
+.slide.active { display: flex; }
+.strip { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 14px; opacity: 0.85; }
+.strip span.on { color: var(--accent); opacity: 1; }
+.strip span.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); margin-right: 6px; vertical-align: 1px; }
+.strip i { font-style: normal; opacity: 0.5; }
+h1 { font-size: 48px; line-height: 1.14; margin: 0 0 16px; letter-spacing: -0.6px; font-weight: 700; }
+h2 { font-size: 31px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.3px; font-weight: 700; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0; padding-left: 26px; }
+li { margin-bottom: 8px; }
+b { font-weight: 650; }
+.key { color: var(--accent); }
+.lead { font-size: 22px; color: var(--muted); }
+.foot { font-size: 16px; color: var(--muted); margin: auto 0 0; padding-top: 10px; line-height: 1.35; }
+.cols { display: flex; gap: 28px; flex: 1; min-height: 0; }
+.cols > div { flex: 1; min-width: 0; }
+.cards3, .cards4 { display: grid; gap: 18px; }
+.cards3 { grid-template-columns: repeat(3, 1fr); }
+.cards4 { grid-template-columns: repeat(4, 1fr); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.card h3 { font-size: 22px; margin: 0 0 6px; color: var(--text); }
+table { border-collapse: collapse; width: 100%; font-size: 20px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 17px; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.sep td { border-top: 2px solid var(--border); }
+table.roomy { font-size: 22px; } table.roomy th, table.roomy td { padding: 9px 10px; }
+.title-slide { justify-content: center; }
+.title-slide .strip { position: absolute; top: 26px; left: 60px; }
+.title-slide .kicker { font-size: 18px; color: var(--accent); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+.title-slide .sub { font-size: 26px; color: var(--muted); margin-bottom: 40px; }
+.title-slide .foot { position: absolute; left: 60px; bottom: 40px; }
+svg text { fill: var(--text); font-family: var(--font); }
+svg .mut { fill: var(--muted); }
+svg .ax { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg .gl { stroke: var(--grid); stroke-width: 1; }
+svg .bar-u { fill: var(--bar-u); } svg .bar-s { fill: var(--bar-s); } svg .bar-k { fill: var(--bar-k); }
+svg .bar-va { fill: var(--val); }
+.notes { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--surface);
+  border-top: 3px solid var(--accent); padding: 14px 60px 22px; font-size: 20px; line-height: 1.45; color: var(--text); }
+.notes::before { content: "Speaker notes"; display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+body.show-notes .slide.active .notes { display: block; }
+#ui { position: fixed; top: 12px; right: 14px; z-index: 10; display: flex; gap: 8px; }
+#ui button { font: 600 15px var(--font); color: var(--text); background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+#ui button:hover { border-color: var(--accent); }
+#counter { position: absolute; right: 24px; bottom: 14px; font-size: 16px; color: var(--muted); z-index: 3;
+  font-variant-numeric: tabular-nums; }
+#progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); z-index: 3; transition: width 0.2s ease; }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: var(--bg); }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #ui, #counter, #progress, .notes { display: none !important; }
+  #viewport { position: static; display: block; }
+  #stage { transform: none !important; width: 1280px; height: auto; }
+  .slide { display: flex !important; position: relative; inset: auto; width: 1280px; height: 720px; border-radius: 0;
+    break-after: page; page-break-after: always; }
+  .slide:last-of-type { break-after: auto; page-break-after: auto; }
+}
+
+.hl { background: var(--hl-bg); color: var(--hl-text); font-weight: 700; border-radius: 5px; padding: 0 6px;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.lab { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 4px; }
+.lab.warm { color: var(--warm-text); }
+.num { font-size: 60px; font-weight: 700; line-height: 1.15; letter-spacing: -1.2px; font-variant-numeric: tabular-nums;
+  white-space: nowrap; margin: 2px 0 8px; color: var(--text); }
+.num.k { color: var(--accent); } .num.w { color: var(--warm-text); }
+.tile { display: flex; flex-direction: column; padding: 18px 20px 16px; }
+.tile h3 { font-size: 23px; margin: 0; }
+.tile .txt { font-size: 19px; line-height: 1.4; color: var(--muted); margin: 0; }
+.meter { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; margin: 0 0 10px; }
+.meter i { display: block; height: 100%; border-radius: 4px; background: var(--bar-s); }
+.statcard { border-left: 5px solid var(--accent); display: flex; flex-direction: column; justify-content: center; padding: 22px 26px; }
+.statcard .big { font-size: 21px; line-height: 1.4; margin: 0 0 12px; }
+.statcard .small { font-size: 18px; line-height: 1.45; color: var(--muted); margin: 0; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.stack .card { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 24px; }
+.stack .card p { font-size: 22px; color: var(--muted); margin: 0; }
+.stack .card h3 { color: var(--accent); font-size: 24px; }
+.note { font-size: 21px; line-height: 1.45; color: var(--muted); margin: 14px 0 0; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+  background: var(--hl-bg); color: var(--hl-text); border: 1px solid var(--val); border-radius: 999px;
+  padding: 1px 8px; margin: 0 8px 0 0; vertical-align: 3px; }
+table.grid { font-size: 27px; } table.grid th { font-size: 19px; } table.grid td, table.grid th { padding: 15px 14px; }
+table.grid td.n { width: 190px; font-weight: 650; }
+table.grid tr.refrow td { background: var(--surface); color: var(--muted); font-weight: 400; border-top: 2px solid var(--border); }
+table.att { font-size: 21px; } table.att th { font-size: 16px; } table.att td, table.att th { padding: 9px 8px; }
+table.att td:first-child { font-weight: 650; white-space: nowrap; }
+.sub2 { display: flex; gap: 28px; margin-top: 26px; }
+.sub2 > div { flex: 1; min-width: 0; }
+.sub2 h3 { font-size: 22px; margin: 0 0 4px; color: var(--accent); }
+.sub2 p { font-size: 21px; color: var(--muted); margin: 0; }
+ol.plan { font-size: 27px; padding: 16px 0 0 34px; margin-top: 0; border-top: 1px solid var(--border); } ol.plan li { margin-bottom: 22px; }
+.dec { border-top: 1px solid var(--border); padding: 16px 0 18px; }
+.dec h3 { font-size: 25px; margin: 0 0 3px; }
+.dec p { font-size: 22px; line-height: 1.4; color: var(--muted); margin: 0; }
+.mid { margin-top: auto; margin-bottom: 0; }
+.t3 .num { font-size: 68px; } .t3 .txt { font-size: 23px; } .t3 .tile { padding: 24px 26px; }
+.t5 .num { font-size: 72px; } .t5 .txt { font-size: 21px; } .t5 .tile h3 { font-size: 25px; } .t5 .tile { padding: 22px 22px 20px; }
+.t9 .num { font-size: 64px; } .t9 .txt { font-size: 21px; } .t9 .tile { padding: 22px 22px 20px; } .t9 .lab { font-size: 14px; }
+table.reg { font-size: 24px; } table.reg th, table.reg td { padding: 12px 10px; } table.reg th { font-size: 18px; }
+.author { font-size: 24px; margin: 0; } .author span { color: var(--muted); font-size: 20px; }
+svg .chance-bg { stroke: var(--bg); stroke-width: 5; }
+svg .chance { stroke: var(--text); stroke-width: 1.8; stroke-dasharray: 6 5; }
+svg .v { font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+svg .hatch-bg { fill: var(--bar-u); } svg .hatch-ln { stroke: var(--bar-s); stroke-width: 2; }
+svg .vin { fill: var(--bg); font-weight: 700; }
+svg .hatch-box { stroke: var(--bar-s); stroke-width: 1.2; }
+svg .bx { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+svg .bx-k { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+svg .bx-w { fill: var(--surface); stroke: var(--val); stroke-width: 3; }
+svg .bx-d { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 6 4; }
+svg .arr { stroke: var(--muted); stroke-width: 2; fill: none; }
+svg .arr-d { stroke: var(--muted); stroke-width: 2; fill: none; stroke-dasharray: 6 4; }
+svg .dot { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 4; }
+svg .ahp { fill: var(--muted); }
+.callout { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+  border-radius: 8px; padding: 16px 22px; font-size: 26px; line-height: 1.4; margin-top: 8px; }
+.na { border: 2px dashed var(--border); border-radius: 10px; padding: 26px 30px; font-size: 23px; color: var(--muted); }
+.na b { color: var(--text); }
+table.atk { font-size: 19px; } table.atk td { padding: 9px 8px; } table.atk td:first-child { font-weight: 650; white-space: nowrap; }
+.qs .card { padding: 22px 24px; } .qs .card h3 { font-size: 24px; color: var(--accent); margin-bottom: 8px; } .qs .card p { font-size: 22px; color: var(--muted); margin: 0; }
+.t6 .tile { padding: 18px 22px; } .t6 .num { font-size: 44px; margin: 0 0 6px; } .t6 .txt { font-size: 20px; }
+table.reg2 { font-size: 19px; } table.reg2 th { font-size: 15px; } table.reg2 th, table.reg2 td { padding: 5px 10px; }
+.dets { font-size: 18px; color: var(--muted); margin: 12px 0 14px; line-height: 1.5; } .dets b { color: var(--accent); }
+.ev .card { padding: 14px 18px; } .ev .card h3 { font-size: 21px; color: var(--accent); } .ev .card p { font-size: 19px; color: var(--muted); margin: 0; line-height: 1.4; }
+.disc ul { font-size: 19px; line-height: 1.4; padding-left: 22px; } .disc li { margin-bottom: 10px; } .disc svg { margin-top: 8px; }
+ol.take { font-size: 25px; line-height: 1.4; padding-left: 34px; margin-top: 6px; } ol.take li { margin-bottom: 20px; padding-left: 6px; }
+.t15 .tile { padding: 14px 18px 12px; } .t15 .num { font-size: 42px; margin: 0 0 6px; } .t15 .txt { font-size: 17px; line-height: 1.35; }
+.sm ol.plan { font-size: 20px; padding: 10px 0 0 28px; } .sm ol.plan li { margin-bottom: 8px; }
+.sm .dec { padding: 8px 0 9px; } .sm .dec h3 { font-size: 20px; margin: 0; } .sm .dec p { font-size: 18px; }
+.refs { columns: 2; column-gap: 44px; font-size: 17px; line-height: 1.4; padding-left: 30px; margin: 0; } .refs li { margin-bottom: 16px; break-inside: avoid; padding-left: 4px; }
+.prop { gap: 18px; } .prop > .card { flex: 0 0 524px; padding: 12px 20px 6px; } .prop .stack { gap: 12px; } .prop .stack .card { padding: 10px 20px 6px; flex: 1; justify-content: flex-start; }
+.prop .card h3 { font-size: 20px; color: var(--accent); margin: 0 0 6px; } .prop .card p { font-size: 16px; line-height: 1.38; margin: 0 0 6px; color: var(--muted); } .prop .card p b { color: var(--text); }
+.prop .stack .card p { font-size: 15.5px; margin-bottom: 4px; }
+.callout.takes { font-size: 17px; padding: 8px 18px; margin-top: 12px; }
+svg .mk { fill: var(--bg); stroke: var(--val); stroke-width: 2.5; }
+table.relc { font-size: 19px; } table.relc td, table.relc th { padding: 9px 8px; }
+table.rel { font-size: 15px; table-layout: fixed; } table.rel th { font-size: 14px; } table.rel td, table.rel th { padding: 4px 8px; line-height: 1.3; }
+table.rel td:first-child { font-weight: 650; } table.rel th:first-child { width: 200px; } table.relc th:first-child { width: 250px; } table.rel tr.grp td { font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent); padding-top: 7px; border-bottom: 2px solid var(--border); }
+table.rel.rel3 th:first-child { width: 250px; }
+table.pairs { font-size: 16px; margin-top: 6px; } table.pairs th { font-size: 15px; } table.pairs td, table.pairs th { padding: 5px 8px; white-space: nowrap; } table.pairs td:last-child { white-space: normal; } table.pairs td:first-child { font-weight: 650; }
+svg .pl { fill: var(--bg); stroke: var(--text); stroke-width: 2; } svg .mkf { fill: var(--val); stroke: var(--val); stroke-width: 1.5; }
+.qbig .card { padding: 30px 28px; } .qbig .card h3 { font-size: 27px; margin-bottom: 12px; } .qbig .card p { font-size: 24px; line-height: 1.45; }
+.slide .callout:not(.takes) { font-size: 28px; padding: 22px 26px; }
+table.mdl th { font-size: 16px !important; }
+table.inp { font-size: 17px !important; } table.inp td, table.inp th { padding: 4px 8px !important; }
+.ev .card { padding: 11px 16px !important; } .ev .card p { font-size: 17px !important; } .ev .card h3 { font-size: 20px !important; }
+.prop .card p, .prop .stack .card p { font-size: 17px !important; }
+table.grid td, table.grid th { padding: 11px 14px !important; }
+ol.take { font-size: 23px !important; }
+.cap { font-size: 16px; color: var(--muted); margin: 4px 0 0; line-height: 1.35; }
+svg .dot2 { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 3; }
+table.rel18 { font-size: 18px; } table.rel18 th { font-size: 16px; } table.rel18 td, table.rel18 th { padding: 8px 8px; line-height: 1.32; } table.rel18 tr.grp td { font-size: 14px; }
+table.inp { font-size: 18px; margin-top: 12px; } table.inp th { font-size: 16px; } table.inp td, table.inp th { padding: 7px 8px; line-height: 1.3; } table.inp td:first-child { font-weight: 650; white-space: nowrap; }
+table.mdl { font-size: 16px; margin-bottom: 12px; } table.mdl th { font-size: 15px; } table.mdl td, table.mdl th { padding: 7px 5px; white-space: nowrap; } table.mdl td:first-child { font-weight: 650; }
+.slide > svg { flex: none; }
+table.mdl tr.refrow td { background: var(--surface); color: var(--muted); font-weight: 400; }
+table.rel.relc { font-size: 17px; } table.rel.relc th { font-size: 16px; } table.rel.relc td, table.rel.relc th { padding: 6px 8px; }
+.t15 .lab { font-size: 16px; } .t15 .num { white-space: nowrap; }
+
+:root { --oc: #2c5bc9; --ul: #d9730d; --sup: #6b7280; --s0: #2c5bc9; --s1: #d9730d; --s2: #1f8a5b; --s3: #8a4bbf; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --oc: #8db0ff; --ul: #ffa65a; --sup: #9aa1ad;
+  --s0: #8db0ff; --s1: #ffa65a; --s2: #5fd39a; --s3: #c99ae6; } }
+:root[data-theme="dark"] { --oc: #8db0ff; --ul: #ffa65a; --sup: #9aa1ad; --s0: #8db0ff; --s1: #ffa65a; --s2: #5fd39a; --s3: #c99ae6; }
+svg .c-oc { fill: var(--oc); } svg .c-ul { fill: var(--ul); } svg .c-sup { fill: var(--sup); }
+svg .l-oc { stroke: var(--oc); } svg .l-ul { stroke: var(--ul); } svg .l-sup { stroke: var(--sup); }
+svg .sd0 { fill: var(--bg); stroke: var(--text); stroke-width: 1.8; } svg .sdx { fill: var(--text); stroke: var(--bg); stroke-width: 1; }
+svg .eb { stroke: var(--text); stroke-width: 2; }
+svg .len { stroke: var(--text); stroke-width: 2.5; stroke-dasharray: 5 4; }
+svg .lenmk { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
+svg .ln0 { stroke: var(--s0); } svg .ln1 { stroke: var(--s1); } svg .ln2 { stroke: var(--s2); } svg .ln3 { stroke: var(--s3); }
+svg .f0 { fill: var(--s0); } svg .f1 { fill: var(--s1); } svg .f2 { fill: var(--s2); } svg .f3 { fill: var(--s3); }
+svg .crv { fill: none; stroke-width: 2.2; }
+svg .frame { fill: none; stroke: var(--border); stroke-width: 1; }
+svg .diag { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; }
+table.mg { font-size: 26px; } table.mg th { font-size: 18px; } table.mg td, table.mg th { padding: 12px 14px; }
+table.mg td.n { font-weight: 650; }
+table.mg tr.refrow td { background: var(--surface); color: var(--muted); font-weight: 400; border-top: 2px solid var(--border); }
+table.sm { font-size: 17px; } table.sm th { font-size: 15px; } table.sm td, table.sm th { padding: 5px 8px; }
+table.md { font-size: 18px; } table.md th { font-size: 15px; } table.md td, table.md th { padding: 7px 9px; line-height: 1.3; }
+table.md td:first-child { font-weight: 650; white-space: nowrap; }
+table.md3 { font-size: 16.5px; } table.md3 td, table.md3 th { padding: 6px 8px; white-space: nowrap; } table.md3 code { font-size: 15px; }
+.sw { display: inline-block; width: 13px; height: 13px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.sw.oc { background: var(--oc); } .sw.ul { background: var(--ul); } .sw.sup { background: var(--sup); }
+ul.short { font-size: 23px; line-height: 1.4; padding-left: 28px; } ul.short li { margin-bottom: 12px; }
+ul.tight { font-size: 19px; line-height: 1.38; padding-left: 24px; } ul.tight li { margin-bottom: 7px; }
+.legend { font-size: 16px; color: var(--muted); display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin: 0 0 4px; }
+.legend svg { vertical-align: -3px; }
+
+:root { --mae: #0f8b8d; --mae2: #7cc7c4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mae: #4fd1d3; --mae2: #2b6f70; } }
+:root[data-theme="dark"] { --mae: #4fd1d3; --mae2: #2b6f70; }
+svg .c-mae { fill: var(--mae); } svg .c-mae2 { fill: var(--mae2); } svg .l-mae { stroke: var(--mae); }
+svg .ring-mae { fill: var(--bg); stroke: var(--mae); stroke-width: 3; }
+.sw.mae { background: var(--mae); } .sw.mae2 { background: var(--mae2); } .sw.mah { background: var(--bar-u); }
+table.mae-t { font-size: 18px; } table.mae-t th { font-size: 14.5px; } table.mae-t td, table.mae-t th { padding: 6px 8px; }
+table.mg tr.maerow td { border-top: 2px dashed var(--border); font-size: 22px; color: var(--muted); }
+table.mg tr.maerow td:first-child { color: var(--text); }
+
+
+:root { --res: #c0398a; --tn: #8a4bbf; --mix: #b5452f; --bad: 214, 60, 60; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --res: #f28cc4; --tn: #c99ae6; --mix: #ff8a73; --bad: 255, 110, 110; } }
+:root[data-theme="dark"] { --res: #f28cc4; --tn: #c99ae6; --mix: #ff8a73; --bad: 255, 110, 110; }
+svg .l-res { stroke: var(--res); } svg .c-res { fill: var(--res); } svg .l-mae { stroke: var(--mae); } svg .c-mae { fill: var(--mae); }
+svg .l-tn { stroke: var(--tn); } svg .c-tn { fill: var(--tn); } svg .c-mix { fill: var(--mix); } svg .l-mix { stroke: var(--mix); }
+svg .ln { fill: none; stroke-width: 2.6; } svg .ln.dsh { stroke-dasharray: 7 5; stroke-width: 2; }
+svg .pt-oc { fill: var(--oc); } svg .pt-ul { fill: var(--ul); } svg .pt-sup { fill: var(--sup); } svg .pt-res { fill: var(--res); }
+svg .pt-mae { fill: var(--mae); } svg .ptr { stroke: var(--bg); stroke-width: 1.3; }
+svg .ptd { fill: var(--bg); stroke-width: 2; }
+svg .tl-oc { fill: var(--oc); } svg .tl-ul { fill: var(--ul); } svg .tl-sup { fill: var(--sup); } svg .tl-res { fill: var(--res); }
+svg .tl-mae { fill: var(--mae); } svg .tl-tn { fill: var(--tn); } svg .tl-len { fill: var(--text); }
+svg .bnd { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.sw.res { background: var(--res); } .sw.mae { background: var(--mae); } .sw.tn { background: var(--tn); } .sw.mix { background: var(--mix); }
+.sw.len { background: none; border-top: 2.5px dashed var(--text); height: 0; border-radius: 0; width: 18px; vertical-align: 4px; }
+table.big6 { font-size: 16px; } table.big6 th { font-size: 14.5px; } table.big6 td, table.big6 th { padding: 7px 7px; white-space: nowrap; }
+table.big6 td:first-child { font-weight: 600; }
+table.big6 td.bd, table.big6 th.bd { border-left: 2px dashed var(--muted); }
+table.big6 tr.refrow td { background: var(--surface); color: var(--muted); }
+table.big6 tr.suprow td { border-bottom: 2px solid var(--border); }
+table.big6 td.best { background: var(--hl-bg); color: var(--hl-text); font-weight: 700; }
+td.miss { color: var(--muted); text-align: center !important; }
+table.cmp td { padding: 4px 8px !important; font-size: 15.5px; } table.cmp td.att { vertical-align: middle; font-weight: 700 !important; color: var(--accent); background: none !important; } table.cmp tr.sep td { border-top: 2px solid var(--border); } table.cmp td:first-child { font-weight: 400; }
+table.cmp tr.refrow td:first-child { font-weight: 600; } table.cmp tr.grp td { padding-top: 6px !important; font-size: 12.5px; }
+table.inp2 code { font-size: 14.5px; } table.inp2 td, table.inp2 th { padding: 5px 6px; }
+sup.fn { font-size: 11px; color: var(--muted); margin-left: 2px; }
+table.t16 { font-size: 16px; } table.t16 th { font-size: 14px; } table.t16 td, table.t16 th { padding: 5px 8px; white-space: nowrap; }
+table.t16 td:first-child { font-weight: 600; }
+table.t16 tr.grp td { font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent);
+  padding-top: 8px; border-bottom: 2px solid var(--border); background: none; }
+table.t16 tr.refrow td { background: var(--surface); color: var(--muted); }
+table.t16 td.win { font-weight: 700; }
+table.t16 td.bd, table.t16 th.bd { border-left: 2px solid var(--border); }
+table.t18 { font-size: 18px; } table.t18 th { font-size: 15px; } table.t18 td, table.t18 th { padding: 7px 9px; white-space: nowrap; }
+table.t18 td:first-child { font-weight: 600; }
+table.t18 tr.refrow td { background: var(--surface); color: var(--muted); }
+table.hm { font-size: 17px; } table.hm th { font-size: 14.5px; } table.hm td, table.hm th { padding: 6px 7px; white-space: nowrap; text-align: center; }
+table.hm td:first-child, table.hm th:first-child { text-align: left; font-weight: 600; }
+table.hm td small { color: var(--muted); font-size: 13px; display: block; line-height: 1.1; }
+table.hm td.dg { outline: 2px solid var(--text); outline-offset: -2px; }
+table.hm tr.refrow td { background: var(--surface); color: var(--muted); }
+table.rs td:first-child { font-weight: 400; } table.rs td[rowspan] { font-weight: 400; }
+.fnote { font-size: 13.5px; color: var(--muted); line-height: 1.35; margin: 6px 0 0; }
+.cap3 { font-size: 17px; color: var(--muted); line-height: 1.4; margin: 8px 0 0; }
+.cap3 b { color: var(--text); }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+  border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; color: var(--muted); vertical-align: 2px; }
+.pill.ours { border-color: var(--val); color: var(--warm-text); }
+.tiles4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.tiles4 .tile .num { font-size: 50px; margin: 2px 0 6px; }
+.tiles4 .tile .txt { font-size: 17.5px; }
+.tiles4 .tile h3 { font-size: 20px; }
+ul.cv { font-size: 17.5px; line-height: 1.38; padding-left: 22px; margin: 0; } ul.cv li { margin-bottom: 7px; }
+ul.cv b { color: var(--text); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.sub2.sm2 { margin-top: 14px; } .sub2.sm2 h3 { font-size: 18px; } .sub2.sm2 p { font-size: 17px; line-height: 1.35; }
+dl.gloss { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 18px; margin: 14px 0 0; padding-top: 10px;
+  border-top: 1px solid var(--border); font-size: 13.5px; line-height: 1.3; }
+dl.gloss dt { font-weight: 700; color: var(--text); } dl.gloss dd { margin: 0; color: var(--muted); }
+svg .bar-ri { fill: var(--bar-u); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) svg .bar-ri { fill: #8a909a; } }
+:root[data-theme="dark"] svg .bar-ri { fill: #8a909a; }
+svg .chance2 { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 3; }
+svg .lenbar { fill: none; stroke: var(--text); stroke-width: 2; stroke-dasharray: 5 3; }
+.two h3 { font-size: 19px; margin: 0 0 6px; color: var(--accent); }
+
+table.mst { font-size: 15px; line-height: 1.2; } table.mst th { font-size: 12px; line-height: 1.15; padding: 3px 4px; text-align: center; vertical-align: bottom; }
+table.mst th.gh span { font-weight: 400; font-size: 12px; } table.mst td { padding: 2px 6px; border-bottom: 1px solid var(--grid); }
+table.mst td.att { font-weight: 700; color: var(--accent); vertical-align: middle; white-space: nowrap; border-bottom: 1px solid var(--border); }
+table.mst tr.asep td { border-top: 2px solid var(--border); }
+table.mst td.tcol { font-weight: 600; color: var(--muted); }
+table.mst td.nx { color: var(--muted); opacity: 0.45; text-align: center; }
+table.mst td.best { background: var(--hl-bg); color: var(--hl-text); font-weight: 700; }
+table.mst td.lelen { color: var(--muted); font-style: italic; }
+table.mst .gl0 { border-left: 2px solid var(--border); }
+table.mst td.g-len { background: var(--surface); }
+
+
+table.lb { font-size: 16px; } table.lb th { font-size: 13.5px; text-align: center; } table.lb td, table.lb th { padding: 5px 7px; white-space: nowrap; }
+table.lb td.att { font-weight: 700; color: var(--accent); vertical-align: middle; }
+table.lb td.up { background: var(--hl-bg); color: var(--hl-text); font-weight: 700; }
+table.lb td.ri { color: var(--muted); } table.lb .gl0 { border-left: 2px solid var(--border); }
+table.lb tr.sep td { border-top: 2px solid var(--border); }
+table.cl td.up { background: var(--hl-bg); color: var(--hl-text); font-weight: 700; }
+table.cl td.ri { color: var(--muted); } table.cl .gl0 { border-left: 2px solid var(--border); }
+ul.mp { font-size: 19px; line-height: 1.38; padding-left: 22px; margin: 0; } ul.mp li { margin-bottom: 9px; }
+ul.mp b { color: var(--text); } ul.mp code { font-size: 16.5px; }
+.two h3.mt { margin-top: 14px; }
+.hl6 .tile { padding: 14px 18px 12px; } .hl6 .num { font-size: 46px; margin: 2px 0 4px; } .hl6 .txt { font-size: 17px; line-height: 1.35; }
+.hl6 .tile h3 { font-size: 19px; }
+.tag { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--warm-text); margin-left: 6px; }
+/* progress deck: HTML bar charts (AUROC axis from a chosen low to high) */
+.bars { display: grid; grid-template-columns: max-content 1fr 74px; gap: 8px 14px; align-items: center; font-size: 18px; }
+.bars .l { text-align: right; }
+.bars .t { position: relative; height: 28px; border-left: 1.5px solid var(--muted); }
+.bars .b { position: absolute; top: 4px; bottom: 4px; background: var(--bar-s); border-radius: 0 3px 3px 0; }
+.bars .b.k { background: var(--bar-k); } .bars .b.u { background: var(--bar-u); } .bars .b.w { background: var(--val); }
+.bars .ci { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--text); }
+.bars .ref { position: absolute; top: -6px; bottom: -6px; border-left: 2px dashed var(--val); }
+.bars .v { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.bars .ax { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.bars .zero { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px solid var(--muted); }
+.bars.tall { gap: 14px 14px; font-size: 20px; } .bars.tall .t { height: 40px; }
+.tl { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 3px solid var(--text); margin: 6px 0 26px; }
+.tl div { position: relative; padding: 16px 14px 0 0; font-size: 16px; line-height: 1.35; color: var(--muted); }
+.tl div::before { content: ""; position: absolute; top: -10px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 3px solid var(--text); }
+.tl div.now::before { background: var(--accent); border-color: var(--accent); }
+.tl b { display: block; color: var(--text); font-size: 18px; margin-bottom: 3px; }
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+.flow div { background: var(--surface); border: 1px solid var(--border); border-top: 5px solid var(--c); border-radius: 8px; padding: 10px 12px; font-size: 16px; line-height: 1.35; color: var(--muted); }
+.flow b { display: block; color: var(--text); font-size: 18px; margin-bottom: 3px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="hatchG" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="hatch-bg"/><line x1="0" y1="0" x2="0" y2="7" class="hatch-ln"/></pattern></defs></svg>
+<div id="ui">
+  <button id="prev" aria-label="Previous slide">&larr;</button>
+  <button id="next" aria-label="Next slide">&rarr;</button>
+  <button id="notes" aria-label="Toggle speaker notes (N)" aria-pressed="false">Notes</button>
+  <button id="theme" aria-label="Toggle light or dark theme">Dark</button>
+</div>
+<div id="viewport"><div id="stage">
+<section class="slide title-slide" data-stage="">
+<div class="strip" aria-label="sections"><span>Status</span><i>&rsaquo;</i><span>Findings</span><i>&rsaquo;</i><span>Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<div class="kicker">Progress report · 16 November – 11 December 2026</div>
+<h1>Baselines at four seeds, TimesNet trained, FLAIRS paper drafted</h1>
+<p class="sub">On VeReMi-Extension Sybil attacks, pseudonym churn and a plausibility rule explain most of what reconstruction autoencoders appear to detect.</p>
+<div class="tl">
+<div><b>16 Nov</b>TimesNet one-class T32, seed 0 trained + evaluated</div>
+<div><b>17–18 Nov</b>Every autoencoder cell at seeds 0–3; masked AE</div>
+<div><b>24 Nov</b>mix10 contamination study</div>
+<div><b>26 Nov</b>Small windows T20 / T10 / T5: 60 runs judged</div>
+<div><b>5–8 Dec</b>FLAIRS draft, F2MD + simple baselines, internal review</div>
+<div class="now"><b>9–11 Dec</b>Reviewer re-scoring, Methodology + Fig. 1, pushed</div>
+</div>
+<p class="author">Bibek Gupta<br><span>Department of Computer Science, Florida Polytechnic University</span></p>
+<p class="foot">12 December 2026 · press N for speaker notes</p>
+<aside class="notes">This covers the last four weeks. The baseline grid is complete at four seeds, the first TimesNet one-class model is trained, and the baseline studies became a FLAIRS paper draft. The main message of the paper: on these Sybil attacks, pseudonym changes and a simple plausibility rule explain most of what the reconstruction autoencoders seem to detect.</aside>
+</section>
+
+<section class="slide" data-stage="Status">
+<div class="strip" aria-label="sections"><span class="on">Status</span><i>&rsaquo;</i><span>Findings</span><i>&rsaquo;</i><span>Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Where the thesis stands</h2>
+<div class="cards3">
+<div class="card"><h3>Done</h3><ul class="mp">
+<li>Receiver-view data pipeline, vehicle-disjoint splits</li>
+<li>TimesNet pretraining: <code>model-all</code> (T24), one-class T32 seed 0</li>
+<li>Baseline grid: one-class, unlabelled, supervised ConvAE, masked AE; T64 → T5; seeds 0–3, all judged</li>
+<li>F2MD plausibility baseline (paper's Table III: 6 / 8 subsets within 0.05 F1)</li>
+<li>mix10 contamination study; FLAIRS draft</li>
+</ul></div>
+<div class="card"><h3>Open</h3><ul class="mp">
+<li>TimesNet seeds 1–3 (Mac ≈ 88 h / seed, stopped; EC2 T4 ≈ 8 h / seed)</li>
+<li>Paper: Overleaf pdfLaTeX compile, code-availability sentence, co-author details</li>
+<li><code>model-grid</code> (benign + GridSybil T64) analysis</li>
+</ul></div>
+<div class="card"><h3>Next in the plan</h3><ul class="mp">
+<li>S1.4 frozen-encoder probes, 0709 ↔ 1416 transfer</li>
+<li>S2 few-shot fine-tuning, n ∈ {10, 20, 30, 50}, DataReplay held out</li>
+<li>F14: GridSybil_0709 near-copies across folders — fix or limitation</li>
+</ul></div>
+</div>
+<p class="foot">The FLAIRS paper is a side study from the baselines; the thesis method (self-supervised TimesNet, then few-shot fine-tuning) is unchanged.</p>
+<aside class="notes">Status in three columns. Done: the data pipeline, two TimesNet pretraining runs, the full baseline grid at four seeds, the F2MD baseline that reproduces the dataset paper, and the paper draft. Open: more TimesNet seeds, which take 88 hours each on the Mac but about 8 on EC2, and the last paper details. Next in the thesis plan: probes on the frozen encoder and then few-shot fine-tuning.</aside>
+</section>
+
+<section class="slide" data-stage="Status">
+<div class="strip" aria-label="sections"><span class="on">Status</span><i>&rsaquo;</i><span>Findings</span><i>&rsaquo;</i><span>Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>The paper compares autoencoders with simple rules under one protocol</h2>
+<div class="flow">
+<div style="--c:#4C72B0"><b>Data</b>VeReMi-Extension receiver logs, 4 Sybil attacks × 0709 / 1416</div>
+<div style="--c:#55A868"><b>Links + windows</b>(receiver, sender) sequences, T × 13 + mask, vehicle-disjoint split</div>
+<div style="--c:#DD8452"><b>Detectors</b>ConvAE (3 regimes), masked AE, TimesNet</div>
+<div style="--c:#8172B3"><b>Simple baselines</b>F2MD checks, kinematic residual, kNN-5, Isolation Forest</div>
+<div style="--c:#C44E52"><b>Evaluation</b>AUROC + cluster CI, length-matched, recall @ 1% FPR</div>
+</div>
+<div class="two">
+<div><h3>Research questions</h3><ul class="mp">
+<li><b>RQ1</b> What does window length alone detect?</li>
+<li><b>RQ2</b> Do autoencoders beat simple rules once length is controlled?</li>
+<li><b>RQ3</b> Which windows can no label-free model find?</li>
+</ul></div>
+<div><h3>Controls on every number</h3><ul class="mp">
+<li>Length-only and length + link-start scores</li>
+<li>Length-matched AUROC (benign reweighted to the attack length distribution)</li>
+<li>Thresholds from validation only; 4 seeds (TimesNet: 1)</li>
+</ul></div>
+</div>
+<p class="foot">Colours as in Fig. 1 of the paper (Methodology section).</p>
+<aside class="notes">This is the pipeline figure from the new Methodology section. Every detector sees the same windows and the same vehicle-disjoint split. The three research questions are about length, about simple rules, and about what label-free models cannot find. Every number is reported with a length control.</aside>
+</section>
+
+<section class="slide" data-stage="Findings">
+<div class="strip" aria-label="sections"><span>Status</span><i>&rsaquo;</i><span class="on">Findings</span><i>&rsaquo;</i><span>Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>RQ1: on three attacks, window length alone is the detector</h2>
+<div class="two" style="grid-template-columns:1.3fr 1fr">
+<div><div class="bars tall" id="c-len"></div>
+<p class="note">Test window AUROC, T32, seeds 0–3. Axis from 0.3; chance is 0.5.</p></div>
+<div><ul class="mp">
+<li>DataReplay and DoS attackers change pseudonym every 1–2 messages: a receiver hears 1–3-message links (F11).</li>
+<li>Length + link start: <b>0.96–0.99</b> out of fold; learned scores add <b>≤ 0.03</b>.</li>
+<li>TimesNet Mahalanobis 0.946–0.960 raw → <span class="hl">0.477–0.579</span> length-matched.</li>
+<li>Random-init TimesNet ties or beats pretrained on DoS.</li>
+</ul></div>
+</div>
+<aside class="notes">On DataReplay and the two DoS attacks, just counting messages in a window gives 0.95 to 0.97 AUROC. The attackers rotate pseudonyms so fast that their links are one to three messages long. Once length is controlled, the learned scores add almost nothing, and the TimesNet Mahalanobis score falls to around chance.</aside>
+</section>
+
+<section class="slide" data-stage="Findings">
+<div class="strip" aria-label="sections"><span>Status</span><i>&rsaquo;</i><span class="on">Findings</span><i>&rsaquo;</i><span>Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>RQ2: on GridSybil, F2MD's plausibility checks beat every benign-trained autoencoder</h2>
+<div class="two" style="grid-template-columns:1.3fr 1fr">
+<div><div class="bars" id="c-gs"></div>
+<p class="note" style="font-size:16px">Test window AUROC. Dashed: F2MD. Whiskers: 95% vehicle-cluster CI. Blue: needs attack labels or one seed.</p></div>
+<div><ul class="mp">
+<li>F2MD, no training: <b>0.842</b> [0.832, 0.853], length-matched 0.845.</li>
+<li>One-line kinematic residual: 0.790 raw, <b>0.821</b> length-matched.</li>
+<li>Best benign-labeled / label-free autoencoder: 0.782 (one-class ConvAE, T5).</li>
+<li>Only TimesNet (one seed) and the supervised head score higher.</li>
+</ul></div>
+</div>
+<aside class="notes">GridSybil is the one attack where length does not help. Here the dataset's own plausibility checks, F2MD, reach 0.842 without any training. Every autoencoder trained without attack labels is below that. Only the TimesNet, one seed so far, and the supervised model with attack labels are above it.</aside>
+</section>
+
+<section class="slide" data-stage="Findings">
+<div class="strip" aria-label="sections"><span>Status</span><i>&rsaquo;</i><span class="on">Findings</span><i>&rsaquo;</i><span>Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Paired against F2MD, only TimesNet gains without attack labels</h2>
+<div class="two">
+<div><h3>AUROC difference to F2MD (paired cluster bootstrap)</h3><div class="bars tall" id="c-diff"></div></div>
+<div><h3>Recall at 1% false-positive rate</h3><div class="bars tall" id="c-rec"></div></div>
+</div>
+<p class="foot">GridSybil, T32. ConvAE −0.109 [−0.130, −0.089]; TimesNet +0.044 [+0.034, +0.055] raw, +0.030 length-matched. At 1% FPR TimesNet (0.628) does not beat F2MD (0.677).</p>
+<aside class="notes">Comparing each model with F2MD on the same windows: the one-class ConvAE is 0.11 below, the residual 0.05 below. TimesNet is 0.044 above, with a confidence interval that excludes zero, but it is one seed. At a strict operating point of 1% false positives, F2MD still catches more attackers than TimesNet.</aside>
+</section>
+
+<section class="slide" data-stage="Findings">
+<div class="strip" aria-label="sections"><span>Status</span><i>&rsaquo;</i><span class="on">Findings</span><i>&rsaquo;</i><span>Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>RQ3: no detector trained without attack labels finds the attacker's own genuine track</h2>
+<div class="cards4">
+<div class="card tile"><span class="lab">Share</span><div class="num k">≈ 20%</div><p class="txt">of GridSybil test windows are the attacker's own real trajectory, not a ghost</p></div>
+<div class="card tile"><span class="lab warm">TimesNet</span><div class="num w">0.571</div><p class="txt">kNN-5 AUROC on those own-track windows: near chance</p></div>
+<div class="card tile"><span class="lab">Grouping</span><div class="num">21–23%</div><p class="txt">of windows need the true sender id to be grouped</p></div>
+<div class="card tile"><span class="lab">Pretraining</span><div class="num">+0.047</div><p class="txt">TimesNet gain over random-init, almost all on ghost windows</p></div>
+</div>
+<p class="note">The own track is normal driving, so a model of normal motion has nothing to flag. For the thesis: few-shot fine-tuning (S2) is the step that can reach these windows; pretraining alone cannot.</p>
+<aside class="notes">About a fifth of the GridSybil attack windows are the attacker's own real car, driving normally. A model that learns normal motion cannot flag them, and TimesNet is near chance there. Its gain from pretraining is almost entirely on the ghost vehicles. This is the argument for the few-shot fine-tuning stage of the thesis.</aside>
+</section>
+
+<section class="slide" data-stage="Checks">
+<div class="strip" aria-label="sections"><span>Status</span><i>&rsaquo;</i><span>Findings</span><i>&rsaquo;</i><span class="on">Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Reviewer checks (scoring only, no retraining) leave the conclusions standing</h2>
+<table class="att">
+<thead><tr><th>Check</th><th>What changed</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Pseudonym-only keying</td><td>GridSybil links keyed by (receiver, pseudonym)</td><td>Length-matched moves ≤ 0.005 (F2MD 0.845 → 0.840, TimesNet 0.875 → 0.873)</td></tr>
+<tr><td>Merged attackers</td><td>Keep every merged attacker link</td><td>+0.02–0.05: true-sender keying is conservative</td></tr>
+<tr><td>Pseudonym rotation</td><td>Benign rotates every k messages</td><td>DataReplay / DoS length-only ≥ 0.90 for k ≥ 5; 0.767 / 0.887 at k = 2. GridSybil k = 2: F2MD 0.683, TimesNet 0.649</td></tr>
+<tr><td>Packet loss</td><td>Drop 30% of messages</td><td>Length-only changes ≤ 0.01; TimesNet most robust (0.857)</td></tr>
+<tr><td>Extra metrics</td><td>AUPRC, recall @ 1% FPR, val-p99 recall</td><td>Ranking unchanged</td></tr>
+</tbody></table>
+<p class="foot">Recomputed by an independent agent from saved scores (max |Δ| 0.0005). No training, no split change.</p>
+<aside class="notes">We anticipated reviewer objections and checked them by re-scoring existing models. Keying links by pseudonym instead of the true sender changes almost nothing. Simulated pseudonym rotation on benign traffic weakens the length signal only when benign cars rotate every two messages. Packet loss barely matters. Extra metrics keep the same ranking.</aside>
+</section>
+
+<section class="slide" data-stage="Checks">
+<div class="strip" aria-label="sections"><span>Status</span><i>&rsaquo;</i><span>Findings</span><i>&rsaquo;</i><span class="on">Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>Earlier results that feed the paper</h2>
+<div class="two">
+<div><h3>One-class ConvAE, GridSybil recon AUROC, seeds 0–3</h3><div class="bars" id="c-t"></div></div>
+<div><ul class="mp">
+<li>Supervised ConvAE head: 0.928–0.929 at T64–T32, slow drop to 0.909 at T5.</li>
+<li>Masked AE: TabResnet above TabMlp at every T, both below the one-class ConvAE.</li>
+<li>Unlabelled ConvAE: 0.48–0.64; Mahalanobis on z below chance.</li>
+<li>mix10: 10% unlabelled attack in train lowers TimesNet on that attack (GridSybil 0.886 → 0.778, DoSRandom 0.971 → 0.208); a benign-only refit recovers GridSybil.</li>
+</ul></div>
+</div>
+<aside class="notes">A short reminder of results from the last meeting. The one-class autoencoder gets better as windows get shorter, from 0.66 at T64 to 0.78 at T5. The supervised model is flat and high. The masked autoencoder and the unlabelled autoencoder are weaker. Contamination with unlabelled attack data hurts TimesNet on that attack.</aside>
+</section>
+
+<section class="slide" data-stage="Paper">
+<div class="strip" aria-label="sections"><span>Status</span><i>&rsaquo;</i><span>Findings</span><i>&rsaquo;</i><span>Checks</span><i>&rsaquo;</i><span class="on">Paper</span><i>&rsaquo;</i><span>Wrap-up</span></div>
+<h2>The FLAIRS paper is drafted, checked and committed</h2>
+<div class="two">
+<div class="card"><h3>Done</h3><ul class="mp">
+<li>FLAIRS LaTeX format, body ends on page 6, references on page 7</li>
+<li>Methodology section with the pipeline figure (Fig. 1); alt text on every float</li>
+<li>Four-reviewer internal review (all weak reject) → revision: simple baselines, threat model, controls</li>
+<li>Every number re-checked by an independent agent; none wrong</li>
+<li>Committed and pushed (<code>f6b50ae</code>)</li>
+</ul></div>
+<div class="card"><h3>Before submission</h3><ul class="mp">
+<li>Compile <code>flairs-overleaf.zip</code> on Overleaf with pdfLaTeX</li>
+<li>Code-availability sentence</li>
+<li>Co-author names and affiliations</li>
+<li>Submit with one-seed TimesNet, or run seeds 1–3 on EC2 first (≈ 8 h each)?</li>
+</ul></div>
+</div>
+<p class="foot">Authors: Bibek Gupta, Ayesha Dina, Luis Jaimes. Preview: <code>baselinepaper/08-flairs/Gupta.pdf</code>.</p>
+<aside class="notes">The paper is six pages in the FLAIRS format. An internal review with four simulated reviewers gave weak reject, mainly for missing simple baselines and a threat model, and the revision adds both. Before submission I still need the Overleaf compile, the code-availability sentence and the co-author details, and a decision on TimesNet seeds.</aside>
+</section>
+
+<section class="slide" data-stage="Wrap-up">
+<div class="strip" aria-label="sections"><span>Status</span><i>&rsaquo;</i><span>Findings</span><i>&rsaquo;</i><span>Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span class="on">Wrap-up</span></div>
+<h2>Caveats before quoting any number</h2>
+<div class="two">
+<div><ul class="mp">
+<li>TimesNet is <b>one seed</b>; its +0.044 lead over F2MD may shrink.</li>
+<li>All baselines are side experiments, not the thesis model; no few-shot result yet.</li>
+<li>F14: GridSybil_0709 near-copies affect 1–7% of T32 test windows (AUROC effect −0.010 to +0.001).</li>
+<li>Raw AUROC on DataReplay / DoS mostly measures window length.</li>
+</ul></div>
+<div><ul class="mp">
+<li>Grouping GridSybil ghosts by true sender is privileged (F13); the pseudonym-only check bounds its effect.</li>
+<li>Simulated data on one map (LuST); no real traffic.</li>
+<li>Rotation and packet loss were simulated on existing logs, not re-run in VEINS.</li>
+</ul></div>
+</div>
+<aside class="notes">The main caveats. TimesNet is one seed. Nothing here is a few-shot thesis result. There is a known small leak in GridSybil_0709 whose effect we measured as at most 0.01. And it is all simulated data from one map.</aside>
+</section>
+
+<section class="slide" data-stage="Wrap-up">
+<div class="strip" aria-label="sections"><span>Status</span><i>&rsaquo;</i><span>Findings</span><i>&rsaquo;</i><span>Checks</span><i>&rsaquo;</i><span>Paper</span><i>&rsaquo;</i><span class="on">Wrap-up</span></div>
+<h2>Questions and proposed next steps</h2>
+<div class="two">
+<div class="card"><h3>Questions</h3><ol style="font-size:19px;line-height:1.4">
+<li><b>Submission:</b> is FLAIRS the right venue; run TimesNet seeds 1–3 before submitting?</li>
+<li><b>Framing:</b> is "simple rules and length explain most of the detection" the right message?</li>
+<li><b>F14:</b> fix the near-copies (re-split, RULE 3 change) or state as a limitation?</li>
+<li><b>Thesis:</b> move now to S1.4 probes and S2 few-shot fine-tuning?</li>
+</ol></div>
+<div class="card"><h3>Next two weeks</h3><ul class="mp">
+<li>Overleaf compile, author details, submit-ready PDF</li>
+<li>TimesNet T32 seeds 1–3 on EC2 (≈ 25 GPU-hours), if agreed</li>
+<li>S1.4 frozen-encoder probes on the trained TimesNet</li>
+<li>Plan S2 few-shot runs (n = 10–50, DataReplay held out)</li>
+</ul></div>
+</div>
+<aside class="notes">Four questions for you: the venue and whether to add seeds first, whether the framing is right, how to handle F14, and whether to move on to the thesis fine-tuning stage. My plan for the next two weeks is on the right.</aside>
+</section>
+
+<div id="counter"></div>
+<div id="progress"></div>
+</div></div>
+<script>(function () {
+  function bars(rows, lo, hi, ref, ticks) {
+    function p(v) { return Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); }
+    var z = lo < 0 ? p(0) : 0;
+    var zl = lo < 0 ? '<i class="zero" style="left:' + z + '%"></i>' : '';
+    var ax = '<div></div><div class="ax">' + ticks.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div><div></div>';
+    return rows.map(function (r) {
+      var a = Math.min(p(r.v), z), w = Math.abs(p(r.v) - z);
+      var ci = r.ci ? '<i class="ci" style="left:' + p(r.ci[0]) + '%;width:' + (p(r.ci[1]) - p(r.ci[0])) + '%"></i>' : '';
+      var rf = ref != null ? '<i class="ref" style="left:' + p(ref) + '%"></i>' : '';
+      return '<div class="l">' + r.l + '</div><div class="t"><i class="b ' + (r.c || '') + '" style="left:' + a + '%;width:' + w + '%"></i>' + ci + rf + zl + '</div><div class="v">' + (r.s || r.v.toFixed(3)) + '</div>';
+    }).join('') + ax;
+  }
+  function set(id, h) { var e = document.getElementById(id); if (e) e.innerHTML = h; }
+  set('c-len', bars([
+    { l: 'DataReplay · length only', v: .952, c: 'w' }, { l: 'DoSRandom · length only', v: .967, c: 'w' },
+    { l: 'DoSDisruptive · length only', v: .967, c: 'w' }, { l: 'DataReplay · one-class ConvAE', v: .387, c: 'u' },
+    { l: 'DoSRandom · one-class ConvAE', v: .967, c: 'u' }, { l: 'DoSDisruptive · one-class ConvAE', v: .598, c: 'u' }], .3, 1, null, ["0.3", "0.65", "1.0"]));
+  set('c-gs', bars([
+    { l: 'Supervised ConvAE head', v: .929, c: 'k' }, { l: 'TimesNet kNN-5 (1 seed)', v: .886, ci: [.875, .896], c: 'k' },
+    { l: 'F2MD plausibility', v: .842, ci: [.832, .853], c: 'w' }, { l: 'Kinematic residual', v: .790 },
+    { l: 'One-class ConvAE, T5', v: .782 }, { l: 'One-class ConvAE, T32', v: .734 },
+    { l: 'Masked AE TabResnet, T32', v: .696 }, { l: 'Unlabelled ConvAE, T32', v: .612 },
+    { l: 'Length only', v: .559, c: 'u' }], .5, 1, .842, ["0.5", "0.75", "1.0"]));
+  set('c-diff', bars([
+    { l: 'Supervised head', v: .084, s: '+0.084', c: 'k' }, { l: 'TimesNet (1 seed)', v: .044, ci: [.034, .055], s: '+0.044', c: 'k' },
+    { l: 'Kinematic residual', v: -.052, s: '−0.052' }, { l: 'One-class ConvAE', v: -.109, ci: [-.130, -.089], s: '−0.109' }], -.15, .15, null, ["−0.15", "0", "+0.15"]));
+  set('c-rec', bars([
+    { l: 'Supervised head', v: .819, c: 'k' }, { l: 'F2MD', v: .677, c: 'w' }, { l: 'Kinematic residual', v: .630 },
+    { l: 'TimesNet (1 seed)', v: .628, c: 'k' }, { l: 'One-class ConvAE', v: .185 }], 0, 1, null, ["0", "0.5", "1.0"]));
+  set('c-t', bars([{ l: 'T64', v: .657 }, { l: 'T48', v: .682 }, { l: 'T32', v: .734 },
+    { l: 'T20', v: .756 }, { l: 'T10', v: .759 }, { l: 'T5', v: .782, c: 'k' }], .5, 1, null, ["0.5", "0.75", "1.0"]));
+})();
+</script>
+<script>(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var stage = document.getElementById("stage");
+  var counter = document.getElementById("counter");
+  var progress = document.getElementById("progress");
+  var themeBtn = document.getElementById("theme");
+  var notesBtn = document.getElementById("notes");
+  var i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle("active", k === i); });
+    counter.textContent = (i + 1) + " / " + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + "%";
+    try { history.replaceState(null, "", location.search + "#" + (i + 1)); } catch (e) {}
+  }
+  function fit() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = "scale(" + s + ")";
+  }
+  function toggleNotes() {
+    document.body.classList.toggle("show-notes");
+    notesBtn.setAttribute("aria-pressed", document.body.classList.contains("show-notes") ? "true" : "false");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); show(i + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(i - 1); }
+    else if (e.key === "Home") { show(0); } else if (e.key === "End") { show(slides.length - 1); }
+    else if (e.key === "n" || e.key === "N") { toggleNotes(); }
+  });
+  document.getElementById("prev").addEventListener("click", function () { show(i - 1); });
+  document.getElementById("next").addEventListener("click", function () { show(i + 1); });
+  notesBtn.addEventListener("click", toggleNotes);
+  function isDark() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t) return t === "dark";
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function label() { themeBtn.textContent = isDark() ? "Light" : "Dark"; }
+  var saved = null;
+  try { saved = localStorage.getItem("progress-deck-theme"); } catch (e) {}
+  var q = (location.search.match(/[?&]theme=(light|dark)/) || [])[1];
+  if (q) saved = q;
+  if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+  if (/[?&]notes=1/.test(location.search)) document.body.classList.add("show-notes");
+  themeBtn.addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("progress-deck-theme", next); } catch (e) {}
+    label();
+  });
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", label);
+  }
+  window.addEventListener("resize", fit);
+  var start = parseInt((location.hash || "").slice(1), 10);
+  fit(); label(); show(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>

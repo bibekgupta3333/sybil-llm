@@ -49,6 +49,7 @@ src/runs/evaluation/all/T32_mix10_<attack>/judge-model-t32m10-<attack>-seed0/   
 | `bash .../mix10_eval.sh <attack>` | evaluation + random-init control into the eval folders (each with `eval.log`), then executes the notebook into `<eval>/timesnet_T32_mix10_<attack>.ipynb`; skips evaluations that already have summary.json; `NOTEBOOK_ONLY=1` re-executes only the notebook; `ALLOW_UNFINISHED=1` evaluates the current best.pt of an unfinished run |
 | `bash .../mix10_upload.sh <attack>` | final upload of the run folder (every file, incl. launcher.log) and both eval folders (incl. the executed notebook), each with a fresh SHA256SUMS; each repo folder mirrors the local one; round-trip sha256 check after each |
 | `bash scripts/hf_fetch.sh runs/model-t32m10-<attack>-seed0 <run folder> ...` | download (sha256-checked), see `hf:download:mix10` below |
+| `.venv-train/bin/python scripts/hf_hub.py download-encoder-input --input all/T32_mix10_<attack>` | restore the input tree itself (245 files, sha256-checked against `manifests/all/T32_mix10_<attack>.json`) from the private encoder-input repo; the four trees went up on 2026-12-16, so a new machine needs no raw data and no rebuild |
 
 Every script takes `--dry-run` (or `DRY_RUN=1`: prints the commands, runs nothing) and `--help`. Environment: `SEED`
 (default 0), `PY` (default `.venv-train/bin/python`), `HF` (default `hf`), `HF_MODEL_REPO`, `NICE` (default 10),

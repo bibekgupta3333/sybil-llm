@@ -2,13 +2,15 @@
 
 Run from the repo root:  .venv-train/bin/python baselinepaper/08-flairs/figures/make_figures.py
 Reads baselinepaper/slides-src/new-results/values_baselines.json (every value there is checked against the run
-files by extract_baselines.py) and, for the single TimesNet point (seed 0 only), analysis/timesnet/results.json; writes auroc_vs_window.pdf and length_confound.pdf next to this script. Grayscale-safe:
+files by extract_baselines.py) and, for TimesNet, clean_t32_auroc.csv (seeds 0–2); writes auroc_vs_window.pdf and length_confound.pdf next to this script. Grayscale-safe:
 series differ by marker and line style, not only by colour (FLAIRS asks for figures readable in black and white).
 All text is 9 pt and plain (no mathtext). Text uses the PDF core font Times-Roman (no Type 3, no Identity-H CID
 fonts); when Ghostscript is on the PATH each PDF is rewritten with the font embedded as a subset.
 """
 
+import csv
 import json
+import statistics
 import shutil
 import subprocess
 from pathlib import Path
@@ -19,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 SOURCE = Path("baselinepaper/slides-src/new-results/values_baselines.json")
-TIMESNET = Path("baselinepaper/08-flairs/analysis/timesnet/results.json")
+TIMESNET = Path("src/model/all_t32_benign/clean_t32_auroc.csv")
 OUT_DIR = Path(__file__).resolve().parent
 COLUMN_WIDTH_IN = 3.3
 FONT_PT = 9
@@ -30,7 +32,13 @@ class FigureMaker:
 
     def __init__(self, source: Path, out_dir: Path, timesnet: Path) -> None:
         self._values = json.loads(source.read_text())
-        self._timesnet = json.loads(timesnet.read_text())
+        with timesnet.open(newline="") as handle:
+            self._timesnet = [
+                float(row["auroc"]) for row in csv.DictReader(handle)
+                if (row["attack"], row["score"], row["encoder"]) == ("gridsybil", "knn_k5", "trained")
+            ]
+        if len(self._timesnet) != 3:
+            raise ValueError("Expected three clean TimesNet runs.")
         self._out_dir = out_dir
         plt.rcParams.update(
             {
@@ -78,9 +86,9 @@ class FigureMaker:
                 capsize=1.5,
                 elinewidth=0.6,
             )
-        timesnet_knn = self._timesnet["evaluations"]["clean"]["by_attack"]["GridSybil"]["knn_k5"]["auroc"]["raw"]
-        ax.plot([columns.index("T32")], [timesnet_knn], linestyle="none", marker="*", markersize=7,
-                markerfacecolor="white", markeredgecolor="k", markeredgewidth=0.8, label="TimesNet kNN-5 (1 seed)")
+        ax.errorbar([columns.index("T32")], [statistics.mean(self._timesnet)],
+                yerr=[statistics.stdev(self._timesnet)], capsize=1.5, color="k", linestyle="none", marker="*", markersize=7,
+                markerfacecolor="white", markeredgecolor="k", markeredgewidth=0.8, label="TimesNet kNN-5 (3 seeds)")
         length_only = table["length_only"]["one_class_and_masked_ae_test"]
         ax.plot(x, [length_only[t] for t in columns], color="k", linestyle=(0, (1, 1)), linewidth=0.9,
                 marker="x", markersize=3, label="Length only")
@@ -93,7 +101,7 @@ class FigureMaker:
         ax.set_ylabel("Window AUROC")
         ax.set_ylim(0.3, 1.0)
         handles, labels = ax.get_legend_handles_labels()
-        order = [labels.index(name) for name in [s[1] for s in series] + ["TimesNet kNN-5 (1 seed)", "Length only", "Chance (0.5)"]]
+        order = [labels.index(name) for name in [s[1] for s in series] + ["TimesNet kNN-5 (3 seeds)", "Length only", "Chance (0.5)"]]
         ax.legend([handles[i] for i in order], [labels[i] for i in order], frameon=False, loc="upper center", ncol=2, handlelength=2.2, columnspacing=0.6,
                   handletextpad=0.4, labelspacing=0.25, bbox_to_anchor=(0.45, -0.30))
         ax.grid(axis="y", linewidth=0.3, color="0.85")

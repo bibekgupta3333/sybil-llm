@@ -1,0 +1,9 @@
+# Separate CPython 3.12 virtual environment on a v6e-1 TPU VM.
+torch==2.8.0
+torch_xla[tpu]==2.8.0
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.7.1
+psutil==7.0.0
+pandas==2.3.1
+matplotlib==3.10.5

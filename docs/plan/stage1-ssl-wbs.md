@@ -101,6 +101,8 @@ top_k = 3 (per-sample periods, f ≥ 2), no time-of-day embedding, dropout 0.1.
 
 ### S1.3 Self-supervised pretraining objectives — no attack labels
 
+**2026-12-20** — Clean T32 seeds 1 and 2 finished on Vertex AI Spot A100 after the single-chip TPU timing trial was stopped. Both completed 20 epochs (37,220 updates each). The vehicle split and objectives are unchanged. Across seeds 0–2, GridSybil test window AUROC averaged 0.885 for kNN-5, 0.879 for Mahalanobis and 0.741 for reconstruction. Random-init kNN-5 averaged 0.840. Seed 0 used a T4 and a different PyTorch version. All 144 aggregate AUROCs were recomputed from saved scores.
+
 **S1.3.A Masked reconstruction**
 
 | ID | Task | Deliverable | Acceptance criterion | Dep | d |

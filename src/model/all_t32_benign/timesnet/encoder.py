@@ -100,6 +100,7 @@ class TimesBlock(nn.Module):
             nn.GELU(),
             InceptionBlock2d(settings.d_ff, settings.d_model, settings.n_kernels),
         )
+        self.accelerator = None
         self.last_periods: torch.Tensor | None = None  # kept for the period diagnostic
 
     def fold_conv_unfold(self, x: torch.Tensor, period: int) -> torch.Tensor:
@@ -116,14 +117,17 @@ class TimesBlock(nn.Module):
         """(B, T, d) with zero padding rows -> (B, T, d) with zero padding rows."""
         periods, weights = self.period_finder(x, mask)
         self.last_periods = periods.detach().cpu()
-        branches = []
-        for slot in range(periods.shape[1]):
-            out = torch.zeros_like(x)
-            for period in torch.unique(periods[:, slot]).tolist():  # windows sharing a period together
-                members = (periods[:, slot] == period).nonzero(as_tuple=True)[0]
-                out[members] = self.fold_conv_unfold(x[members], int(period))
-            branches.append(out)
-        stacked = torch.stack(branches, dim=-1)  # (B, T, d, k)
+        if self.accelerator is not None:
+            stacked = self.accelerator(self.conv, x, periods)
+        else:
+            branches = []
+            for slot in range(periods.shape[1]):
+                out = torch.zeros_like(x)
+                for period in torch.unique(periods[:, slot]).tolist():  # windows sharing a period together
+                    members = (periods[:, slot] == period).nonzero(as_tuple=True)[0]
+                    out[members] = self.fold_conv_unfold(x[members], int(period))
+                branches.append(out)
+            stacked = torch.stack(branches, dim=-1)  # (B, T, d, k)
         mix = F.softmax(weights, dim=1)[:, None, None, :]  # (B, 1, 1, k)
         out = (stacked * mix).sum(dim=-1) + x  # mix + residual
         return out * mask.unsqueeze(-1).to(out.dtype)

@@ -1,5 +1,9 @@
 # TimesNet on `all/T32_benign` (one-class pretraining + evaluation, EC2)
 
+**2026-12-20** — Clean T32 seeds 1 and 2 finished on Vertex AI Spot A100 after the single-chip TPU timing trial was stopped. Both completed 20 epochs (37,220 updates each). The vehicle split and objectives are unchanged. Across seeds 0–2, GridSybil test window AUROC averaged 0.885 for kNN-5, 0.879 for Mahalanobis and 0.741 for reconstruction. Random-init kNN-5 averaged 0.840. Seed 0 used a T4 and a different PyTorch version. All 144 aggregate AUROCs were recomputed from saved scores.
+
+Open [the executed notebook](clean_t32_three_seeds.ipynb) for the [aggregate scores](clean_t32_auroc.csv). To rebuild the CSV from the private evaluations, first restore the original T32_benign encoder metadata and seed 0 training folder in their standard locations, the Vertex training folders described below, and the six trained and random-init evaluation folders under `src/runs/evaluation/all/T32_benign/` and run `python -m src.model.all_t32_benign.report_clean` from the repository root. Restore training folders for seeds 1 and 2 under `src/runs/pretraining/all/T32_benign/vertex/` for their individual notebooks. See [TPU notes](TPU.md) for the separate benchmark.
+
 TimesNet (d = 128, d_ff = 64, D12; objectives D7; scaling D13; length-bucketed batches D14) pretrained on the
 **benign** windows of all 8 scenario folders, T = 32 (`src/data/encoder_input/all/T32_benign`, on-disk 80 / 10 / 10
 vehicle split), then scored one-class against each attack split of the test vehicles. Same split and test windows as

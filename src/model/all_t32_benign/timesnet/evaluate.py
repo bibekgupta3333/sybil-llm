@@ -392,7 +392,7 @@ class Evaluation:
     def __init__(self, settings: EvalSettings, access: DataAccess) -> None:
         self.s, self.access = settings, access
         self.run_dir, self.out = Path(settings.run_dir), Path(settings.out_dir)
-        self.device = pick_device(settings.device)
+        self.device = pick_device("cpu" if settings.device == "tpu" else settings.device)
         self.events: dict[str, str] = {}
 
     def _build(self) -> tuple[PretrainConfig, PretrainingModel, Rescaler, dict[str, Any]]:
@@ -552,6 +552,11 @@ class Evaluation:
         splits, train_filter = self._load_all(self.access.make_firewall(), ckpt_info["min_train_rows"])
         self.out.mkdir(parents=True)
         model, rescaler = model.to(self.device), rescaler.to(self.device)  # after every split is in RAM
+        accelerator = {}
+        if self.s.device == "tpu":
+            from .tpu import TpuConvolutions
+
+            accelerator["accelerator"] = TpuConvolutions.attach(model)
         scorer = FrozenScorer(model, ReconMasker(model_settings), rescaler, self.s, self.device)
         self.events["scoring_started_utc"] = now_utc()
         fits, complete = self._score_all(scorer, splits)
@@ -572,7 +577,7 @@ class Evaluation:
             "checkpoint": ckpt_info,
             "model_settings": dataclasses.asdict(model_settings),
             "run_config": json.loads(config_path.read_text()) if config_path.is_file() else None,
-            "env": Provenance.environment(self.device),
+            "env": {**Provenance.environment(self.device), **accelerator},
             "events": self.events,
             "fits": fits,
             "thresholds": thresholds,
@@ -599,7 +604,7 @@ class Evaluation:
             },
         }
         (self.out / "summary.json").write_text(json.dumps(summary, indent=2, default=_json_default))
-        (self.out / "summary.md").write_text(SummaryTable.render(summary))
+        (self.out / "summary.md").write_text(SummaryTable.render(summary), encoding="utf-8")
         _LOG.info("wrote %s", self.out / "summary.json")
         return summary
 

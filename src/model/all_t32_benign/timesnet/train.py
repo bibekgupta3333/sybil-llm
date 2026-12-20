@@ -266,7 +266,7 @@ class RunProvenance:
             "mps_memory_fraction": self.guard.mps_fraction,
             "requirements_sha256": {
                 p: file_sha256(Path(p))
-                for p in ("requirements-train.txt", "requirements/linux.txt")
+                for p in ("requirements-train.txt", "requirements/linux.txt", "requirements/tpu.txt")
                 if Path(p).is_file()
             },
             "packages": sorted(f"{d.metadata['Name']}=={d.version}" for d in importlib.metadata.distributions()),
@@ -360,7 +360,7 @@ class T32Trainer(Trainer):
         self.s, self.run_dir = settings, run_dir
         torch.manual_seed(settings.seed)
         np.random.seed(settings.seed)
-        self.device = pick_device(settings.device)
+        self.device = pick_device("cpu" if settings.device == "tpu" else settings.device)
         if settings.cpu_threads > 0:
             torch.set_num_threads(settings.cpu_threads)
         ram_gb = psutil.virtual_memory().total / 1e9 if psutil is not None else None
@@ -392,6 +392,11 @@ class T32Trainer(Trainer):
             self.device,
         )
         self.model = PretrainingModel(settings).to(self.device)
+        self.tpu_info = None
+        if settings.device == "tpu":
+            from .tpu import TpuConvolutions
+
+            self.tpu_info = TpuConvolutions.attach(self.model)
         self.objective = Objective(settings, self.space)
         self.evaluator = Evaluator(settings, self.val, self.objective, self.device)
         self.opt = torch.optim.AdamW(self.model.parameters(), lr=settings.lr, weight_decay=settings.weight_decay)
@@ -458,6 +463,8 @@ class T32Trainer(Trainer):
         config = {**dataclasses.asdict(s), "config_class": CONFIG_CLASS}
         (self.run_dir / "config.json").write_text(json.dumps(config, indent=2))
         env = RunProvenance(s, self.device, self.guard).build(self.train, self.val)
+        if self.tpu_info:
+            env["accelerator"] = self.tpu_info
         env["scaling"] = self.space.report
         env["load_seconds"] = self.load_seconds
         env["train_rows_filter"] = self.train_rows_filter
@@ -740,7 +747,7 @@ class T32Trainer(Trainer):
                 "planned_updates": self.total_steps,
                 "stop_reason": stop_reason,
                 "wall_seconds": self.wall_seconds(),
-                "device": str(self.device),
+                "device": self.s.device if self.tpu_info else str(self.device),
                 "train_windows": len(self.train),
                 "val_windows": len(self.val),
                 "eval_windows": len(self.evaluator.x),
@@ -860,7 +867,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--max-steps", type=int, help="cap on planned updates (the LR horizon shrinks to it)")
     p.add_argument("--max-hours", type=float)
     p.add_argument("--batch-size", type=int)
-    p.add_argument("--device", help="auto (MPS, CUDA, CPU), cuda, mps or cpu")
+    p.add_argument("--device", help="auto (MPS, CUDA, CPU), cuda, mps, cpu or tpu (hybrid single chip)")
     p.add_argument("--mem-gb", type=float)
     p.add_argument(
         "--no-resource-guard",
@@ -877,9 +884,16 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def main(argv: Sequence[str] | None = None) -> None:
     """Entry point: resume, check, smoke or a full run (from the repository root)."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    if not (Path("CLAUDE.md").is_file() and Path("src/data").is_dir()):
+    args = parse_args(argv)
+    tpu_bundle = (
+        args.device == "tpu"
+        and Path.cwd() == Path(__file__).resolve().parents[4]
+        and Path("requirements/tpu.txt").is_file()
+        and (args.resume or (args.data_dir and args.cache_dir))
+    )
+    if not tpu_bundle and not (Path("CLAUDE.md").is_file() and Path("src/data").is_dir()):
         raise SystemExit("run from the repository root")
-    TrainCommand(parse_args(argv)).run()
+    TrainCommand(args).run()
 
 
 if __name__ == "__main__":

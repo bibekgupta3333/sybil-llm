@@ -42,6 +42,8 @@ This plan operationalizes the thesis proposal into six executable phases. The ap
 
 ### Pretraining plan — advisor's TimesNet SSL design (recorded 2026-09-30; corrected plan adopted 2026-10-05)
 
+**2026-12-20** — Clean T32 seeds 1 and 2 finished on Vertex AI Spot A100 after the single-chip TPU timing trial was stopped. Both completed 20 epochs (37,220 updates each). The vehicle split and objectives are unchanged. Across seeds 0–2, GridSybil test window AUROC averaged 0.885 for kNN-5, 0.879 for Mahalanobis and 0.741 for reconstruction. Random-init kNN-5 averaged 0.840. Seed 0 used a T4 and a different PyTorch version. All 144 aggregate AUROCs were recomputed from saved scores.
+
 The advisor proposed a revised method: a **TimesNet** encoder (4 TimesBlocks + global average pooling) over
 13-feature BSM trajectories (sender-claimed and receiver-observed position/velocity, acceleration, time of day,
 Δτ), pretrained without attack labels on **masked reconstruction + three physical-constraint heads +

@@ -101,6 +101,8 @@ top_k = 3 (per-sample periods, f ≥ 2), no time-of-day embedding, dropout 0.1.
 
 ### S1.3 Self-supervised pretraining objectives — no attack labels
 
+**2026-12-20 — Mix10 throughput benchmark only.** One Vertex Spot A100 40 GB, seed 1, short mode, one epoch per process. Each attack used a 10% mix sampled within its existing train and validation splits (20,000 and 10,000 windows). GridSybil alone completed 75 updates in 157.2 s. All four attacks together completed 284 updates in 159.4 s with no skips (3.74x aggregate updates/s relative to GridSybil alone, including setup and validation). Peak sampled device memory was 8,785 MiB and mean sampled GPU utilization was 90.7% during the concurrent phase. Different batch lengths and counts limit extrapolation. No full Mix10 seeds 1–2 trained. Local benchmark logs in `src/runs/pretraining/all/mix4-benchmark-20261220/`.
+
 **2026-12-20** — Clean T32 seeds 1 and 2 finished on Vertex AI Spot A100 after the single-chip TPU timing trial was stopped. Both completed 20 epochs (37,220 updates each). The vehicle split and objectives are unchanged. Across seeds 0–2, GridSybil test window AUROC averaged 0.885 for kNN-5, 0.879 for Mahalanobis and 0.741 for reconstruction. Random-init kNN-5 averaged 0.840. Seed 0 used a T4 and a different PyTorch version. All 144 aggregate AUROCs were recomputed from saved scores.
 
 **S1.3.A Masked reconstruction**

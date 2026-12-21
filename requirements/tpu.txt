@@ -1,5 +1,5 @@
 # Separate CPython 3.12 virtual environment on a v6e-1 TPU VM.
-torch==2.8.0
+torch==2.13.0
 torch_xla[tpu]==2.8.0
 numpy==2.2.6
 scipy==1.15.3

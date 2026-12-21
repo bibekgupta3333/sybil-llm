@@ -3,8 +3,7 @@
 Four runs of the one-class TimesNet of `src/model/all_t32_benign/` (see its `README.md`), each trained on the benign
 windows of `all/T32_benign` **mixed with 10% of one attack**, then evaluated one-class exactly like the clean run
 `model-t32b-seed0`. Question: how much does a contaminated "benign" training set hurt one-class detection, of the
-contaminating attack itself and of the others? Side experiments of the one-class setting; one seed each (not a result
-until seeds 1, 2 exist; RULE 1). No model code is changed: the scripts call `timesnet.train` / `timesnet.evaluate`
+contaminating attack itself and of the others? Side experiments of the one-class setting; seed 0 evaluated, seeds 1 and 2 trained. No model code is changed: the scripts call `timesnet.train` / `timesnet.evaluate`
 with other data, cache, run and output paths.
 
 | Experiment | Contaminating attack (code) | Input / cache |
@@ -13,6 +12,28 @@ with other data, cache, run and output paths.
 | `mix10_datareplay` | DataReplay (17) | `.../T32_mix10_datareplay/` |
 | `mix10_dosrandom` | DoSRandom (18) | `.../T32_mix10_dosrandom/` |
 | `mix10_dosdisruptive` | DoSDisruptive (19) | `.../T32_mix10_dosdisruptive/` |
+
+## Vertex training for seeds 1 and 2
+
+The [executed report](mix10_training.ipynb) and [epoch CSV](mix10_training.csv) cover eight completed runs.
+Each used 558,637 training windows and 72,570 validation windows. The initial measurement is epoch zero.
+A checkpoint replaces the previous selection when joint validation loss decreases by more than 0.0001.
+The losses describe pretraining. Detection AUROC for these seeds requires separate held-out scoring.
+
+To reproduce the CSV, restore each private model folder `runs/model-t32m10-<attack>-seed<seed>` under
+`src/runs/pretraining/all/T32_mix10_<attack>/` with its run name intact. Verify each folder with
+`shasum -a 256 -c SHA256SUMS` from inside it. From the repository root run
+`python -m src.model.all_t32_benign.experiments.report_mix10`, then execute the report notebook.
+The exporter checks each update, epoch count, seed, input digest pairing and checkpoint choice.
+The private model repository stores the combined report and job logs under `reports/mix10-t32/`.
+The corresponding private input revision is `6cf717d8eb86ef31d622775b6c34d355a61aef86`.
+
+Each seed uses one Spot A100. `vertex_mix10.py` launches four independent instances of `../vertex_worker.py`
+with attack-specific cache hashes and update counts. Each worker checks the input digest, mixture and schedule,
+then saves epoch checkpoints, CUDA RNG state and logs under its own run ID. The latest manifest references a
+complete checkpoint. A Spot restart can resume from it. The job fails if any worker exits unsuccessfully.
+Verify each summary and use the matching regenerated input for evaluation. Do not pool scores until the
+regenerated inputs have been checked against the original seed 0 experiment.
 
 ## Spec
 
@@ -170,7 +191,7 @@ second drop.
   `eval_settings.val_attack_codes`; tests in `timesnet/tests/test_evaluate.py`). `mix10_eval.sh` counts the val label
   codes (val only, never a test split) and passes each non-zero code, so the alarm thresholds (p95 / p99) come from the
   mixed val, label-free as in deployment. The clean `all/T32_benign` evaluation is unchanged.
-- **Text in env.json:** `train.py` writes the fixed note `data_selection` ("train / val hold benign windows only ...")
+- **Seed 0 text in env.json:** `train.py` writes the fixed note `data_selection` ("train / val hold benign windows only ...")
   into `env.json`; for these runs it is wrong (train / val are 10% attack). The run's `config.json` `data_dir` names the
   mixed input; the notebooks warn if it does not.
 - Val-based numbers (val joint, val recon, thresholds) of a mix run and the clean run come from different val splits;

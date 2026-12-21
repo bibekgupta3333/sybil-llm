@@ -1,4 +1,4 @@
-"""Vertex Spot worker for one clean TimesNet seed, supplied as a container command."""
+"""Vertex Spot worker for clean or Mix10 TimesNet training and clean evaluation."""
 
 import hashlib
 import json
@@ -21,12 +21,17 @@ class BenchmarkRestart(Exception):
 class VertexWorker:
     """Keep training on local disk and publish complete epoch snapshots to GCS."""
 
-    def __init__(self, bucket, name, seed, mode, revision):
+    def __init__(self, bucket, name, seed, mode, revision, input_sha=None, updates=37220):
         self.bucket = storage.Client().bucket(bucket)
         self.name = name
         self.seed = int(seed)
-        if mode not in ("benchmark", "clean", "trained", "random") or self.seed not in (1, 2):
-            raise ValueError("Expected benchmark or clean with seed 1 or 2")
+        if mode not in ("benchmark", "clean", "trained", "random", "mix10") or self.seed not in (1, 2):
+            raise ValueError("Unexpected mode or seed")
+        self.input_sha = input_sha
+        self.input_dir = "inputs"
+        self.updates = int(updates)
+        if mode == "mix10" and (not input_sha or self.updates <= 0):
+            raise ValueError("Mix10 needs a pinned input and planned update count")
         self.mode = mode
         self.benchmark = mode == "benchmark"
         self.revision = revision
@@ -41,7 +46,7 @@ class VertexWorker:
                 checksum.update(chunk)
         if checksum.hexdigest() != sha:
             raise RuntimeError("Archive mismatch for " + filename)
-        Path(directory).mkdir(exist_ok=True)
+        Path(directory).mkdir(parents=True, exist_ok=True)
         subprocess.run(["tar", "-xzf", filename, "-C", directory], check=True)
 
     def publish(self):
@@ -70,7 +75,7 @@ class VertexWorker:
 
     def run_training(self):
         """Use the same CLI settings as the CUDA clean run and retain device RNG."""
-        from src.model.all_t32_benign.timesnet.train import T32Trainer, TrainCommand, parse_args
+        from src.model.all_t32_benign.timesnet.train import RunLog, T32Trainer, TrainCommand, parse_args
 
         worker = self
 
@@ -100,9 +105,9 @@ class VertexWorker:
             "--run-id",
             self.name,
             "--data-dir",
-            "inputs",
+            self.input_dir,
             "--cache-dir",
-            "inputs",
+            self.input_dir,
         ]
         if self.benchmark:
             args += ["--short", "--short-shards", "2", "--max-epochs", "2"]
@@ -115,21 +120,33 @@ class VertexWorker:
                 saved = json.loads((folder / "config.json").read_text())
                 if saved["seed"] != self.seed or saved["short"] != self.benchmark:
                     raise RuntimeError("Checkpoint belongs to a different seed or training mode")
+                if (
+                    self.input_sha
+                    and json.loads((folder / "source.json").read_text())["input_sha256"] != self.input_sha
+                ):
+                    raise RuntimeError("Checkpoint belongs to a different input archive")
                 if (folder / "summary.json").exists():
                     break
             trainer = SpotTrainer(settings, folder, resume=resume)
+            if self.mode == "mix10" and trainer.total_steps != self.updates:
+                raise RuntimeError(f"Unexpected Mix10 schedule: {trainer.total_steps} vs {self.updates}")
             if not resume:
                 (folder / "source.json").write_text(
                     json.dumps(
                         {
                             "base_commit": self.revision,
                             "job": self.name,
+                            "input_sha256": self.input_sha,
                             "code_sha256": hashlib.sha256(Path("code.tgz").read_bytes()).hexdigest(),
                         }
                     )
                 )
             try:
-                trainer.run()
+                with RunLog(folder / "train.log"):
+                    trainer.run()
+                    if resume and not (folder / "summary.json").exists() and trainer.finished_reason():
+                        reason = "early_stopping" if trainer.bad_epochs >= settings.patience else "max_epochs"
+                        trainer._write_summary(reason)
                 break
             except BenchmarkRestart:
                 if attempt:
@@ -140,7 +157,7 @@ class VertexWorker:
             summary["real_updates"] != summary["steps"]
             or summary["epochs_run"] < 2
             or summary["stop_reason"] not in ("early_stopping", "max_epochs")
-            or (not self.benchmark and summary["planned_updates"] != 37220)
+            or (not self.benchmark and summary["planned_updates"] != self.updates)
             or (summary["stop_reason"] == "max_epochs" and summary["steps"] != summary["planned_updates"])
         ):
             raise RuntimeError(str(summary))
@@ -205,7 +222,20 @@ class VertexWorker:
         os.chdir(tempfile.mkdtemp(prefix="clean-t32-"))
         sys.path.insert(0, os.getcwd())
         self.stage("code.tgz", "88d3e443087993661836b74779db6cadec8ccb82fc6a9b62f9bfc8e8129bd2c0", ".")
-        self.stage("features.tgz", "c016da42c346885e35fedfcef34cee833e8470cfc04faa3c678e0f7c57c55812", "inputs")
+        if self.mode == "mix10":
+            from src.model.all_t32_benign.timesnet import train
+
+            attack = self.name.split("-")[2]
+            self.input_dir = f"inputs/T32_mix10_{attack}"
+            self.stage(self.input_sha + ".tgz", self.input_sha, self.input_dir)
+            mix = json.loads((Path(self.input_dir) / "metadata.json").read_text())["mix"]
+            if mix["attack"] != attack or mix["frac"] != 0.1:
+                raise ValueError("Unexpected Mix10 input")
+            train.DATA_SELECTION_NOTE = (
+                f"Train and validation contain 10% {attack} windows. No attack labels enter pretraining."
+            )
+        else:
+            self.stage("features.tgz", "c016da42c346885e35fedfcef34cee833e8470cfc04faa3c678e0f7c57c55812", "inputs")
         if self.mode in ("trained", "random"):
             self.evaluate()
         else:

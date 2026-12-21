@@ -1,6 +1,8 @@
 # agent.md — start here (current state of the project)
 
-**2026-12-21 — T32 Mix10 training completed.** Seeds 1 and 2 each finished all four attacks on Vertex. All eight runs reached 20 epochs. The training report checks 310,800 updates against the epoch histories and selected checkpoints. See `src/model/all_t32_benign/experiments/mix10_training.ipynb`. Evaluate with the matching regenerated inputs and verify compatibility with seed 0 before combining detection results.
+**2026-12-21 — T32 Mix10 evaluation completed.** The eight pretrained checkpoints and eight random controls for seeds 1–2 were scored on Vertex. Across seeds 0–2, kNN-5 AUROC dropped by 0.103 on GridSybil, 0.305 on DataReplay, 0.743 on DoSRandom and 0.443 on DoSDisruptive. The bank comparison uses seeds 1–2. Seed 0 agrees on scaling, counts and test IDs but its original training shards remain unverified. See `src/model/all_t32_benign/experiments/mix10_evaluation/` for the paired results, low-FPR metrics and sensitivity analysis.
+
+**2026-12-21 — T32 Mix10 training completed.** Seeds 1 and 2 each finished all four attacks on Vertex. All eight runs reached 20 epochs. The training report checks 310,800 updates against the epoch histories and selected checkpoints. See `src/model/all_t32_benign/experiments/mix10_training.ipynb`. The evaluation above documents the input compatibility checks.
 
 **2026-12-20 — Mix10 seeds 1 and 2 started training.** Both initial jobs failed during staging before training. After fixing nested directory creation, all eight workers passed preflight on the retry. Two Vertex AI Spot A100 jobs in us-central1, one per seed, each running GridSybil, DataReplay, DoSRandom and DoSDisruptive concurrently with separate checkpoints. Each job has an 18-hour execution limit. The pinned HF revision `6cf717d8eb86ef31d622775b6c34d355a61aef86` contains regenerated inputs. Train and validation contain 558,637 and 72,570 windows per attack. Vehicle assignments match clean T32. Verify completion, evaluate against the matching input revision and check compatibility with seed 0 before aggregating. Private job specifications and IDs are in `src/runs/pretraining/all/mix10-vertex-20261220/`.
 
@@ -10,7 +12,7 @@
 
 > **Every agent reads this first, then root `CLAUDE.md` (rules 1–7).** It says what the project is *now*,
 > which files are live vs. legacy, what is decided, and what waits on the user. **Keep it current** (see the
-> last section). Last updated **2026-12-21** for Mix10 training.
+> last section). Last updated **2026-12-21** for Mix10 training and evaluation.
 
 ## 1. The project in five lines
 
@@ -173,7 +175,7 @@ n ∈ {10, 20, 30, 50}; unlabeled memory bank; K, θ on val; FL = motivation onl
 
 ## 6. Next steps
 
-0. **TimesNet on `all/T32_benign`** completed for seeds 0–2 including random-init controls. See `src/model/all_t32_benign/clean_t32_three_seeds.ipynb`. **mix10 contamination** (seed 0, 2026-11-24, see changelog + `src/model/all_t32_benign/experiments/README.md`): seeds 1 and 2 finished training. Held-out scoring and random-init controls remain. Out of scope: fitting the Mahalanobis / kNN scorers on a benign-only reference set (the judges' subsample shows it recovers GridSybil / DoSDisruptive) — not implemented, needs the user's say-so.
+0. **TimesNet on `all/T32_benign`** completed for seeds 0–2 including random-init controls. See `src/model/all_t32_benign/clean_t32_three_seeds.ipynb`. **Mix10** training and evaluation are complete. See the paired report above for the two-seed bank diagnostic and three-seed score comparison.
 1. `model-all` (all/T24) finished and analysed (`model-all-report.html`): run `npm run eval:all` (EC2), copy `src/runs/evaluation/all/T24/model-all/` back, `npm run report:model-all`; fix the LR-schedule bug (findings X1) before the next run. S1.4 frozen-encoder evaluation (probes, transfer) of it can start — on the train split / 1416 only until F14 is decided (`all/T24` test split, §5); read the run with `src/model/benign_gridsybil/timesnet/pretrain_monitor.ipynb`.
 2. `model-grid` (benign_gridsybil/T64) is training on the g4dn (tmux); when it finishes: save its `train.log`, `npm run model:upload:grid`, then S1.4 on it. Then few-shot fine-tuning (S2.x, deferred).
 3. `src/data/encoder_input/benign_gridsybil/T48/` is built and verified (same messages, split, normalisation as T64); retraining Stage 1 on it (the slides' "T = 48" choice) would pass `--data-dir src/data/encoder_input/benign_gridsybil/T48` (`--dataset grid` defaults to T64; the T64 run folder path and seq_len handling untested at 48) and waits on the user's OK.
@@ -194,7 +196,7 @@ Follow `src/agent.md` §5 (per-task workflow) for every task.
 
 Newest 10 entries; older ones are in [`docs/changelog.md`](docs/changelog.md).
 
-- **2026-12-21** — Both Vertex jobs completed. Verified eight Mix10 training histories and generated individual notebooks and a combined CSV and notebook.
+- **2026-12-21** — Completed Mix10 training and evaluation. Verified eight Mix10 training histories and generated individual notebooks and a combined CSV and notebook.
 
 - **2026-12-20** — Submitted eight full Mix10 runs in two jobs. Completed clean T32 seeds 1 and 2 with matched random-init evaluations. See the three-seed report above. The partial local MPS run is excluded.
 - **2026-12-16** — **raw data, `prepared_data` and the four mix10 encoder inputs regenerated; the inputs uploaded to HF** (data only: no training, no evaluation, no split change, RULE 1/3 untouched). `data/VeReMi-Dataset/` re-downloaded from the private dataset repo and sha256-verified against `MANIFEST.json` (23,048 files, 14 GB); `src/data/prepared_data/` rebuilt from it with `src/pipeline/input_representation.ipynb` (23,032 prepared files + `index.json`, 2.8 GB, 1.9 min: 2,362,697 type-2 rows, 20,364,658 kept messages, 5,321,657 links; every kept message is a received one; "no vehicle in two splits" assertion passed — train 4,730 / pretrain_val 526 / val 1,126 / test 1,126); `all/T32_benign` (233 files) downloaded and sha256-verified as the split reference. The four `src/data/encoder_input/all/T32_mix10_<attack>/` trees (gitignored, 3.44–3.48 GB, 245 files each) rebuilt with `src/pipeline/all/encoder_input_T32_mix10.ipynb` (`ATTACK=<a>`, ~80 s each, 8 workers) and checked against `all/T32_benign`: vehicle split identical (`vehicles`, `vehicle_ids`, `per_stratum`, rule, key), counts identical on all five evaluation splits, train 502,773 → 558,637 (+55,864 attack = 10.00%), val 65,313 → 72,570 (+7,257 = 10.00%), and the `test_gridsybil` / `test_dosrandom` window-id sequences identical in order. Uploaded to private `bibekgupta3333/roadfm-lite-encoder-input` at `all/T32_mix10_<attack>/` plus `manifests/all/T32_mix10_<attack>.json` (245/245 files on the Hub, all 120 LFS blobs sha256-equal to the manifest, one whole tree re-downloaded and byte-verified). Why: the earlier EC2 host held the only copy of these inputs. This machine is CPU-only (~7–15 s/step), so seeds 1–2 still need a GPU or HF Jobs credits.

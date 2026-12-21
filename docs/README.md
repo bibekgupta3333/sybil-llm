@@ -13,6 +13,7 @@ The current project state is in the root [`agent.md`](../agent.md); file paths b
 | [`README.md`](../README.md) | live | front door: method, repo map, quick start |
 | [`docs/changelog.md`](changelog.md) | live | changelog entries older than the newest 10 in `agent.md` |
 | [`src/README.md`](../src/README.md) | live | code layout, run order, data format |
+| [Mix10 T32 evaluation](../src/model/all_t32_benign/experiments/mix10_evaluation/mix10_evaluation.ipynb) | live | Paired detection results, controls and reference banks |
 | [Mix10 T32 training](../src/model/all_t32_benign/experiments/mix10_training.ipynb) | live | Epoch losses and selected checkpoints for four attacks and two seeds |
 | [Clean T32 results](../src/model/all_t32_benign/clean_t32_three_seeds.ipynb) | live | Three seeds and random-init controls across four attacks |
 | [`src/model/all_t32_benign/README.md`](../src/model/all_t32_benign/README.md) · [`PLAN.md`](../src/model/all_t32_benign/PLAN.md) | live | TimesNet one-class pretraining + evaluation on `all/T32_benign` for EC2: layout, EC2 runbook (npm `t32b:*`), rules kept; plan and fixes over model-all (X1, X9) |

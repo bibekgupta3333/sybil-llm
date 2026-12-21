@@ -3,7 +3,7 @@
 Four runs of the one-class TimesNet of `src/model/all_t32_benign/` (see its `README.md`), each trained on the benign
 windows of `all/T32_benign` **mixed with 10% of one attack**, then evaluated one-class exactly like the clean run
 `model-t32b-seed0`. Question: how much does a contaminated "benign" training set hurt one-class detection, of the
-contaminating attack itself and of the others? Side experiments of the one-class setting; seed 0 evaluated, seeds 1 and 2 trained. No model code is changed: the scripts call `timesnet.train` / `timesnet.evaluate`
+contaminating attack itself and of the others? Side experiments of the one-class setting; seeds 0–2 evaluated. No model code is changed: the scripts call `timesnet.train` / `timesnet.evaluate`
 with other data, cache, run and output paths.
 
 | Experiment | Contaminating attack (code) | Input / cache |
@@ -18,7 +18,7 @@ with other data, cache, run and output paths.
 The [executed report](mix10_training.ipynb) and [epoch CSV](mix10_training.csv) cover eight completed runs.
 Each used 558,637 training windows and 72,570 validation windows. The initial measurement is epoch zero.
 A checkpoint replaces the previous selection when joint validation loss decreases by more than 0.0001.
-The losses describe pretraining. Detection AUROC for these seeds requires separate held-out scoring.
+The losses describe pretraining. See the [held-out evaluation](mix10_evaluation/README.md) and [executed notebook](mix10_evaluation/mix10_evaluation.ipynb) for detection scores.
 
 To reproduce the CSV, restore each private model folder `runs/model-t32m10-<attack>-seed<seed>` under
 `src/runs/pretraining/all/T32_mix10_<attack>/` with its run name intact. Verify each folder with

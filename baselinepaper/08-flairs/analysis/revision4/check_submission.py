@@ -28,9 +28,7 @@ def check():
     for (model, metric, attack), value in avg.auroc.items():
         if model.startswith("prefix"):
             continue
-        if (attack == "gridsybil" and (metric != "mse" or model.startswith("common") or model.endswith("mixed"))) or (
-            (model, metric, attack) == ("common_supervised", "logit", "dosrandom")
-        ):
+        if attack == "gridsybil" and (metric != "mse" or model.startswith("common") or model.endswith("mixed")):
             assert f"{value:.3f}" in paper, (model, metric, attack, value)
     prefixes = scores.query("attack == 'gridsybil' and model.str.startswith('prefix')", engine="python")
     assert prefixes.benign.nunique() == prefixes.positive.nunique() == 1

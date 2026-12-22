@@ -1,6 +1,6 @@
 # FLAIRS-40 review draft
 
-Use [submission.pdf](submission.pdf) for review. The named Gupta.pdf is an older internal preview. Keep the named preview out of the anonymous submission. The [offline supplement](supplement.html) is separate from the PDF and contains 12 checked CSV downloads. Only include it if the venue permits it. [Overleaf ZIP](flairs-overleaf.zip) contains only the source, bibliography, official style files and cited figure.
+Use [submission.pdf](submission.pdf) for review. The named Gupta.pdf is an older internal preview. Keep the named preview out of the anonymous submission. The [offline supplement](supplement.html) is separate from the PDF and contains 13 checked CSV downloads. Only include it if the venue permits it. [Overleaf ZIP](flairs-overleaf.zip) contains only the source, bibliography, official style files and cited figure.
 
 The [FLAIRS-40 call](https://easychair.org/cfp/FLAIRS-40) links to the [author kit](https://drive.google.com/file/d/1MZDlUkHPxAUVe4nenFm0_FoOtJPLNqsh/view). The sample has a 2026 filename. Both style files matched the downloaded kit byte for byte. The official style prints the build year automatically. Kit SHA-256 is 5a9fc4d63e9f065a1c3090510114cfdfa45fb6cf45135fe064498dadf30d1f09.
 
@@ -10,4 +10,4 @@ The paper ends on page six. References span pages six and seven. The ZIP rebuilt
 
 Author approval and EasyChair registration/submission are separate. No submission was made.
 
-The [Review 5 analyses](analysis/revision5/README.md) cover paired intervals, transfer, fold sensitivity and the period-specific singleton rate. No scores were tuned to the review.
+The [Review 5 and 6 analyses](analysis/revision5/README.md) cover paired intervals, transfer, fold sensitivity and the period-specific singleton rate. The [overlap audit](analysis/revision5/overlap.csv) confirms zero training and validation overlap for both supervised models after restricting transfer evaluation to jointly held-out senders.

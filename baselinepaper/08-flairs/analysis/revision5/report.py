@@ -34,14 +34,27 @@ def append_review(doc):
                       "The supervised minus mixed reconstruction interval just crosses zero. "
                       "This does not establish equivalence.", ""])
     transfer = pd.read_csv(HERE / "transfer.csv")
-    doc.table("DoSRandom supervised transfer", ["Training", "Negatives", "Positives", "Seeds", "Raw AUROC", "Seed SD"],
-              [[regime, n, int(x.positive.iloc[0]), len(x), x.auroc.mean(), x.auroc.std()]
-               for (regime, n), x in transfer.groupby(["regime", "benign"])])
-    doc.lines.extend(["All four rows use the same positive IDs. The 45,448 original negatives are a subset of the 60,142. "
-                      "The original head uses mixed normalization and validation-based selection. "
-                      "The fixed-budget model uses benign normalization, different training membership and a final checkpoint. "
-                      "The rank reversal persists with identical negatives. The original 0.333 in Table 3 is length-matched. "
-                      "Here all scores use the raw ranking. Switching logits to probabilities changes AUROC by less than 0.0001.", ""])
+    overlap = pd.read_csv(HERE / "overlap.csv")
+    doc.table("Sender audit before and after restriction",
+              ["Class", "Head", "Partition", "Source", "Prior shared senders", "Prior affected windows",
+               "Retained senders", "Retained windows", "Retained overlap"],
+              overlap.values.tolist())
+    doc.lines.extend(["Prior counts use the expanded T32 comparison. Manifest counts use assigned period–vehicle keys. "
+                      "Observed counts use senders with at least one window in that partition. Affected windows belong to "
+                      "overlapping senders and need not be identical messages. The original 45,448 negatives were already "
+                      "held out, but the wider pool and the rotating positives included original validation keys. "
+                      "We restricted both classes to senders assigned to both test sets and verified zero training "
+                      "and validation intersections. The fixed-budget head uses a final checkpoint. Its validation "
+                      "partition was excluded as well.", ""])
+    doc.table("Supervised transfer on the common held-out senders",
+              ["Attack", "Head", "Negatives", "Positives", "Seeds", "Raw AUROC", "Seed SD", "Length-matched AUROC", "Seed SD"],
+              [[attack, regime, int(x.benign.iloc[0]), int(x.positive.iloc[0]), len(x), x.auroc.mean(), x.auroc.std(),
+                x.matched.mean(), x.matched.std()] for (attack, regime), x in transfer.groupby(["attack", "regime"])])
+    doc.lines.extend(["Each pair uses identical window IDs. The original head uses a sigmoid probability, mixed scaling "
+                      "and validation selection. The fixed-budget head uses a logit, benign scaling, different training "
+                      "membership and the final checkpoint. Higher scores indicate attack for both. The full-population "
+                      "fixed-budget summaries elsewhere use the fixed model’s own test set. Only the restricted table "
+                      "above compares the two heads.", ""])
     folds = pd.read_csv(HERE / "folds.csv")
     doc.table("Diagnostic pooling sensitivity", ["Attack", "Diagnostic", "Pooled AUROC", "Within AUROC", "Pooled recall", "Within recall"],
               [[x.attack, x.score.replace("length_start", "Base").replace("+oc_convae", " + ConvAE").replace("+timesnet_pt", " + kNN"),

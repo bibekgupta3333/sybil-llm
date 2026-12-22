@@ -229,62 +229,478 @@ GridSybil</h2>
 interval includes zero. The six estimates show no monotone advantage for
 short prefixes. The supervised minus mixed reconstruction interval just
 crosses zero. This does not establish equivalence.</p>
-<h2 id="dosrandom-supervised-transfer">DoSRandom supervised
-transfer</h2>
+<h2 id="sender-audit-before-and-after-restriction">Sender audit before
+and after restriction</h2>
 <table>
 <thead>
 <tr>
-<th>Training</th>
+<th>Class</th>
+<th>Head</th>
+<th>Partition</th>
+<th>Source</th>
+<th>Prior shared senders</th>
+<th>Prior affected windows</th>
+<th>Retained senders</th>
+<th>Retained windows</th>
+<th>Retained overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>benign</td>
+<td>original</td>
+<td>train</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>395</td>
+<td>45448</td>
+<td>0</td>
+</tr>
+<tr>
+<td>benign</td>
+<td>original</td>
+<td>train</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>395</td>
+<td>45448</td>
+<td>0</td>
+</tr>
+<tr>
+<td>benign</td>
+<td>original</td>
+<td>val</td>
+<td>manifest</td>
+<td>130</td>
+<td>14694</td>
+<td>395</td>
+<td>45448</td>
+<td>0</td>
+</tr>
+<tr>
+<td>benign</td>
+<td>original</td>
+<td>val</td>
+<td>observed</td>
+<td>130</td>
+<td>14694</td>
+<td>395</td>
+<td>45448</td>
+<td>0</td>
+</tr>
+<tr>
+<td>benign</td>
+<td>fixed</td>
+<td>train</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>395</td>
+<td>45448</td>
+<td>0</td>
+</tr>
+<tr>
+<td>benign</td>
+<td>fixed</td>
+<td>train</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>395</td>
+<td>45448</td>
+<td>0</td>
+</tr>
+<tr>
+<td>benign</td>
+<td>fixed</td>
+<td>val</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>395</td>
+<td>45448</td>
+<td>0</td>
+</tr>
+<tr>
+<td>benign</td>
+<td>fixed</td>
+<td>val</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>395</td>
+<td>45448</td>
+<td>0</td>
+</tr>
+<tr>
+<td>datareplay</td>
+<td>original</td>
+<td>train</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>59496</td>
+<td>0</td>
+</tr>
+<tr>
+<td>datareplay</td>
+<td>original</td>
+<td>train</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>59496</td>
+<td>0</td>
+</tr>
+<tr>
+<td>datareplay</td>
+<td>original</td>
+<td>val</td>
+<td>manifest</td>
+<td>43</td>
+<td>16787</td>
+<td>130</td>
+<td>59496</td>
+<td>0</td>
+</tr>
+<tr>
+<td>datareplay</td>
+<td>original</td>
+<td>val</td>
+<td>observed</td>
+<td>30</td>
+<td>12215</td>
+<td>130</td>
+<td>59496</td>
+<td>0</td>
+</tr>
+<tr>
+<td>datareplay</td>
+<td>fixed</td>
+<td>train</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>59496</td>
+<td>0</td>
+</tr>
+<tr>
+<td>datareplay</td>
+<td>fixed</td>
+<td>train</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>59496</td>
+<td>0</td>
+</tr>
+<tr>
+<td>datareplay</td>
+<td>fixed</td>
+<td>val</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>59496</td>
+<td>0</td>
+</tr>
+<tr>
+<td>datareplay</td>
+<td>fixed</td>
+<td>val</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>59496</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosrandom</td>
+<td>original</td>
+<td>train</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152596</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosrandom</td>
+<td>original</td>
+<td>train</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152596</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosrandom</td>
+<td>original</td>
+<td>val</td>
+<td>manifest</td>
+<td>43</td>
+<td>47238</td>
+<td>130</td>
+<td>152596</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosrandom</td>
+<td>original</td>
+<td>val</td>
+<td>observed</td>
+<td>30</td>
+<td>33650</td>
+<td>130</td>
+<td>152596</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosrandom</td>
+<td>fixed</td>
+<td>train</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152596</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosrandom</td>
+<td>fixed</td>
+<td>train</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152596</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosrandom</td>
+<td>fixed</td>
+<td>val</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152596</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosrandom</td>
+<td>fixed</td>
+<td>val</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152596</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosdisruptive</td>
+<td>original</td>
+<td>train</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152594</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosdisruptive</td>
+<td>original</td>
+<td>train</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152594</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosdisruptive</td>
+<td>original</td>
+<td>val</td>
+<td>manifest</td>
+<td>43</td>
+<td>47232</td>
+<td>130</td>
+<td>152594</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosdisruptive</td>
+<td>original</td>
+<td>val</td>
+<td>observed</td>
+<td>30</td>
+<td>33648</td>
+<td>130</td>
+<td>152594</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosdisruptive</td>
+<td>fixed</td>
+<td>train</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152594</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosdisruptive</td>
+<td>fixed</td>
+<td>train</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152594</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosdisruptive</td>
+<td>fixed</td>
+<td>val</td>
+<td>manifest</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152594</td>
+<td>0</td>
+</tr>
+<tr>
+<td>dosdisruptive</td>
+<td>fixed</td>
+<td>val</td>
+<td>observed</td>
+<td>0</td>
+<td>0</td>
+<td>130</td>
+<td>152594</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Prior counts use the expanded T32 comparison. Manifest counts use
+assigned period–vehicle keys. Observed counts use senders with at least
+one window in that partition. Affected windows belong to overlapping
+senders and need not be identical messages. The original 45,448
+negatives were already held out, but the wider pool and the rotating
+positives included original validation keys. We restricted both classes
+to senders assigned to both test sets and verified zero training and
+validation intersections. The fixed-budget head uses a final checkpoint.
+Its validation partition was excluded as well.</p>
+<h2 id="supervised-transfer-on-the-common-held-out-senders">Supervised
+transfer on the common held-out senders</h2>
+<table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Head</th>
 <th>Negatives</th>
 <th>Positives</th>
 <th>Seeds</th>
 <th>Raw AUROC</th>
 <th>Seed SD</th>
+<th>Length-matched AUROC</th>
+<th>Seed SD</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>DataReplay</td>
 <td>fixed</td>
 <td>45448</td>
-<td>199834</td>
+<td>59496</td>
 <td>3</td>
-<td>0.3215</td>
-<td>0.0379</td>
+<td>0.7025</td>
+<td>0.0489</td>
+<td>0.5771</td>
+<td>0.0081</td>
 </tr>
 <tr>
-<td>fixed</td>
-<td>60142</td>
-<td>199834</td>
-<td>3</td>
-<td>0.3182</td>
-<td>0.0383</td>
-</tr>
-<tr>
+<td>DataReplay</td>
 <td>original</td>
 <td>45448</td>
-<td>199834</td>
+<td>59496</td>
 <td>4</td>
-<td>0.7274</td>
-<td>0.0708</td>
+<td>0.8521</td>
+<td>0.0173</td>
+<td>0.6149</td>
+<td>0.0233</td>
 </tr>
 <tr>
+<td>DoSDisruptive</td>
+<td>fixed</td>
+<td>45448</td>
+<td>152594</td>
+<td>3</td>
+<td>0.7429</td>
+<td>0.0590</td>
+<td>0.6272</td>
+<td>0.0435</td>
+</tr>
+<tr>
+<td>DoSDisruptive</td>
 <td>original</td>
-<td>60142</td>
-<td>199834</td>
+<td>45448</td>
+<td>152594</td>
 <td>4</td>
-<td>0.7248</td>
-<td>0.0714</td>
+<td>0.8595</td>
+<td>0.0214</td>
+<td>0.6147</td>
+<td>0.0617</td>
+</tr>
+<tr>
+<td>DoSRandom</td>
+<td>fixed</td>
+<td>45448</td>
+<td>152596</td>
+<td>3</td>
+<td>0.3224</td>
+<td>0.0385</td>
+<td>0.1507</td>
+<td>0.0132</td>
+</tr>
+<tr>
+<td>DoSRandom</td>
+<td>original</td>
+<td>45448</td>
+<td>152596</td>
+<td>4</td>
+<td>0.7264</td>
+<td>0.0710</td>
+<td>0.3328</td>
+<td>0.1874</td>
 </tr>
 </tbody>
 </table>
-<p>All four rows use the same positive IDs. The 45,448 original
-negatives are a subset of the 60,142. The original head uses mixed
-normalization and validation-based selection. The fixed-budget model
-uses benign normalization, different training membership and a final
-checkpoint. The rank reversal persists with identical negatives. The
-original 0.333 in Table 3 is length-matched. Here all scores use the raw
-ranking. Switching logits to probabilities changes AUROC by less than
-0.0001.</p>
+<p>Each pair uses identical window IDs. The original head uses a sigmoid
+probability, mixed scaling and validation selection. The fixed-budget
+head uses a logit, benign scaling, different training membership and the
+final checkpoint. Higher scores indicate attack for both. The
+full-population fixed-budget summaries elsewhere use the fixed model’s
+own test set. Only the restricted table above compares the two
+heads.</p>
 <h2 id="diagnostic-pooling-sensitivity">Diagnostic pooling
 sensitivity</h2>
 <table>
@@ -705,9 +1121,11 @@ controls.csv</a></p>
 decomposition.csv</a></p>
 <p><a download="folds.csv" href="data:text/csv;base64,YXR0YWNrLHNjb3JlLHBvb2xlZF9hdWMscG9vbGVkX3JlY2FsbCxwb29sZWRfZnByLHdpdGhpbl9hdWMsd2l0aGluX3JlY2FsbCx3aXRoaW5fZnByCkdyaWRTeWJpbCxsZW5ndGhfc3RhcnQsMC41NjA3NDc5OTUyMTE0ODk0LDAuMDEzNjcxODA1NDYxNjAxNDUyLDAuMDA5MzYxMTc4NTQ0MTEyMjY3LDAuNTYxNzIyMTUzMDY5NzA1MywwLjAsMC4wCkdyaWRTeWJpbCxsZW5ndGhfc3RhcnQrb2NfY29udmFlLDAuNzY1Mjc2NjU5NjYzNjE5LDAuMTkwMjEyNTUzODUwNTM1ODQsMC4wMDk5OTMwMTY1Mjc1NTE0NjEsMC43NjY1NjIxODY3NjAzMDc5LDAuMTkxNjI3NzAyMTk0OTExODUsMC4wMDk5NzYzODk0NzcwMDQ1NjYKR3JpZFN5YmlsLGxlbmd0aF9zdGFydCt0aW1lc25ldF9wdCwwLjg5MjEzOTAxODAxODc3MjIsMC42MjE2NTE3NzI0Njg4NzY1LDAuMDA5OTkzMDE2NTI3NTUxNDYxLDAuODkyODM4NTI2ODcxNjUzNSwwLjYyMzUwNDc5MTk2MjYxOCwwLjAwOTk3NjM4OTQ3NzAwNDU2NgpEYXRhUmVwbGF5LGxlbmd0aF9zdGFydCwwLjk1OTE3NTQxNTQ0NzEzOTcsMC4wLDAuMCwwLjk2MDEyMTE0MjM1OTEwMzQsMC4wLDAuMApEYXRhUmVwbGF5LGxlbmd0aF9zdGFydCtvY19jb252YWUsMC45NjE2MTMyMjM1NTYyMjY5LDAuMTY1NDcyNjQ3OTAzMjAyNTQsMC4wMDk5OTMwMTY1Mjc1NTE0NjEsMC45NjE4NTQ1ODA1NjQ5ODUsMC4xNzE4ODcyNzU4Nzc3Mjk0NSwwLjAwOTk3NjM4OTQ3NzAwNDU2NgpEYXRhUmVwbGF5LGxlbmd0aF9zdGFydCt0aW1lc25ldF9wdCwwLjk3NTk1MTM3NjcwNzAzMjUsMC40Mzg5MjY5NzgwNTEwMjkyNiwwLjAwOTk5MzAxNjUyNzU1MTQ2MSwwLjk3NjA4MzA0MDYzMzMzNywwLjQ0MjEwODY3Mjk3OTQ1NTEsMC4wMDk5NzYzODk0NzcwMDQ1NjYKRG9TUmFuZG9tLGxlbmd0aF9zdGFydCwwLjk3MTc4MjMwMDk3Njg2NTUsMC4xNzU1NzA3MjM3MDA2NzE1NiwwLjAwOTc5MzQ4ODc0MzMwNzUwNSwwLjk3Mjc4Mjc3MjAzNTU0NDQsMC4wLDAuMApEb1NSYW5kb20sbGVuZ3RoX3N0YXJ0K29jX2NvbnZhZSwwLjk5OTUyNjY0OTgyNjYxNTUsMC45ODczOTQ1Mzc0NjYwOTY4LDAuMDA5OTkzMDE2NTI3NTUxNDYxLDAuOTk5NTI3NTA5MTkxODMxNiwwLjk4NzI4MTAwMTQwMjc3MDMsMC4wMDk5NzYzODk0NzcwMDQ1NjUKRG9TUmFuZG9tLGxlbmd0aF9zdGFydCt0aW1lc25ldF9wdCwwLjk5ODMzMDczMjAzNzc3MDEsMC45ODY1MzU0OTExMjQyOTk4LDAuMDA5OTkzMDE2NTI3NTUxNDYxLDAuOTk4MzM0MDgzNDg4NzgxNiwwLjk4NjE4ODk4NjUyNjQxOTYsMC4wMDk5NzYzODk0NzcwMDQ1NjUKRG9TRGlzcnVwdGl2ZSxsZW5ndGhfc3RhcnQsMC45NzE4NDkwNDczNzk2MTAzLDAuMTc5NjcxMzE0MDQzMjE3NiwwLjAwOTU5Mzk2MDk1OTA2MzU1LDAuOTcyODIzNjU4NTY2NzI4OSwwLjAsMC4wCkRvU0Rpc3J1cHRpdmUsbGVuZ3RoX3N0YXJ0K29jX2NvbnZhZSwwLjk4Njg1ODgzNTM5NTc4MywwLjU1OTIyNjUyNzA3ODU1ODQsMC4wMDk5OTMwMTY1Mjc1NTE0NjEsMC45ODY5NTA3NzgxMDk3NDY2LDAuNTU5NjI5MDc3NDIxMjk2OCwwLjAwOTk3NjM4OTQ3NzAwNDU2NQpEb1NEaXNydXB0aXZlLGxlbmd0aF9zdGFydCt0aW1lc25ldF9wdCwwLjk5MDcxNDgzNjYyMDgxNzMsMC42NTMyNjMzMzkxMDUwMjEzLDAuMDA5OTkzMDE2NTI3NTUxNDYxLDAuOTkwNzg3ODI0ODg1MTcxMywwLjY1NDExNzM3NDYwODAwMjIsMC4wMDk5NzYzODk0NzcwMDQ1NjUK">Download
 folds.csv</a></p>
+<p><a download="overlap.csv" href="data:text/csv;base64,a2luZCxtb2RlbCxwYXJ0aXRpb24sc291cmNlLHByaW9yX3NlbmRlcl9vdmVybGFwLHByaW9yX3dpbmRvd19vdmVybGFwLHNlbmRlcnMsd2luZG93cyxyZXRhaW5lZF9vdmVybGFwCmJlbmlnbixvcmlnaW5hbCx0cmFpbixtYW5pZmVzdCwwLDAsMzk1LDQ1NDQ4LDAKYmVuaWduLG9yaWdpbmFsLHRyYWluLG9ic2VydmVkLDAsMCwzOTUsNDU0NDgsMApiZW5pZ24sb3JpZ2luYWwsdmFsLG1hbmlmZXN0LDEzMCwxNDY5NCwzOTUsNDU0NDgsMApiZW5pZ24sb3JpZ2luYWwsdmFsLG9ic2VydmVkLDEzMCwxNDY5NCwzOTUsNDU0NDgsMApiZW5pZ24sZml4ZWQsdHJhaW4sbWFuaWZlc3QsMCwwLDM5NSw0NTQ0OCwwCmJlbmlnbixmaXhlZCx0cmFpbixvYnNlcnZlZCwwLDAsMzk1LDQ1NDQ4LDAKYmVuaWduLGZpeGVkLHZhbCxtYW5pZmVzdCwwLDAsMzk1LDQ1NDQ4LDAKYmVuaWduLGZpeGVkLHZhbCxvYnNlcnZlZCwwLDAsMzk1LDQ1NDQ4LDAKZGF0YXJlcGxheSxvcmlnaW5hbCx0cmFpbixtYW5pZmVzdCwwLDAsMTMwLDU5NDk2LDAKZGF0YXJlcGxheSxvcmlnaW5hbCx0cmFpbixvYnNlcnZlZCwwLDAsMTMwLDU5NDk2LDAKZGF0YXJlcGxheSxvcmlnaW5hbCx2YWwsbWFuaWZlc3QsNDMsMTY3ODcsMTMwLDU5NDk2LDAKZGF0YXJlcGxheSxvcmlnaW5hbCx2YWwsb2JzZXJ2ZWQsMzAsMTIyMTUsMTMwLDU5NDk2LDAKZGF0YXJlcGxheSxmaXhlZCx0cmFpbixtYW5pZmVzdCwwLDAsMTMwLDU5NDk2LDAKZGF0YXJlcGxheSxmaXhlZCx0cmFpbixvYnNlcnZlZCwwLDAsMTMwLDU5NDk2LDAKZGF0YXJlcGxheSxmaXhlZCx2YWwsbWFuaWZlc3QsMCwwLDEzMCw1OTQ5NiwwCmRhdGFyZXBsYXksZml4ZWQsdmFsLG9ic2VydmVkLDAsMCwxMzAsNTk0OTYsMApkb3NyYW5kb20sb3JpZ2luYWwsdHJhaW4sbWFuaWZlc3QsMCwwLDEzMCwxNTI1OTYsMApkb3NyYW5kb20sb3JpZ2luYWwsdHJhaW4sb2JzZXJ2ZWQsMCwwLDEzMCwxNTI1OTYsMApkb3NyYW5kb20sb3JpZ2luYWwsdmFsLG1hbmlmZXN0LDQzLDQ3MjM4LDEzMCwxNTI1OTYsMApkb3NyYW5kb20sb3JpZ2luYWwsdmFsLG9ic2VydmVkLDMwLDMzNjUwLDEzMCwxNTI1OTYsMApkb3NyYW5kb20sZml4ZWQsdHJhaW4sbWFuaWZlc3QsMCwwLDEzMCwxNTI1OTYsMApkb3NyYW5kb20sZml4ZWQsdHJhaW4sb2JzZXJ2ZWQsMCwwLDEzMCwxNTI1OTYsMApkb3NyYW5kb20sZml4ZWQsdmFsLG1hbmlmZXN0LDAsMCwxMzAsMTUyNTk2LDAKZG9zcmFuZG9tLGZpeGVkLHZhbCxvYnNlcnZlZCwwLDAsMTMwLDE1MjU5NiwwCmRvc2Rpc3J1cHRpdmUsb3JpZ2luYWwsdHJhaW4sbWFuaWZlc3QsMCwwLDEzMCwxNTI1OTQsMApkb3NkaXNydXB0aXZlLG9yaWdpbmFsLHRyYWluLG9ic2VydmVkLDAsMCwxMzAsMTUyNTk0LDAKZG9zZGlzcnVwdGl2ZSxvcmlnaW5hbCx2YWwsbWFuaWZlc3QsNDMsNDcyMzIsMTMwLDE1MjU5NCwwCmRvc2Rpc3J1cHRpdmUsb3JpZ2luYWwsdmFsLG9ic2VydmVkLDMwLDMzNjQ4LDEzMCwxNTI1OTQsMApkb3NkaXNydXB0aXZlLGZpeGVkLHRyYWluLG1hbmlmZXN0LDAsMCwxMzAsMTUyNTk0LDAKZG9zZGlzcnVwdGl2ZSxmaXhlZCx0cmFpbixvYnNlcnZlZCwwLDAsMTMwLDE1MjU5NCwwCmRvc2Rpc3J1cHRpdmUsZml4ZWQsdmFsLG1hbmlmZXN0LDAsMCwxMzAsMTUyNTk0LDAKZG9zZGlzcnVwdGl2ZSxmaXhlZCx2YWwsb2JzZXJ2ZWQsMCwwLDEzMCwxNTI1OTQsMAo=">Download
+overlap.csv</a></p>
 <p><a download="singleton.csv" href="data:text/csv;base64,cGVyaW9kLHNlbmRlcnMsd2luZG93cyxzaW5nbGV0b24scmF0ZSxsbyxoaQphbGwsNTI1LDYwMTQyLDMxMDcsMC4wNTE2NjEwNjg4MDM4MzA5NCwwLjA0ODI3NjMyOTc3MTIzMjI0NSwwLjA1NTE1Nzg1NTY5NTI3OTEKMDcwOSw0MDcsNDgwMzgsMjU4OCwwLjA1Mzg3NDAxNjQwMzY4MDQyLDAuMDUwMjYxNDMyNDE1NjYzMjcsMC4wNTc3MTg4NDUzMjAzMDI3NzUKMTQxNiwxMTgsMTIxMDQsNTE5LDAuMDQyODc4Mzg3MzA5OTgwMTcsMC4wMzQ5MTEyODc2MDUwMjg3NiwwLjA1MTgyMzA0MTk5NjQxMjgK">Download
 singleton.csv</a></p>
-<p><a download="transfer.csv" href="data:text/csv;base64,cmVnaW1lLHNlZWQsYmVuaWduLHBvc2l0aXZlLGF1cm9jCm9yaWdpbmFsLDAsNDU0NDgsMTk5ODM0LDAuNjM1MjcxMTQ2MTc4NzcwOApvcmlnaW5hbCwwLDYwMTQyLDE5OTgzNCwwLjYzMzEzNjE0MDA3MTg0NzQKb3JpZ2luYWwsMSw0NTQ0OCwxOTk4MzQsMC43MDg0MDAzMzM2MDE5MjAzCm9yaWdpbmFsLDEsNjAxNDIsMTk5ODM0LDAuNzAzMTkyNTg1ODIyNzU1Cm9yaWdpbmFsLDIsNDU0NDgsMTk5ODM0LDAuNzg2MTE3MjczMzY3NTIzNQpvcmlnaW5hbCwyLDYwMTQyLDE5OTgzNCwwLjc4NDUzNTA1MDIyNzgzMzQKb3JpZ2luYWwsMyw0NTQ0OCwxOTk4MzQsMC43Nzk5MjM0NTg0MTIwNDE2Cm9yaWdpbmFsLDMsNjAxNDIsMTk5ODM0LDAuNzc4MTYxMTkzNTc1NTEwMwpmaXhlZCwwLDQ1NDQ4LDE5OTgzNCwwLjM1MzQwMjc1NDI5Mzk4NTEKZml4ZWQsMCw2MDE0MiwxOTk4MzQsMC4zNTExMjgyNjcyOTU1NDg5CmZpeGVkLDEsNDU0NDgsMTk5ODM0LDAuMzMxNTIyOTM3NDgyNDg2NDYKZml4ZWQsMSw2MDE0MiwxOTk4MzQsMC4zMjcyNzY1NDQ5NjQ0NjQ0CmZpeGVkLDIsNDU0NDgsMTk5ODM0LDAuMjc5NTYxNjgwMjM4MzQwMQpmaXhlZCwyLDYwMTQyLDE5OTgzNCwwLjI3NjIzNTYyMjU0NTUyOTYK">Download
+<p><a download="transfer.csv" href="data:text/csv;base64,YXR0YWNrLHJlZ2ltZSxzZWVkLGJlbmlnbixwb3NpdGl2ZSxhdXJvYyxtYXRjaGVkCkRhdGFSZXBsYXksb3JpZ2luYWwsMCw0NTQ0OCw1OTQ5NiwwLjg3NzY0NjMxOTk5MDM0MjEsMC42MjE1Njg4MjI4Nzg0NzE2CkRhdGFSZXBsYXksb3JpZ2luYWwsMSw0NTQ0OCw1OTQ5NiwwLjg0MDI4NjQyMjk1MzkyNzksMC42MTk2NzEzMjQ4Nzg2ODMxCkRhdGFSZXBsYXksb3JpZ2luYWwsMiw0NTQ0OCw1OTQ5NiwwLjg0NzM3NzU0NDU4NjQwMTYsMC42MzY2OTM0NTkyNDM4MTU1CkRhdGFSZXBsYXksb3JpZ2luYWwsMyw0NTQ0OCw1OTQ5NiwwLjg0MzE0OTczMzczNDQ0MjYsMC41ODE4MzM4NDEzNzExMzcKRGF0YVJlcGxheSxmaXhlZCwwLDQ1NDQ4LDU5NDk2LDAuNzU4NDcwNDk2NDc1OTc4MiwwLjU3ODE3Njg5MjIyODAxMTIKRGF0YVJlcGxheSxmaXhlZCwxLDQ1NDQ4LDU5NDk2LDAuNjgwNzIzMzM3OTEyODQ0NSwwLjU2ODQzNzgxMTI5Njc5OTcKRGF0YVJlcGxheSxmaXhlZCwyLDQ1NDQ4LDU5NDk2LDAuNjY4MTU5Njg5NzgzNTQ5OSwwLjU4NDU1OTg1NzQ1MDY1MTYKRG9TUmFuZG9tLG9yaWdpbmFsLDAsNDU0NDgsMTUyNTk2LDAuNjMzMDg3ODAzNTEzNjYzMiwwLjExOTg3NDM5MzIyNzAzNDczCkRvU1JhbmRvbSxvcmlnaW5hbCwxLDQ1NDQ4LDE1MjU5NiwwLjcwOTAzMTk0MjMxOTAwNSwwLjI0MDc1MTY4MDgzMzQzMzg1CkRvU1JhbmRvbSxvcmlnaW5hbCwyLDQ1NDQ4LDE1MjU5NiwwLjc4MzA5MTI0OTk2OTIxNzksMC41MzU1NDU0Nzc1MDk1Nzc0CkRvU1JhbmRvbSxvcmlnaW5hbCwzLDQ1NDQ4LDE1MjU5NiwwLjc4MDMyMDgxMjkxMjU2OTYsMC40MzUxMDU4MjgyMTI1ODA4CkRvU1JhbmRvbSxmaXhlZCwwLDQ1NDQ4LDE1MjU5NiwwLjM1NTExMTE3NDIzNDIwNywwLjE2MDUyNzEyMTAxNDIyMDkyCkRvU1JhbmRvbSxmaXhlZCwxLDQ1NDQ4LDE1MjU5NiwwLjMzMjAwNzQxNjcyNDgyNzcsMC4xNTU5NTAzODc5NjUyNDkwMgpEb1NSYW5kb20sZml4ZWQsMiw0NTQ0OCwxNTI1OTYsMC4yNzk5OTU0NTUzODQ1Mjc5LDAuMTM1NzExMDY2ODAzNDA2NgpEb1NEaXNydXB0aXZlLG9yaWdpbmFsLDAsNDU0NDgsMTUyNTk0LDAuODgyMDk1MTEzMTE1MzQ4NCwwLjYwMjU4NDIxNjEzMjg2MwpEb1NEaXNydXB0aXZlLG9yaWdpbmFsLDEsNDU0NDgsMTUyNTk0LDAuODQ3NzEwMTc0ODY5NTU2MSwwLjYwOTY0NTA4MzQ5OTczMTgKRG9TRGlzcnVwdGl2ZSxvcmlnaW5hbCwyLDQ1NDQ4LDE1MjU5NCwwLjg3MjM2NjQ1NjE3NjA2MTgsMC42OTc4Mjk1MzYzNTI3NjQ2CkRvU0Rpc3J1cHRpdmUsb3JpZ2luYWwsMyw0NTQ0OCwxNTI1OTQsMC44MzU3ODEzMzc1NjQ0NDYyLDAuNTQ4ODU3ODY0NzU4NjQwNwpEb1NEaXNydXB0aXZlLGZpeGVkLDAsNDU0NDgsMTUyNTk0LDAuODA3MDI1Nzc0NTg0MjYxMiwwLjY1MTMyMTUxMjQ2MDcxMgpEb1NEaXNydXB0aXZlLGZpeGVkLDEsNDU0NDgsMTUyNTk0LDAuNjkwNzgyOTQ1NTA4NDgyMSwwLjU3NjkwMzk4MDE0MTk1NDEKRG9TRGlzcnVwdGl2ZSxmaXhlZCwyLDQ1NDQ4LDE1MjU5NCwwLjczMDk0NDI3NDI5ODYzMSwwLjY1MzI0NjExMjkyMzkzMwo=">Download
 transfer.csv</a></p>
 <p>Each budget column gives <strong>recall / achieved false-positive
 rate</strong>. A dash means no independent calibration. Base uses length
@@ -1560,60 +1978,6 @@ Mixed inputs have a different test population.</p>
 <td>0.5741</td>
 <td>0.6630</td>
 <td>0.5586</td>
-</tr>
-<tr>
-<td>DataReplay</td>
-<td>sup convae prob</td>
-<td>0.8493</td>
-<td>0.8415</td>
-<td>0.8178</td>
-<td>0.9800</td>
-<td>0.8960</td>
-</tr>
-<tr>
-<td>DataReplay</td>
-<td>length</td>
-<td>0.9529</td>
-<td>0.9514</td>
-<td>0.9411</td>
-<td>0.9974</td>
-<td>0.5789</td>
-</tr>
-<tr>
-<td>DoSRandom</td>
-<td>sup convae prob</td>
-<td>0.7274</td>
-<td>0.7141</td>
-<td>0.6788</td>
-<td>0.8690</td>
-<td>0.7702</td>
-</tr>
-<tr>
-<td>DoSRandom</td>
-<td>length</td>
-<td>0.9687</td>
-<td>0.9675</td>
-<td>0.9608</td>
-<td>1.0000</td>
-<td>0.5823</td>
-</tr>
-<tr>
-<td>DoSDisruptive</td>
-<td>sup convae prob</td>
-<td>0.8577</td>
-<td>0.8503</td>
-<td>0.8276</td>
-<td>0.9912</td>
-<td>0.9728</td>
-</tr>
-<tr>
-<td>DoSDisruptive</td>
-<td>length</td>
-<td>0.9687</td>
-<td>0.9675</td>
-<td>0.9608</td>
-<td>1.0000</td>
-<td>0.5823</td>
 </tr>
 </tbody>
 </table>
@@ -4103,9 +4467,12 @@ analyses.</p>
 <p><strong>Supervised unseen attacks.</strong> For T32,
 <code>analysis/other_rescore/supervised_unseen.py</code> reverses benign
 scaling and applies mixed training statistics to real rows, keeping
-padding and missing first gaps zero. Use the 45,448 mixed-input benign
-test windows as primary negatives. The larger 60,142-window comparison
-includes 14,694 mixed validation windows and is secondary.</p>
+padding and missing first gaps zero. Use analysis/revision5/heldout.py
+to retain only vehicle keys assigned to test in both manifests for
+negatives and positives. Exclude all validation assignments, including
+those without observed validation windows. Compare 45,448 benign windows
+with 59,496 DataReplay, 152,596 DoSRandom or 152,594 DoSDisruptive
+windows. No training split changed.</p>
 <p><strong>Incremental score diagnostic.</strong> In
 <code>analysis/controls_v2/controls.py</code>, fit separately for each
 attack versus benign on the evaluation population. Use five-fold

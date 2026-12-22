@@ -46,11 +46,22 @@ def check_tables():
     assert f.loc[("DoSRandom", "length_start"), "within_recall"] == 0
     for key in ("within_recall", "pooled_recall"):
         assert round(f.loc[("DoSRandom", "length_start+oc_convae"), key], 3) == .987
-    t = pd.read_csv(HERE / "transfer.csv").groupby(["regime", "benign"]).auroc
-    assert len(t) == 4
-    for group in [("original", 45448), ("original", 60142), ("fixed", 60142)]:
-        assert f"{t.mean()[group]:.3f}" in paper
-    assert f"{t.std()['fixed', 60142]:.3f}" in paper
+    audit = pd.read_csv(HERE / "overlap.csv")
+    assert len(audit) == 32 and audit.retained_overlap.eq(0).all()
+    assert audit.query("model == 'fixed' or partition == 'train'").prior_sender_overlap.eq(0).all()
+    prior = audit.query("model == 'original' and partition == 'val'").set_index(["kind", "source"])
+    for k, count in [("benign", 130), ("dosrandom", 43), ("datareplay", 43), ("dosdisruptive", 43)]:
+        assert prior.loc[(k, "manifest"), "prior_sender_overlap"] == count
+    results = pd.read_csv(HERE / "transfer.csv")
+    assert results.benign.eq(45448).all() and len(results) == 21
+    original = results[results.regime == "original"].groupby("attack")
+    for metric, label in [("auroc", "Supervised head"), ("matched", "matched")]:
+        values = original[metric].mean()
+        row = " & -- & ".join(f"{values[a]:.3f}" for a in ["DataReplay", "DoSRandom", "DoSDisruptive"])
+        assert label + " & " + row in paper
+    for _, data in results[results.attack == "DoSRandom"].groupby("regime"):
+        assert data.positive.eq(152596).all()
+        assert f"{data.auroc.mean():.3f}" + r"\pm" + f"{data.auroc.std():.3f}" in paper
     s = pd.read_csv(HERE / "singleton.csv")
     for v in [*s.rate, s.lo[0], s.hi[0]]:
         assert f"{100*v:.2f}" in paper
@@ -61,7 +72,7 @@ def check_artifacts():
     forbidden = re.compile(rb"bibek|ayesha|jaimes|florida polytechnic|roadfm|/Users/|962b76a|mailto:|@gmail|hf_[a-z0-9]{25}", re.I)
     assert not forbidden.search(html.encode())
     files = re.findall(r'download="([^"]+)" href="data:text/csv;base64,([^"]+)"', html)
-    assert len(set(name for name, _ in files)) == len(files) == 12
+    assert len(set(name for name, _ in files)) == len(files) == 13
     for name, text in files:
         buf = base64.b64decode(text, validate=True)
         assert not forbidden.search(buf)
@@ -86,4 +97,4 @@ if __name__ == "__main__":
     check_inputs()
     check_tables()
     check_artifacts()
-    print("Input order, receipts, statistical reporting, anonymous PDF, source ZIP and 12 CSVs verified.")
+    print("Input order, receipts, statistical reporting, anonymous PDF, source ZIP and 13 CSVs verified.")

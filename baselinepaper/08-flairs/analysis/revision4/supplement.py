@@ -53,7 +53,7 @@ class Supplement:
         )
         for prefix, cohort in [("", "One-class"), ("mixed_", "Mixed")]:
             rows = []
-            for attack in ATTACKS:
+            for attack in (ATTACKS[:1] if prefix else ATTACKS):
                 result = json.loads((ROOT / "groups" / (prefix + attack + ".json")).read_text())
                 g = result["all"]
                 for model in g["window"]["models"]:

@@ -2,44 +2,9 @@
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
-from scipy.special import expit
+from heldout import transfer
 
 from intervals import OUT, WORK, data, g
-
-
-def transfer():
-    """Evaluate both saved heads on each eligible benign cohort."""
-    benign, attack = [data(k, "window_id").astype(str) for k in ("benign", "dosrandom")]
-    base = OUT.parent / "other_rescore/scores"
-    ids = np.load(base / "supervised_t32_ids.npz")
-    for key, ref in (("benign32_test", benign), ("DoSRandom", attack)):
-        assert sorted(ids[key].astype(str)) == sorted(ref) and len(set(ref)) == len(ref)
-    original = g.c.Sources.sup_convae(32, "DoSRandom", 0)
-    negatives = original.ids[original.y == 0]
-    keep = np.isin(benign, negatives)
-    assert keep.sum() == len(negatives) == 45448 and len(attack) == 199834
-    rows = []
-    for regime in ("original", "fixed"):
-        for seed in range(4 if regime == "original" else 3):
-            if regime == "original":
-                f = np.load(base / f"supervised_t32_seed{seed}.npz")
-                neg, pos = f["benign32_test__prob"], f["DoSRandom__prob"]
-                subset = g.c.Sources.sup_convae(32, "DoSRandom", seed)
-                shared = subset.scores["prob"][subset.y == 0]
-                logits = np.r_[f["benign32_test__logit"], f["DoSRandom__logit"]]
-            else:
-                f = np.load(WORK / f"seed{seed}/scores.npz")
-                neg, pos = [f["common_supervised/logit/test_" + k] for k in ("benign", "dosrandom")]
-                shared = neg[keep]
-                logits = np.r_[neg, pos]
-            for b in (shared, neg):
-                y = np.r_[np.zeros(len(b)), np.ones(len(pos))]
-                rows.append([regime, seed, len(b), len(pos), roc_auc_score(y, np.r_[b, pos])])
-            delta = abs(roc_auc_score(y, logits) - roc_auc_score(y, expit(logits)))
-            assert delta < 0.0001
-    df = pd.DataFrame(rows, columns=["regime", "seed", "benign", "positive", "auroc"])
-    print(df.groupby(["regime", "benign"]).auroc.agg(["mean", "std"]))
-    df.to_csv(OUT / "transfer.csv", index=False)
 
 
 def singleton():

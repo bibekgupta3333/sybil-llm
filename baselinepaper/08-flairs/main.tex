@@ -30,7 +30,7 @@
 \maketitle
 \begin{abstract}
 \begin{quote}
-How much can sequence length alone explain about Sybil detection? We evaluate four Sybil attacks on VeReMi-Extension with sender-disjoint splits. On three attacks that rotate pseudonyms, length alone reaches up to 0.969 AUROC. At 32 messages, deterministic length thresholds have zero recall at a 1\% false-positive cap and, on this test split, at 5\% too. After matching length and link start, convolutional autoencoder reconstruction yields 0.500 AUROC on DataReplay, 0.992 on DoSRandom and 0.717 on DoSDisruptive. On GridSybil, TimesNet with nearest-neighbor scoring reaches $0.885\pm0.001$ AUROC across three seeds. Adding 10\% attack windows to training and validation lowers this to $0.782\pm0.005$. A benign reference bank recovers most of the loss in two seeds. Clean TimesNet separates ghost windows (0.964 AUROC) more readily than genuine tracks of attackers (0.571). These contrasts motivate reporting conditional rankings, attainable recall and reference quality together.
+How much can sequence length alone explain about Sybil detection? We evaluate four Sybil attacks on VeReMi-Extension with sender-disjoint splits. On three attacks that rotate pseudonyms, length alone reaches up to 0.969 AUROC. At a maximum window size of 32 messages, deterministic length thresholds have zero recall at a 1\% false-positive cap and, on this test split, at 5\% too. After matching length and link start, convolutional autoencoder reconstruction yields 0.500 AUROC on DataReplay, 0.992 on DoSRandom and 0.717 on DoSDisruptive. On GridSybil, TimesNet with nearest-neighbor scoring reaches $0.885\pm0.001$ AUROC across three seeds. Adding 10\% attack windows to training and validation lowers this to $0.782\pm0.005$. A benign reference bank recovers most of the loss in two seeds. Clean TimesNet separates ghost windows (0.964 AUROC) more readily than genuine tracks of attackers (0.571). These contrasts motivate reporting conditional rankings, attainable recall and reference quality together.
 \end{quote}
 \end{abstract}
 \section{Introduction}
@@ -43,14 +43,14 @@ We evaluate one receiver link at a time. \textbf{RQ1} asks how well length ranks
 \section{Related Work}
 
 \subsubsection{Sybil and misbehavior detection.}
-Classical defenses compare claims with network models, radio signals, trajectories or neighbors \cite{golle2004detecting,xiao2006detection,chang2012footprint}. VeReMi-Extension adds four Sybil attacks and F2MD plausibility checks \cite{kamel2020veremi,kamel2020simulation}. Reported performance depends on training scope and exposure to attack variants \cite{demir2025distributed,sedar2024knowledge}. We examine how the observation unit and split affect evaluation.
+Classical defenses compare claims with network models, trajectories or neighbors \cite{golle2004detecting,chang2012footprint}. VeReMi-Extension adds four Sybil attacks and F2MD plausibility checks \cite{kamel2020veremi,kamel2020simulation}. Reported performance depends on training scope and exposure to attack variants \cite{demir2025distributed,sedar2024knowledge}. We examine how the observation unit and split affect evaluation.
 \subsubsection{Reconstruction-based detection.}
 LSTM autoencoders on 20-message sequences report recall of 0.98 to 1.0 on the four Sybil types
 \cite{alladi2021deep,alladi2021deepadv}. PAMPOS predicts the next message with a causal transformer, splits by sender,
 and reports F1 on sequences of at least 15 messages of VeReMi++, not VeReMi-Extension \cite{kalogiannis2026pampos}.
 On CAN buses, reconstruction also struggles with replay \cite{longari2022candito}.
 \subsubsection{Shortcuts and evaluation pitfalls.}
-Autoencoders can reconstruct anomalies \cite{gong2019memorizing,yoon2021autoencoding}. Distance scores depend on the reference data \cite{ruff2018deep,ruff2021unifying}. Network classifiers can exploit dataset artifacts \cite{jacobs2022ai}, and leakage inflates benchmark scores \cite{kapoor2023leakage,arp2022dos}. We test whether pseudonym changes and reference contamination alter these rankings.
+Autoencoders can reconstruct anomalies \cite{gong2019memorizing,yoon2021autoencoding}. Nearest-neighbor scores depend on which examples define normality \cite{ruff2018deep,ruff2021unifying}. Network classifiers can exploit dataset artifacts \cite{jacobs2022ai}, and leakage inflates benchmark scores \cite{kapoor2023leakage,arp2022dos}. We vary the reference bank while holding the encoder fixed to separate the effect of reference selection from that of learning a representation.
 \section{Methodology}\label{sec:methodology}
 
 \subsection{Data and Windows}\label{sec:data}
@@ -148,7 +148,7 @@ $10^{-3}$, batch 256, halving on a validation plateau, and early stopping on val
 (patience 10, at most 300 epochs; patience 5 for the one-class and masked models at $T=64$) or, for supervised models,
 validation AUROC (patience 10, at most 100 epochs); seeds 0--3 at every $T$.
 
-\subsubsection{Metrics.} We compare each attack with benign test windows from the same input. We report mean AUROC and sample SD over four seeds unless specified. Our 95\% percentile intervals resample test senders together across scores and seeds (1,000 paired bootstrap draws). They condition on the fitted models and simulations. We recomputed 16 notebook-derived AUROCs from saved scores. Each agreed within reporting precision ($|\Delta|<0.00049$). All paired comparisons use unrounded values.
+\subsubsection{Metrics.} We compare each attack with benign test windows from the same input. We report mean AUROC and sample SD over four seeds unless specified. Our 95\% percentile intervals resample test senders together across scores and seeds (1,000 paired bootstrap draws). They condition on the fitted models and simulations. We recomputed 16 notebook-derived AUROCs from saved scores. Each agreed within reporting precision ($|\Delta|<0.00049$). All paired differences use unrounded scores.
 \subsubsection{Length control.} Every detector sees the window length. The \emph{length-only} control scores
 $s(w)=-n(w)$ (shorter is more anomalous, fixed in advance). With $A_n$, $B_n$ the attack and benign test windows with
 exactly $n$ real rows and $\mathrm{AUROC}_n(s)$ the AUROC of score $s$ on them, the \emph{length-matched AUROC} is
@@ -213,17 +213,17 @@ TabMlp & 0.693 & 0.750 & 0.988 & 0.990 & 0.851 & 0.887 \\
 TabResnet & 0.695 & 0.749 & 0.994 & 0.993 & 0.859 & 0.886 \\
 \quad matched & 0.559 & 0.471 & 0.988 & 0.968 & 0.734 & 0.667 \\
 \quad len.\,$\times$\,start & 0.547 & 0.370 & 0.991 & 0.972 & 0.732 & 0.602 \\
-Supervised head & 0.849 & -- & 0.727 & -- & 0.858 & -- \\
-\quad matched & 0.608 & -- & 0.333 & -- & 0.608 & -- \\
+Supervised head & 0.852 & -- & 0.726 & -- & 0.859 & -- \\
+\quad matched & 0.615 & -- & 0.333 & -- & 0.615 & -- \\
 \midrule
 Length only & 0.952 & 0.941 & 0.967 & 0.969 & 0.967 & 0.969 \\
 \bottomrule
 \end{tabular}
 \alt{Table of AUROC on DataReplay, DoSRandom and DoSDisruptive at windows of 32 and 5 messages. Length only scores 0.94 to 0.97 on all three. Reconstruction scores are 0.39 to 0.75 raw and 0.46 to 0.58 length-matched on DataReplay, 0.60 to 0.89 raw and 0.65 to 0.76 matched on DoSDisruptive, and 0.96 to 1.00 on DoSRandom either way. The supervised head scores 0.73 to 0.86 raw and 0.33 to 0.61 length-matched.}
 \caption{Rotating attacks vs.\ benign: test window AUROC, mean over seeds 0--3 (sd $<0.055$; supervised DoSRandom
-0.071, 0.189, DoSDisruptive matched 0.062). One-class: one-class ConvAE; Mahal.: Mahalanobis; TabMlp, TabResnet:
+0.071, 0.187, DoSDisruptive matched 0.062). One-class: one-class ConvAE; Mahal.: Mahalanobis; TabMlp, TabResnet:
 masked reconstruction; matched: length-matched; len.\,$\times$\,start: length\,$\times$\,link-start matched;
-supervised: own benign test windows; --: n/a.}
+supervised: only senders in both test splits for both classes; --: n/a.}
 \label{tab:other}
 \end{table}
 
@@ -261,12 +261,12 @@ Base + kNN & .877 & .527 & .622 & .734 & .973 & .075 & .439 & .866 & .999 & .528
 \bottomrule
 \end{tabular}
 \alt{Length has zero recall at every budget. At one percent false positives, F2MD recalls 0.676 of GridSybil and ConvAE recalls 0.723 of DoSRandom but only 0.022 of DataReplay.}
-\caption{Average precision (AP) and recall at or below each test false-positive rate at $T{=}32$. ConvAE and TabResnet use reconstruction (four seeds), kNN uses TimesNet with five neighbors (three seeds). Init. uses random weights. Mix10 includes 10\% of the evaluated attack in training and validation. Below the rule, supervised diagnostics combine length and link start (Base) with either ConvAE or trained kNN. AP depends on prevalence, so compare within attacks.}
+\caption{Average precision (AP) and recall at or below each test false-positive rate at $T{=}32$. ConvAE and TabResnet use reconstruction (four seeds), kNN uses TimesNet with five neighbors (three seeds). Init. uses random weights. Mix10 includes 10\% of the evaluated attack in training and validation. Below the rule, Base uses length and link start. Diagnostics pool out-of-fold scores. At 1\% on DoSRandom, Base recall is 0.176 pooled and zero in every fold. With ConvAE it is 0.987 pooled and within folds on average.}
 \label{tab:op}
 \end{table*}
 \subsubsection{RQ1.} Length alone reaches 0.941--0.969 AUROC (Table~\ref{tab:other}, Figure~\ref{fig:confound}). At $T{=}32$ every rotating attack window starts a link, compared with 80.1\% of benign windows. Holding length and start fixed, one-class ConvAE reconstruction scores 0.500 on DataReplay, 0.992 on DoSRandom and 0.717 on DoSDisruptive. Singletons carry 70\% of DataReplay and 89\% of DoS weight in Eq.~(\ref{eq:lm}). On DoSDisruptive, reconstruction scores 0.681 on singletons and 0.990 for $n\ge2$ (only 11\% of positives).
 
-Adding reconstruction to the supervised diagnostic raises out-of-fold AUROC from 0.959 to 0.962 on DataReplay, 0.972 to 1.000 on DoSRandom (rounded) and 0.972 to 0.987 on DoSDisruptive. At a 1\% false-positive cap, DoSRandom recall for length plus start is 0.176 pooled but zero within every fold. With reconstruction, pooled and mean within-fold recall both round to 0.987. Thus the strong combined result persists when cross-fold comparisons are excluded.
+Adding reconstruction to the supervised diagnostic raises out-of-fold AUROC from 0.959 to 0.962 on DataReplay, 0.972 to 1.000 on DoSRandom (rounded) and 0.972 to 0.987 on DoSDisruptive. Across the rotating attacks, mean within-fold recall for the metadata baseline is zero at a 1\% cap.
 
 \subsubsection{Practical thresholds.} At $T{=}32$, 3,107 of 60,142 benign windows (5.17\%, sender interval 4.83--5.52\%) tie at the maximum length score. The rate is 5.39\% in 0709 but 4.29\% in 1416, where a singleton alarm fits the 5\% budget. Thus length alone has zero recall at all three budgets in Table~\ref{tab:op}. We keep ties intact and report maximum test recall within each budget. This retrospective bound uses test labels. We also select thresholds on validation windows, benign for clean runs and mixed for Mix10. At the 99th percentile, GridSybil recall and realized test false-positive rate are 0.674 and 0.89\% for F2MD versus 0.621 and 1.02\% for trained TimesNet. Calibration can miss the target. At a strict 1\% test cap, F2MD also has higher recall (0.676 vs.\ 0.620) despite lower AUROC. We compute area under the precision--recall curve as non-interpolated average precision (AP).
 
@@ -331,7 +331,7 @@ Init. kNN-5 & $.772{\pm}.002$ & $.620{\pm}.001$ & $.697{\pm}.017$ & $.565{\pm}.0
 
 \subsubsection{Paired controls.} On the fixed GridSybil links, mean reconstruction AUROC ranged from 0.654 to 0.659 across six caps ($T{=}5$--64). The paired $T{=}5$ minus $T{=}64$ difference was $-0.001$ [$-0.014$, 0.011]. On identical $T{=}32$ test windows with shared benign training normalization, reconstruction scored 0.678 for benign-only training, 0.605 for mixed training and 0.608 with supervision. Benign-only minus mixed was 0.073 [0.066, 0.080]. The supervised reconstruction gain over mixed was 0.003 with an interval spanning zero. The head scored 0.916.
 
-\subsubsection{Transfer stability.} Both supervised heads saw the same 199,834 DoSRandom test positives. Table~\ref{tab:other} uses 45,448 benign negatives (raw AUROC 0.727, matched 0.333). On a shared set of 60,142 negatives, the original head scored 0.725 and the fixed-budget head $0.318\pm0.038$ (both raw). The negative cohort explains little of the reversal. Training membership, mixed versus benign scaling, update budget and validation-selected versus final checkpoints changed together.
+\subsubsection{Transfer stability.} The initial comparison included 130 benign and 43 DoSRandom sender keys assigned to validation for the original head. We restricted both classes to the intersection of test splits, excluding all training and validation keys from both pipelines. On 45,448 benign and 152,596 DoSRandom windows, raw AUROC was $0.726\pm0.071$ for the original head (four seeds) and $0.322\pm0.038$ for the fixed-budget head (three). Training membership, scaling, update budget and checkpoint selection changed together.
 
 \subsubsection{Random features.} A Gaussian projection of masked inputs to 128 dimensions scored 0.763 with cosine kNN-5 on the same 200,000 reference rows as TimesNet (random 0.840, pretrained 0.885). Different scaling limits architectural attribution.
 
@@ -360,17 +360,18 @@ DoSDisruptive & 0.864 & 0.395 & 0.908 & 0.407 \\
 
 \subsubsection{What the score detects.} A replay can preserve plausible motion. Random values can violate constraints within one message. This may explain why two attacks with similar length distributions can differ sharply after matching, but matching leaves position, timing and traffic context available. Genuine-track AUROC measures attacker membership, which may reflect geography or sender selection. For GridSybil, a receiver observing only the genuine link may see no evidence of simultaneous ghosts. Pooling by true sender answers a different question because it supplies the association a receiver must infer.
 
-\subsubsection{Choosing a detector.} At a 1\% test false-positive cap, GridSybil recall favors F2MD over clean TimesNet despite the latter's higher AUROC. Repeated attack patterns can also become close neighbors in a mixed bank. Mix10 reduces kNN-5 recall from 62.0\% to 3.2\% at this cap. A threshold flagging 1\% of mixed validation windows gives 2.5\% test recall at 0.81\% false positives. Validate the reference population and report realized alarm rates before relying on rankings.
+\subsubsection{Choosing a detector.} At a 1\% test false-positive cap, GridSybil recall favors F2MD over clean TimesNet despite the latter's higher AUROC. Repeated attack patterns can also become close neighbors in a mixed bank. Mix10 reduces kNN-5 recall from 62.0\% to 3.2\% at this cap. A threshold flagging 1\% of mixed validation windows gives 2.5\% test recall at 0.81\% false positives. Pooled predictions can break ties between identical inputs from different folds. Table~\ref{tab:op} shows why the pooled Base recall cannot be assumed achievable by one fitted model.
 
 \subsubsection{What a receiver sees.} Final length is retrospective. A full window closes on message $T$, but a partial window requires link expiry. We impose no online timeout and measure no alarm delay. Benign pseudonyms never rotate in these traces. Benign rotation could raise the singleton rate, changing which thresholds are feasible.
 
-\subsubsection{Limits.} The main protocol uses true sender IDs to separate shared pseudonym 1. In a separate GridSybil replay we grouped by receiver trace and pseudonym before windowing in every split and refitted each pipeline. On identical messages, supervised AUROC fell from 0.910 to 0.904 and mixed reconstruction rose from 0.513 to 0.520. Merging changed window counts. We processed each partition separately to preserve the vehicle split. The replay therefore omits collisions between transmitters in different partitions. We have no receiver-only estimate for clean TimesNet or one-class ConvAE.
+\subsubsection{Limits.} We also regrouped GridSybil by receiver trace and pseudonym before windowing in each split and refitted both ConvAEs. On identical messages, supervised AUROC fell from 0.910 to 0.904 and mixed reconstruction rose from 0.513 to 0.520. Merging changed window counts. Separate replays exclude collisions across partitions. We have no receiver-only estimate for clean TimesNet or one-class ConvAE.
 
 \subsubsection{Residual overlap.} We flagged test tracks whose counterpart in another training scenario started within 1\,s and 10\,m, overlapped at least half the track and had median separation at most 3\,m. These tracks account for 2.4\% of benign one-class and 3.5\% of mixed test windows at $T{=}32$. Removing them changed the audited GridSybil AUROCs by at most 0.005 (ConvAE, TabResnet and seed-0 TimesNet). Results concern one simulator \cite[Sec.~5]{heijden2018veremi}. TimesNet seed 0 used a T4 and seeds 1--2 used A100s with a different PyTorch version. Mix10 inputs were regenerated after seed 0. We verified seed 0 checkpoints and scores against archived checksums. Scaling, counts and test IDs agree across builds, but we could not verify the original training shards byte for byte. Excluding seed 0 preserves the direction of all four effects.
+\subsubsection{Artifacts.} The anonymous supplement provides protocols, split fingerprints, overlap counts and seed-level results. It excludes private sender lists, per-window scores and checkpoints. The aggregates support numerical checks. Repeating training requires the original inputs and implementation. For transfer, we also report actual sender intersections separately from split assignments because some assigned validation senders have no windows.
 \section{Conclusion}
 \label{sec:conclusion}
 
-On the pooled $T{=}32$ test split, length ranks rotating attacks well but gives zero deterministic recall at a 1\% false-positive cap. Matched reconstruction separates random claims much better than replay. The prefix study excludes later observations, so it cannot isolate the effect of link weighting in the original sweep. We recommend reporting attainable recall alongside matched rankings and separating ghost detection from evidence about the physical attacker. Changing the reference bank had the larger observed effect under contamination. Encoder comparisons also change scaling and checkpoint selection.
+On the pooled $T{=}32$ test split, length ranks rotating attacks well but gives zero deterministic recall at a 1\% false-positive cap. Matched reconstruction separates random claims much better than replay. First prefixes exclude later observations and cannot isolate link weighting. We recommend reporting attainable recall alongside matched rankings and separating ghost detection from evidence about the physical attacker. Changing the reference bank had the larger observed effect under contamination. Encoder comparisons also change scaling and checkpoint selection.
 \bibliographystyle{flairs}
 \bibliography{references}
 \end{document}

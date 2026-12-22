@@ -1,4 +1,4 @@
-# Review 5 statistical checks
+# Reviews 5 and 6 statistical checks
 
 Run from the repository root using the pinned training environment and the saved private scores. The existing analysis loaders read the original sender-disjoint cache, model outputs, archives and ghost flags. No model training or split edits are needed. The logistic diagnostics refit their five original folds. The offline HTML embeds aggregate and seed-level results only.
 
@@ -19,7 +19,8 @@ The supplement build requires Pandoc. PDF compilation requires the environment i
 
 ## Findings
 
-- In [transfer.csv](transfer.csv), the original four-seed head scored 0.727 on 45,448 benign negatives and 0.725 on 60,142. The fixed-budget three-seed head scored 0.321 and 0.318 respectively. The same 199,834 positive IDs appear throughout. The shift persists on common negatives and for seeds 0–2 individually. The evaluated transfer is unstable under changes in fitting. These comparisons do not isolate a single cause.
+- [overlap.csv](overlap.csv) distinguishes split assignments from observed period–sender keys. The original validation set included 130 benign keys covering 14,694 shared negatives. Of 43 validation-assigned DoSRandom keys (47,238 positives), 30 appeared in validation (33,650 positives in the transfer evaluation). We excluded all 43. Neither model had training overlap.
+- [transfer.csv](transfer.csv) restricts both classes to the intersection of test assignments with zero remaining training or validation overlap. Against 45,448 benign windows and 152,596 DoSRandom windows, raw head AUROC was 0.726 ± 0.071 over four original seeds and 0.322 ± 0.038 over three fixed-budget seeds. The difference persists. Several training choices changed together, so its cause remains unresolved.
 - In [controls.csv](controls.csv), the T5 minus T64 difference is −0.0010 [−0.0136, 0.0107]. T48 minus T64 is 0.0037 [0.0019, 0.0054]. These are exploratory, pointwise intervals. Supervised minus mixed reconstruction is 0.00301 [−0.00005, 0.00598]. Training seed SD and conditional sender uncertainty answer different questions.
 - In [folds.csv](folds.csv), pooled metadata-only recall on DoSRandom is 0.1756 at the 1% budget. Each within-fold recall is zero. With ConvAE, pooled and mean within-fold recall are 0.9874 and 0.9873. The sensitivity changes the calibration population as well as score pooling. It retains transductive ranks and uses labels. Neither estimate is a deployment threshold.
 - [banks.csv](banks.csv) compares equal-sized banks for each frozen encoder using seeds 1 and 2. For each comparison the sender bootstrap draws are shared between bank conditions. The pointwise intervals exclude zero for all eight contrasts. This does not identify the nearest neighbors' classes.

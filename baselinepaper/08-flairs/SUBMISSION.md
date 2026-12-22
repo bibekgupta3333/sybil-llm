@@ -11,3 +11,18 @@ The paper ends on page six. References span pages six and seven. The ZIP rebuilt
 Author approval and EasyChair registration/submission are separate. No submission was made.
 
 The [Review 5 and 6 analyses](analysis/revision5/README.md) cover paired intervals, transfer, fold sensitivity and the period-specific singleton rate. The [overlap audit](analysis/revision5/overlap.csv) confirms zero training and validation overlap for both supervised models after restricting transfer evaluation to jointly held-out senders.
+
+## Submission rules checked on 2026-12-21
+
+The [official FLAIRS-40 call](https://easychair.org/cfp/FLAIRS-40) specifies double-blind PDF review, six pages excluding references for full submissions and a seven-page publication limit. An appendix may follow the references for review. Reviewers may skip it and accepted papers must omit it from the final version.
+
+The public call does not confirm separate HTML uploads, supplementary links or a separate appendix page allowance. We did not inspect authenticated upload fields. Keep the HTML offline unless the venue confirms support. If submitting the PDF alone, revise the page 6 artifact statement to describe what is available without implying an attached supplement. Keep identifying repository links out of the anonymous paper.
+
+## Independent internal review of bcfd00e
+
+An independent AI reviewer read the seven-page PDF and its seven tables. This working assessment for the authors found no material numerical contradiction. It did not reproduce training or independently validate raw scores. The reviewer recommended minor revisions. This is an internal assessment and carries no conference decision.
+
+- **Pages 1, 2 and 6.** Qualify sender disjointness in the abstract. Similar tracks across scenarios still affect 2.4% of benign one-class and 3.5% of mixed test windows. Removing flagged tracks changed audited GridSybil AUROCs by at most 0.005.
+- **Pages 1 and 6.** Surface the use of physical sender information earlier. Receiver-only results cover two ConvAE configurations. Clean TimesNet and one-class ConvAE lack this evaluation.
+- **Table 4.** The caption discloses the pooling artifact. Prefer within-fold recall when discussing the supervised diagnostic. Pooled metadata recall of 0.176 on DoSRandom becomes zero within each fold. Neither diagnostic estimates deployed performance. Include attack prevalence when comparing average precision.
+- **Pages 5–6.** Highlight the supervised transfer reversal on the common cohort (0.726 versus 0.322 AUROC). Limit bank attribution to the two fitted seeds and tested contamination setting. The separate 1% pilot uses a smaller bank and stays outside the manuscript.

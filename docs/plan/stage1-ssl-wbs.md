@@ -1,6 +1,12 @@
 # WBS — RoadFM-Lite TimesNet plan: self-supervised pretraining (now) and few-shot fine-tuning (deferred)
 
-**2026-12-21 — FLAIRS review 5.** Updated the anonymous PDF, Overleaf ZIP and offline supplement. See `baselinepaper/08-flairs/analysis/revision5/README.md` for paired sender intervals and transfer, within-fold, period and decomposition checks. DoSRandom raw head AUROC was 0.725 versus 0.318 with the same negatives. At a 1% cap, within-fold recall was zero for metadata alone and 0.987 with ConvAE. No change to sender assignments, model training or submission status.
+**2026-12-21 — FLAIRS submission checks.** Independent internal review and public supplement rules recorded in `baselinepaper/08-flairs/SUBMISSION.md`. Review appendices may follow references. Separate HTML upload remains unconfirmed. No conference submission.
+
+**2026-12-21 — CPU contamination pilot.** Frozen clean T32 TimesNet seed 1, DoSRandom cosine kNN-5. Replacing 100 of 10,000 benign references with training attacks reduced raw AUROC from 0.98381444 to 0.83308562 on the same 5,000 windows per class. Zero sampled train/test sender overlap. No split changes. This single pilot is separate from the 200,000-reference study. See `baselinepaper/08-flairs/analysis/bank_pilot/`.
+
+**2026-12-21 — FLAIRS review 6.** The original supervised validation split overlapped the expanded transfer cohort. For all three rotating attacks, both classes now use only period–sender keys held out by both models. Training and validation overlap is zero after filtering. DoSRandom raw head AUROC is 0.726 versus 0.322. Only evaluation membership changed. Split assignments and model weights are unchanged. See `baselinepaper/08-flairs/analysis/revision5/overlap.csv`.
+
+**2026-12-21 — FLAIRS review 5.** Updated the anonymous PDF, Overleaf ZIP and offline supplement. See `baselinepaper/08-flairs/analysis/revision5/README.md` for paired sender intervals and transfer, within-fold, period and decomposition checks. Review 6 supersedes the shared transfer comparison. At a 1% cap, within-fold recall was zero for metadata alone and 0.987 with ConvAE. No change to sender assignments, model training or submission status.
 
 **2026-12-21 — Anonymous FLAIRS-40 review draft.** Use `baselinepaper/08-flairs/submission.pdf` and `flairs-overleaf.zip`. Six content pages with references starting on page six and ending on page seven. Verified against the conference kit and rebuilt with pdfLaTeX. Independent internal AI critique and statistical checks in `analysis/revision4/submission-audit.md`. T10 matched TabResnet SD corrected to 0.008 and unlabeled ghost ranges expanded to all six sizes. No split changes or submission.
 

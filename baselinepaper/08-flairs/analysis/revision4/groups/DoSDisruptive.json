@@ -1,0 +1,408 @@
+{
+  "all": {
+    "window": {
+      "negative": 60142,
+      "positive": 199826,
+      "models": {
+        "pretrained_knn_k5": {
+          "per_seed": [
+            0.8586895228059279,
+            0.8606889169960427,
+            0.8671719085921004
+          ],
+          "mean": 0.8621834494646903,
+          "sd": 0.004434291108085553
+        },
+        "random_knn_k5": {
+          "per_seed": [
+            0.902677563193523,
+            0.9038756604248822,
+            0.9116013197618738
+          ],
+          "mean": 0.9060515144600929,
+          "sd": 0.0048434608917284645
+        },
+        "oc_convae_knn_k5": {
+          "per_seed": [
+            0.29497934049119356,
+            0.347895235613655,
+            0.3541649201450867,
+            0.35608387260569385
+          ],
+          "mean": 0.3382808422139073,
+          "sd": 0.029078677381327307
+        },
+        "oc_convae_reconstruction": {
+          "per_seed": [
+            0.611487277135857,
+            0.5835549401042656,
+            0.6051286770815807,
+            0.5934154121920863
+          ],
+          "mean": 0.5983965766284474,
+          "sd": 0.012406635189066774
+        },
+        "length": {
+          "per_seed": [
+            0.9674619784098601
+          ],
+          "mean": 0.9674619784098601,
+          "sd": null
+        }
+      },
+      "differences": {
+        "pretrained_knn_k5 minus random_knn_k5": {
+          "mean": -0.043868064995402634,
+          "per_seed": [
+            -0.04398804038759507,
+            -0.04318674342883955,
+            -0.04442941116977339
+          ]
+        },
+        "pretrained_knn_k5 minus oc_convae_knn_k5": {
+          "mean": 0.523902607250783
+        },
+        "pretrained_knn_k5 minus oc_convae_reconstruction": {
+          "mean": 0.2637868728362429
+        },
+        "pretrained_knn_k5 minus length": {
+          "mean": -0.10527852894516987
+        },
+        "random_knn_k5 minus length": {
+          "mean": -0.061410463949767236
+        },
+        "oc_convae_knn_k5 minus length": {
+          "mean": -0.6291811361959528
+        },
+        "oc_convae_reconstruction minus length": {
+          "mean": -0.3690654017814128
+        }
+      }
+    },
+    "link_mean": {
+      "negative": 48188,
+      "positive": 199826,
+      "models": {
+        "pretrained_knn_k5": {
+          "per_seed": [
+            0.853586754700878,
+            0.8550858356299323,
+            0.8618198644225805
+          ],
+          "mean": 0.8568308182511304,
+          "sd": 0.004385173563681414
+        },
+        "random_knn_k5": {
+          "per_seed": [
+            0.895577086301822,
+            0.897452650401267,
+            0.9056582959431699
+          ],
+          "mean": 0.899562677548753,
+          "sd": 0.005361609635225938
+        },
+        "oc_convae_knn_k5": {
+          "per_seed": [
+            0.2822204053726626,
+            0.33762709434397264,
+            0.3427628079011956,
+            0.3473722866253149
+          ],
+          "mean": 0.32749564856078645,
+          "sd": 0.030444817481661814
+        },
+        "oc_convae_reconstruction": {
+          "per_seed": [
+            0.5951520008221047,
+            0.5667949049079357,
+            0.5891993889751735,
+            0.5779454249439562
+          ],
+          "mean": 0.5822729299122925,
+          "sd": 0.012545156567857945
+        },
+        "length": {
+          "per_seed": [
+            0.9660532738937345
+          ],
+          "mean": 0.9660532738937345,
+          "sd": null
+        }
+      },
+      "differences": {
+        "pretrained_knn_k5 minus random_knn_k5": {
+          "mean": -0.042731859297622576,
+          "per_seed": [
+            -0.04199033160094401,
+            -0.04236681477133464,
+            -0.043838431520589416
+          ]
+        },
+        "pretrained_knn_k5 minus oc_convae_knn_k5": {
+          "mean": 0.5293351696903439
+        },
+        "pretrained_knn_k5 minus oc_convae_reconstruction": {
+          "mean": 0.2745578883388379
+        },
+        "pretrained_knn_k5 minus length": {
+          "mean": -0.10922245564260413
+        },
+        "random_knn_k5 minus length": {
+          "mean": -0.06649059634498156
+        },
+        "oc_convae_knn_k5 minus length": {
+          "mean": -0.6385576253329481
+        },
+        "oc_convae_reconstruction minus length": {
+          "mean": -0.383780343981442
+        }
+      }
+    },
+    "link_max": {
+      "negative": 48188,
+      "positive": 199826,
+      "models": {
+        "pretrained_knn_k5": {
+          "per_seed": [
+            0.8391211708673141,
+            0.841246628122954,
+            0.8485495932033627
+          ],
+          "mean": 0.8429724640645436,
+          "sd": 0.004945469564124991
+        },
+        "random_knn_k5": {
+          "per_seed": [
+            0.8842371317744703,
+            0.8858853421971594,
+            0.8946562948110501
+          ],
+          "mean": 0.8882595895942266,
+          "sd": 0.00560067206882962
+        },
+        "oc_convae_knn_k5": {
+          "per_seed": [
+            0.2705782900863105,
+            0.3240728892923263,
+            0.3293586451901541,
+            0.33421774653959735
+          ],
+          "mean": 0.3145568927770971,
+          "sd": 0.029610317624547557
+        },
+        "oc_convae_reconstruction": {
+          "per_seed": [
+            0.581232435832522,
+            0.5521237863095122,
+            0.5746561193201146,
+            0.563846778954684
+          ],
+          "mean": 0.5679647801042083,
+          "sd": 0.01276322486545447
+        },
+        "length": {
+          "per_seed": [
+            0.9593902694763388
+          ],
+          "mean": 0.9593902694763388,
+          "sd": null
+        }
+      },
+      "differences": {
+        "pretrained_knn_k5 minus random_knn_k5": {
+          "mean": -0.04528712552968295,
+          "per_seed": [
+            -0.045115960907156194,
+            -0.04463871407420539,
+            -0.046106701607687484
+          ]
+        },
+        "pretrained_knn_k5 minus oc_convae_knn_k5": {
+          "mean": 0.5284155712874465
+        },
+        "pretrained_knn_k5 minus oc_convae_reconstruction": {
+          "mean": 0.27500768396033537
+        },
+        "pretrained_knn_k5 minus length": {
+          "mean": -0.11641780541179514
+        },
+        "random_knn_k5 minus length": {
+          "mean": -0.07113067988211219
+        },
+        "oc_convae_knn_k5 minus length": {
+          "mean": -0.6448333766992417
+        },
+        "oc_convae_reconstruction minus length": {
+          "mean": -0.3914254893721305
+        }
+      }
+    },
+    "sender_mean": {
+      "negative": 525,
+      "positive": 173,
+      "models": {
+        "pretrained_knn_k5": {
+          "per_seed": [
+            0.9800275254610515,
+            0.9808753096614368,
+            0.9856206991467107
+          ],
+          "mean": 0.9821745114230663,
+          "sd": 0.003014438900119474
+        },
+        "random_knn_k5": {
+          "per_seed": [
+            0.9925461051472612,
+            0.9904431599229288,
+            0.9934379300853289
+          ],
+          "mean": 0.9921423983851728,
+          "sd": 0.0015376594043276766
+        },
+        "oc_convae_knn_k5": {
+          "per_seed": [
+            0.010944123314065498,
+            0.025455546380401865,
+            0.03424167354803191,
+            0.02788879713735205
+          ],
+          "mean": 0.02463253509496283,
+          "sd": 0.009848667404922093
+        },
+        "oc_convae_reconstruction": {
+          "per_seed": [
+            0.8571098265895953,
+            0.8197853014037985,
+            0.8435232590145885,
+            0.8344508670520232
+          ],
+          "mean": 0.8387173135150015,
+          "sd": 0.015684443432313264
+        },
+        "length": {
+          "per_seed": [
+            1.0
+          ],
+          "mean": 1.0,
+          "sd": null
+        }
+      },
+      "differences": {
+        "pretrained_knn_k5 minus random_knn_k5": {
+          "mean": -0.009967886962106487,
+          "per_seed": [
+            -0.012518579686209619,
+            -0.009567850261491984,
+            -0.007817230938618192
+          ]
+        },
+        "pretrained_knn_k5 minus oc_convae_knn_k5": {
+          "mean": 0.9575419763281035
+        },
+        "pretrained_knn_k5 minus oc_convae_reconstruction": {
+          "mean": 0.14345719790806488
+        },
+        "pretrained_knn_k5 minus length": {
+          "mean": -0.017825488576933668
+        },
+        "random_knn_k5 minus length": {
+          "mean": -0.007857601614827181
+        },
+        "oc_convae_knn_k5 minus length": {
+          "mean": -0.9753674649050371
+        },
+        "oc_convae_reconstruction minus length": {
+          "mean": -0.16128268648499855
+        }
+      }
+    },
+    "sender_max": {
+      "negative": 525,
+      "positive": 173,
+      "models": {
+        "pretrained_knn_k5": {
+          "per_seed": [
+            0.9305697770437655,
+            0.9296118909991742,
+            0.9501458849435728
+          ],
+          "mean": 0.9367758509955042,
+          "sd": 0.011588690273192481
+        },
+        "random_knn_k5": {
+          "per_seed": [
+            0.9758987063033305,
+            0.9776273052573631,
+            0.9842113955408753
+          ],
+          "mean": 0.9792458023671896,
+          "sd": 0.004386325371069275
+        },
+        "oc_convae_knn_k5": {
+          "per_seed": [
+            0.038601706578585186,
+            0.055876685934489384,
+            0.05370767960363335,
+            0.05178089733003028
+          ],
+          "mean": 0.04999174236168455,
+          "sd": 0.007775490147084815
+        },
+        "oc_convae_reconstruction": {
+          "per_seed": [
+            0.9047398843930636,
+            0.9044976603358106,
+            0.8943132397467658,
+            0.8968345719790806
+          ],
+          "mean": 0.9000963391136801,
+          "sd": 0.005323454529720951
+        },
+        "length": {
+          "per_seed": [
+            0.579047619047619
+          ],
+          "mean": 0.579047619047619,
+          "sd": null
+        }
+      },
+      "differences": {
+        "pretrained_knn_k5 minus random_knn_k5": {
+          "mean": -0.04246995137168541,
+          "per_seed": [
+            -0.045328929259565,
+            -0.04801541425818889,
+            -0.03406551059730256
+          ]
+        },
+        "pretrained_knn_k5 minus oc_convae_knn_k5": {
+          "mean": 0.8867841086338196
+        },
+        "pretrained_knn_k5 minus oc_convae_reconstruction": {
+          "mean": 0.036679511881824056
+        },
+        "pretrained_knn_k5 minus length": {
+          "mean": 0.35772823194788517
+        },
+        "random_knn_k5 minus length": {
+          "mean": 0.4001981833195706
+        },
+        "oc_convae_knn_k5 minus length": {
+          "mean": -0.5290558766859345
+        },
+        "oc_convae_reconstruction minus length": {
+          "mean": 0.3210487200660611
+        }
+      }
+    }
+  },
+  "config": {
+    "T": 32,
+    "length_score": "-n before pooling",
+    "bootstrap_seed": 20261205,
+    "reps": 1000,
+    "seeds": "TimesNet 0-2, ConvAE 0-3, length deterministic",
+    "pooling": "mean or maximum over windows directly within link or group:sender",
+    "interval": "paired sender percentile, fixed seeds averaged after AUROC"
+  }
+}

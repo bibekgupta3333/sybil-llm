@@ -15,35 +15,18 @@
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
-% --- Draft macros ------------------------------------------------------------------------------------
-% \pending{..}: a value that does not exist yet (runs under the one-protocol sweep are not finished).
-% \prelim{..}:  a number from the earlier studies (different protocol; seeds 0--3 where available); replace before submission.
-% \todo{..}:    a note to the authors. Set \drafttrue / \draftfalse below.
-\newif\ifdraft
-\drafttrue
-\newcommand{\pending}[1]{\ifdraft\textcolor{red}{#1}\else#1\fi}
-\newcommand{\prelim}[1]{\ifdraft\textcolor{blue}{#1}\else#1\fi}
-\newcommand{\todo}[1]{\ifdraft\textcolor{red}{[\textbf{TODO:} #1]}\fi}
-\newcommand{\tbd}{\pending{--}}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage{fontawesome5}
+% diagram box: icon left of a centered multi-line label
+\newcommand{\bx}[3]{{\color{#1!80!black}\footnotesize#2}\hspace{1.5pt}{\def\arraystretch{0.85}\begin{tabular}{@{}c@{}}#3\end{tabular}}}
 
+\providecommand{\alt}[1]{}
 \begin{document}
-
-\title{When Does Reconstruction Detect a Sybil? An Empirical Study of Autoencoder Anomaly Detection on
-VeReMi-Extension\ifdraft\thanks{\textcolor{red}{Draft of 2026-11-18. Red = pending or to do; blue = preliminary
-numbers from earlier studies (mostly four seeds) under a different protocol. Not for distribution.}}\fi}
-
-\author{\IEEEauthorblockN{Bibek Gupta}
-\IEEEauthorblockA{\textit{Department of Computer Science} \\
-\textit{Florida Polytechnic University}\\
-Lakeland, FL, USA \\
-\todo{email}}
-\and
-\IEEEauthorblockN{\todo{Advisor name}}
-\IEEEauthorblockA{\textit{Department of Computer Science} \\
-\textit{Florida Polytechnic University}\\
-Lakeland, FL, USA \\
-\todo{email}}}
-
+\title{When Does Reconstruction Detect a Sybil? Sequence Length and Ghost Detection on VeReMi-Extension}
+\author{\IEEEauthorblockN{Bibek Gupta, Ayesha Dina and Luis Jaimes}
+\IEEEauthorblockA{Department of Computer Science, Florida Polytechnic University\\
+Lakeland, FL 33805, USA}}
 \maketitle
 
 \input{sections/00-abstract}

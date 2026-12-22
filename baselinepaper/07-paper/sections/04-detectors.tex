@@ -1,134 +1,60 @@
-% 04-detectors.tex -- Sources: 05-protocol/protocol.md section 4, hyperparameters-neural.md,
-% hyperparameters-classical.md. Parameter counts and settings are real and frozen (2026-11-10).
-\section{Detectors}\label{sec:detectors}
+\subsection{Detectors and Evaluation}\label{sec:method}
 
-\todo{Open decision: the LSTM autoencoder has an epoch cap of 100, the convolutional autoencoder 300. The cap was
-set for wall-clock reasons before any test score (hyperparameters-neural.md, Section 5). Either keep 100 and report
-how many LSTM runs stopped at the cap, or raise it to 300 (up to about 11.7\,h for this detector alone) before the
-sweep starts. It must not be changed after the first LSTM test score.}
-\todo{citation-keys.md has no key for Isolation Forest, the one-class SVM, PCA reconstruction, kNN distance or
-Adam. Add keys or leave these methods uncited.}
+\subsubsection{Convolutional autoencoder.} The ConvAE reads the 13 features plus the mask ($14\times T$). Three Conv1d
+layers ($14{\to}32{\to}64{\to}64$, kernel 3, batch normalization, ReLU; stride 2 in two of them for $T\ge20$, one for
+$T=10$, none for $T=5$) and a linear map give a latent $z\in\mathbb{R}^{16}$; transposed convolutions decode to
+$13\times T$. The loss is the mean squared error over real rows; 50,813 ($T{=}5$) to 80,189 ($T{=}64$) parameters.
 
-All detectors read the same windows and masks and output one or more scores per window, higher meaning more
-anomalous (Table~\ref{tab:detectors}). The scoring function receives features and mask only: no split name, no
-vehicle key and no label. \textbf{Every detector can see the window length.} The mask is an input channel of the
-autoencoders, and for a one-row window every window statistic has zero spread. Length is therefore controlled in
-the evaluation (Section~\ref{sec:evaluation}), not by the features.
+\subsubsection{Training regimes.} The same ConvAE is trained in three ways. \emph{Benign-labeled (one-class)}: benign
+windows only; labels select the training data but never enter the loss, and benign validation windows drive model
+selection. \emph{Unlabeled} (label-free): the mixed benign\,+\,GridSybil windows; training opens no label file and
+validates on the mixed validation windows. \emph{Supervised}: a head on $z$ (linear $16{\to}32$, ReLU, dropout 0.2,
+linear $32{\to}1$; 51,390 to 80,766 parameters in total) is trained jointly on binary cross-entropy (positive weight
+$n_\text{benign}/n_\text{GridSybil}$) plus the reconstruction loss. GridSybil is the only attack in training or validation.
 
-\begin{table*}[t]
-\caption{Detectors and their frozen settings. ``Unsup.'' denotes the four regimes without labels in training
-(benign-only, benign-gridfolders, mix-all, mix-gridfolders). Stochastic detectors use seeds 0--4.}
-\label{tab:detectors}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{2.5cm}p{1.1cm}p{7.4cm}rp{2.9cm}l@{}}
-\toprule
-Detector & Regimes & Model and frozen settings & Params. & Score & Seeds \\
-\midrule
-Convolutional autoencoder (Conv-AE) & unsup. &
-Conv1d $14{\to}32{\to}64{\to}64$ (kernel 3, strides 1, 2, 2), batch normalization, ReLU; latent 16; mirrored
-transposed-convolution decoder to 13 features. Masked MSE on real rows; at most 300 epochs &
-63{,}293 & reconstruction error; Mahalanobis distance of the latent & 0--4 \\
-LSTM autoencoder (LSTM-AE) & unsup. &
-LSTM $14{\to}80$, state at the last real row, linear to latent 16; latent repeated over 32 rows, LSTM
-$16{\to}80$, linear to 13. Loss and training as Conv-AE; at most 100 epochs &
-64{,}429 & reconstruction error & 0--4 \\
-PCA & unsup. &
-Window statistics; smallest number of components explaining $\ge 95\%$ of training variance &
--- & reconstruction error & single \\
-Isolation Forest & unsup. &
-Window statistics; 100 trees, 256 windows per tree, all training windows &
--- & negated decision function & 0--4 \\
-One-class SVM & unsup. &
-Window statistics; RBF kernel, $\gamma=$ ``scale'', $\nu=0.5$; 20{,}000-window subsample &
--- & negated decision function & 0--4 \\
-kNN distance & unsup. &
-Window statistics; Euclidean, $k=5$, exact search; reference set = 20{,}000-window subsample &
--- & mean distance to the $k$ nearest & 0--4 \\
-\midrule
-Conv-AE + classifier head (Sup-AE) & superv. &
-Conv-AE plus head on the latent (linear $16{\to}32$, ReLU, dropout 0.2, linear $32{\to}1$); binary cross-entropy
-with positive weight $502{,}773/229{,}080=2.195$ plus $1.0\times$ masked MSE; at most 100 epochs &
-63{,}870 & $P(\text{attack})$ & 0--4 \\
-Window statistics + logistic regression & superv. &
-$L_2$ penalty, $C=1.0$, L-BFGS, at most 1{,}000 iterations, no class weights &
--- & $P(\text{attack})$ & single \\
-\midrule
-Length only (control) & none & Not trained & 0 & $-n$ (number of real rows) & single \\
-\bottomrule
-\end{tabular}
-\end{table*}
+\subsubsection{Scores.} Higher means more anomalous (directions fixed; score files saved before any test label was
+read): \emph{reconstruction error} over real rows; \emph{Mahalanobis distance} of $z$ to a Gaussian fitted on the
+training latents~\cite{denouden2018improving} (covariance plus a ridge of $10^{-6}$ for the $T{=}64$ models and the
+unlabeled $T{=}48$ model, computed afterwards from its checkpoints; elsewhere shrunk by 1\% toward a scaled identity
+when its condition number exceeds $10^{6}$); the head's attack probability.
 
-\subsection{Neural Detectors}
+\subsubsection{Masked autoencoder.} A masked-cell autoencoder inspired by pytorch-widedeep's self-supervised
+encoder--decoder trainer~\cite{zaurin2023widedeep,widedeepdocs}, re-implemented in PyTorch, sees a window flattened
+to $13T$ columns plus its $T$ mask values; each real cell is hidden (zeroed) with probability 0.2. The encoder is
+TabMlp ($14T{\to}64{\to}16$, ReLU, dropout 0.1) or TabResnet (dense residual blocks of widths 64, 32 and 16, dropout
+0.1), with a mirrored decoder (TabMlp 10,897 to 113,616, TabResnet 26,272 to 128,224 parameters). The loss is the
+squared error on hidden cells over the batch variance of their feature. Deviations from widedeep 1.7.0: masked
+encoder input, linear output, per-feature variance, narrower layers; padding is never hidden or scored. Its main
+score, \emph{masked reconstruction}, hides five fixed cell groups in turn. It uses the one-class ConvAE windows.
 
-The convolutional autoencoder and its supervised variant were developed in our earlier single-seed studies and are
-used unchanged. The 14 input channels are the 13 features and the mask; the loss is the mean squared error over
-real rows. The reconstruction score of a window is the mean over features of the per-feature squared error over
-its real rows. The second score is the Mahalanobis distance of the latent vector to the latent vectors of all
-training windows of the regime~\cite{denouden2018improving}.
+\subsubsection{Self-supervised TimesNet.} We pretrain a TimesNet encoder~\cite{wu2023timesnet}
+(four TimesBlocks, width 128, feed-forward width 64; 2,301,312 parameters) on the one-class $T{=}32$ training windows
+with masked reconstruction (loss weight 1), heads that detect kinematic violations we inject, and a contrastive loss
+over physically consistent augmentations (weight 0.3 each; AdamW, cosine decay, 20 epochs). Its pooled embedding
+$z\in\mathbb{R}^{128}$ is scored by \emph{kNN-5} (one minus the mean cosine similarity to the 5 nearest of 200,000
+benign training windows) and by Mahalanobis distance; a \emph{random-init} control scores an untrained encoder. For windows with fewer than two messages, we substitute the corresponding validation median for undefined reconstruction error (5.2\% of benign test windows, 8.4\% of GridSybil, 70.2\% of DataReplay and 88.8\% of each DoS attack). For each seed (0--2), we also add unlabeled windows of one attack to form 10\% of training and validation (Mix10). We fit scaling and the reference bank on the resulting training pool and select checkpoints on mixed validation. We evaluate each model on the attack used for contamination. Test windows stay fixed.
 
-The LSTM autoencoder is a recurrent reference \emph{of matched size on our input}: same latent size (16) and a
-parameter count within 1.8\% of the convolutional model (64{,}429 against 63{,}293). It is not a replication of a
-published model; published LSTM autoencoders for this task use other sequence units and
-features~\cite{alladi2021deep,vishwanath2026federated}. One architecture was fixed; nothing was tuned.
+\subsubsection{Simple baselines.} \emph{F2MD checks}: the reference detector of VeReMi-Extension~\cite{kamel2020veremi},
+F2MD's plausibility and consistency checks~\cite{kamel2020simulation} with confidence-range tolerance (a message is
+flagged when any check is at most 0.28125), re-run offline on the raw receiver files; the window score is the share of
+flagged messages. Its consistency checks may use the pseudonym's messages before the window. \emph{Kinematic
+residual}: the mean of $r=\lVert p_i-p_{i-1}-v_{i-1}\Delta t\rVert$ over consecutive real rows $\le$1.5\,s apart ($p$ claimed position, $v$ velocity; else 0). \emph{kNN-5} (mean distance to the 5 nearest of 100,000 benign
+training windows) and \emph{Isolation Forest} use flattened windows (one fit).
 
-The three neural detectors share one training setup: Adam with learning rate $10^{-3}$ and weight decay
-$10^{-5}$, batch size 256, gradient clipping at norm 1.0, learning-rate halving after 5 epochs without
-improvement, and early stopping after 10 such epochs with the best-epoch weights restored.
+\subsubsection{Training.} The autoencoders use Adam (weight decay $10^{-5}$; masked AE: AdamW, 0.01), learning rate
+$10^{-3}$, batch 256, halving on a validation plateau, and early stopping on validation reconstruction error
+(patience 10, at most 300 epochs; patience 5 for the one-class and masked models at $T=64$) or, for supervised models,
+validation AUROC (patience 10, at most 100 epochs); seeds 0--3 at every $T$.
 
-\subsection{Detectors on Window Statistics}
+\subsubsection{Metrics.} We compare each attack with benign test windows from the same input. We report mean AUROC and sample SD over four seeds unless specified. Our 95\% percentile intervals resample test senders together across scores and seeds (1,000 paired bootstrap draws). They condition on the fitted models and simulations. We recomputed all 16 notebook-derived AUROCs from saved scores. Each agreed at source precision ($|\Delta|<0.00049$). The supplement gives split hashes, runtimes and bank comparisons.
+\subsubsection{Length control.} Every detector sees the window length. The \emph{length-only} control scores
+$s(w)=-n(w)$ (shorter is more anomalous, fixed in advance). With $A_n$, $B_n$ the attack and benign test windows with
+exactly $n$ real rows and $\mathrm{AUROC}_n(s)$ the AUROC of score $s$ on them, the \emph{length-matched AUROC} is
+\begin{equation}\label{eq:lm}
+\mathrm{AUROC}_{\mathrm{LM}}(s)=\frac{\sum_{n\in\mathcal{N}} A_n\,\mathrm{AUROC}_n(s)}{\sum_{n\in\mathcal{N}} A_n},
+\end{equation}
+\alt{Length-matched AUROC: the sum over window lengths n of the number of attack windows with n rows times the AUROC on windows of length n, divided by the total number of attack windows over the lengths that contain both attack and benign windows.}
+where $\mathcal{N}=\{n : A_n>0,\ B_n>0\}$; it is 0.5 for length only. The
+\emph{length\,$\times$\,link-start matched} AUROC uses strata (length, link start or not). We renormalize weights over strata containing both classes. A sensitivity analysis excludes singletons.
 
-The four classical one-class detectors and the logistic regression read 65 window statistics: for each of the 13
-features, the mean, standard deviation, minimum, maximum and last-minus-first value over the real rows. The
-number of rows is not among them, but a one-row window has zero standard deviation and zero last-minus-first in
-every feature. The statistics are scaled with the mean and standard deviation of the regime's whole training
-pool. The one-class SVM and the kNN reference set use one fixed subsample of 20{,}000 training windows, drawn with
-the run's seed; the other detectors are fitted on every training window. Parameters are the defaults of
-scikit-learn 1.9.1 where one exists.
-
-\subsection{Model Selection}
-
-Nothing is tuned on the test set, and no hyperparameter search was run. Model selection uses the validation pool
-of the regime only: the lowest validation reconstruction loss for the autoencoders, and the highest validation
-AUROC (benign against GridSybil) for the supervised autoencoder. In the mix regimes the validation pool contains
-unlabeled GridSybil windows, like the training pool, so no benign-only validation signal enters these runs. The
-classical detectors use no validation data. All hyperparameters in Table~\ref{tab:detectors} were written down
-before any of these detectors scored a test split.
-
-\subsection{Disclosure of Prior Test Exposure}\label{sec:exposure}
-
-The protocol is not blind for two detectors. The convolutional autoencoder and the supervised model were developed
-earlier, and seed-0 results of the benign-only autoencoder \emph{on this same test set} were known when the
-protocol was written: window AUROC \prelim{0.736\,/\,0.391\,/\,0.973\,/\,0.611} for GridSybil\,/\,DataReplay\,/\,%
-DoSRandom\,/\,DoSDisruptive. The supervised model had been evaluated on a different split. The architecture and
-training settings of both are frozen as they were. The reference detectors (LSTM autoencoder, PCA, Isolation
-Forest, one-class SVM, kNN, logistic regression) had no exposure to any test result. Any advantage from this
-exposure therefore favors the convolutional autoencoder in comparison C5.
-
-\subsection{Masked Autoencoder of the Earlier Studies}\label{sec:det-mae}
-
-\todo{This detector belongs to the earlier studies of Section~\ref{sec:res-prelim}; it is not part of the
-protocol, the sweep or Table~\ref{tab:detectors}, and is removed with that subsection unless it is added to the
-protocol before the sweep.}
-One earlier study replaced the convolutional autoencoder by a masked autoencoder that follows the encoder--decoder
-self-supervised pretraining of the pytorch-widedeep library~\cite{zaurin2023widedeep,widedeepdocs},
-re-implemented in PyTorch from the source of version 1.7.0. A window is flattened to $13T$ continuous columns, and
-its $T$ row-mask values are appended as extra inputs. In every training step each real cell is hidden with
-probability 0.2 and set to zero; the encoder (TabMlp, $14T{\to}64{\to}16$, ReLU and dropout 0.1 per layer) reads
-the masked input, and a mirrored decoder ($16{\to}64{\to}13T$, linear output) reconstructs the window. The loss is
-the squared error on the hidden cells divided by the batch variance of the cell's feature, averaged per window
-(the library's encoder--decoder loss). Padding cells are never hidden, in the loss or scored. Training uses AdamW
-(learning rate $10^{-3}$, weight decay 0.01, the library default), batch size 256, and learning-rate halving and
-early stopping on the benign validation masked-reconstruction error; the model has 113{,}616, 85{,}760 and
-57{,}904 parameters at $T=64$, 48 and 32. It deviates from the library in four respects: the encoder reads the
-masked input (in version 1.7.0 the TabMlp path passes the clean input to the encoder and restricts only the loss
-to the hidden cells), the decoder output is linear, the loss variance is pooled per feature rather than per
-flattened column, and the layers are narrower, with a latent of 16 as in the convolutional model. Three scores are
-computed per window: the \emph{masked reconstruction} error, where the cells are split once into five fixed
-groups, each group is hidden in turn, and every real cell is scored while hidden; the full reconstruction error
-with nothing hidden; and the Mahalanobis distance of the latent to the benign training latents. It was trained on
-benign windows only, on exactly the windows of the benign-only convolutional autoencoder at each $T$, with
-seeds 0--3. A second encoder, TabResnet (dense residual blocks of widths 64, 32 and 16, dropout 0.1, with a
-mirrored decoder and a linear output layer; 128{,}224, 100{,}576 and 72{,}928 parameters at $T=64$, 48 and 32),
-was trained in the same way on the same windows, also reading the masked input, with the same scores and seeds.
+\subsubsection{Score combination.} As a supervised diagnostic we fit logistic regression to test labels in five stratified folds grouped by sender. We predict each held-out fold from one-hot length and a start indicator, then add a cubic spline of the pooled reconstruction rank (five knots). Both fits use the same folds, unweighted L2 regularization and $C=100$. Ranks use no labels. Fitted probabilities for identical inputs can differ across folds. These diagnostics require attack labels and have no independently calibrated threshold.

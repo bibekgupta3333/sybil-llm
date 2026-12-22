@@ -1,13 +1,32 @@
 #!/usr/bin/env bash
-# Local preview build with tectonic (no pdfLaTeX on the Mac). The FLAIRS style needs pdfLaTeX (accessibility package,
-# \pdfpagewidth, \pdfinfo), so this compiles a temp copy with those lines disabled; the files here stay unmodified
-# for submission (Overleaf, compiler pdfLaTeX). Output: Gupta.pdf (FLAIRS asks for the last name as file name). The preview adds OT1 fontenc so XeTeX uses Times like pdfLaTeX.
+# Use pdfLaTeX with the official FLAIRS-40 style and accessibility package.
 set -euo pipefail
 cd "$(dirname "$0")"
-TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
-cp -R main.tex flairs.sty flairs.bst references.bib figures "$TMP/"
-sed -i.bak 's/^\\usepackage\[tagged, highstructure\]{accessibility}/%&/' "$TMP/flairs.sty"
-sed -i.bak -e 's/^\\setlength{\\pdfpage/%&/' -e 's/^\\pdfinfo{/\\iffalse{/' -e 's/^\/Keywords (.*)}$/&\\fi/' -e 's/^\\usepackage{times}/\\usepackage[OT1]{fontenc}&/' "$TMP/main.tex"
-(cd "$TMP" && tectonic -X compile main.tex 2>&1 | grep -E "error|Overfull" || true)
-cp "$TMP/main.pdf" Gupta.pdf
-echo "built Gupta.pdf"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/figures"
+cp main.tex references.bib flairs.sty flairs.bst "$tmp/"
+cp figures/length_confound.pdf "$tmp/figures/"
+(
+    cd "$tmp"
+    compile() {
+        pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex > engine.log || {
+            tail -25 engine.log
+            exit 1
+        }
+    }
+    compile
+    bibtex main
+    compile
+    compile
+    compile
+    if grep -E 'Overfull|undefined (references|citations)|multiply defined|Rerun to get cross-references' main.log; then
+        exit 1
+    fi
+    grep -E 'Warning|Output written' main.log || true
+    zip -q -X submission.zip main.tex references.bib flairs.sty flairs.bst figures/length_confound.pdf
+)
+cp "$tmp/main.pdf" submission.pdf
+cp "$tmp/submission.zip" flairs-overleaf.zip
+cp main.tex references.bib flairs.sty flairs.bst flairs-overleaf/
+cp figures/length_confound.pdf flairs-overleaf/figures/

@@ -1,0 +1,22 @@
+# FLAIRS numerical audit · 2026-12-21
+
+Compared the original benchmark rows in `main.tex` with local saved results at three decimals. Paths below are relative to `08-flairs/analysis/`. This checks reporting, without rerunning inference, reconstructing splits or validating training counts. TimesNet and paired controls were checked separately below.
+
+**One numerical correction.** In GridSybil, length-matched TabResnet at T10 now reads **0.681 ± 0.008**. The previous draft printed 0.681 ± 0.007. The four-seed mean and sample SD are 0.68077803 and 0.00754240 in `other_rescore/results.json`, cell `mae_resnet|T10|GridSybil`, summary `masked_recon.length_matched`. The earlier slide export rounds the SD to 0.0075.
+
+- **GridSybil across T.** All 66 AUROC means and the remaining 59 SDs agree across T64/48/32/20/10/5 with `review_v3/metrics/results.md`, `oneclass_rescore/results.md`, `other_rescore/results.md` and `../../slides-src/new-results/values_baselines.json`. ConvAE reconstruction changes by at most 0.009 at displayed precision after matching. The input and test vehicles change between T48 and T32, limiting attribution to T alone.
+- **Rotating attacks.** All 66 reported means agree with the two rescore reports, including length and length × start matching. T32 ConvAE gives 0.500/0.992/0.717 under joint matching in manuscript order. The supervised head uses its own benign negatives and has no reported T5 transfer result. Its SD exceptions of 0.071, 0.189 and 0.062 agree. T5 DataReplay Mahalanobis SD is 0.05440987, consistent with <0.055. The 0.00049 reproduction bound in `revision4/audit/evidence.txt` covers only 16 notebook comparisons.
+- **T32 operating points.** All 96 AP and recall entries for length, F2MD, ConvAE, TabResnet, Base and Base + ConvAE match `revision4/operating/aggregate.csv`. Length ties 3,107/60,142 benign windows at its maximum (5.17%), giving zero deterministic recall under all three caps. F2MD GridSybil recall at the 1% test cap is 0.676. Validation p99 instead yields 0.674 recall at 0.89% observed FPR.
+- **Ghost and genuine tracks.** All baseline rows agree for the stated T subsets with `controls_v2/results.md` and `simple_baselines/results.md`. ConvAE genuine T32 is 0.556 [0.527, 0.586] in `revision4/groups/GridSybil.json`. The supervised 0.999/0.644 uses four seeds. The older 0.643 in `audit/results.md` uses three. The revised unlabeled row expands the previous T64 and T32 subset to all six saved T values, giving 0.481–0.667 ghost and 0.484–0.554 genuine.
+
+**Caption scope.** “Same benign negatives” holds within each ghost/genuine comparison. At T32 the one-class input has 60,142 negatives and 22,427 ghost / 5,660 genuine positives, versus 45,448 and 17,357 / 4,295 for mixed and supervised models. The 19.8–21.1% genuine share refers to GridSybil positives. The pseudonym rule has direct ground-truth support in 1416 and indirect GPS support in 0709 (`audit/results.md`).
+
+## Final statistical checks
+
+Run `.venv-train/bin/python baselinepaper/08-flairs/analysis/revision4/check_submission.py` from the repository root. The check recomputes 50 paired summaries from 150 rows, including sample SD across seeds. It checks 32 TimesNet means and SDs, 16 reference-bank means and the remaining 80 operating entries against the manuscript. All passed. The changes in the text use paired estimates before rounding. Seed SD and the conditional sender bootstrap address different uncertainty sources.
+
+## Independent internal review
+
+A separate AI reviewer read the author-provided revision locally. This was a presubmission critique with no external reviewer or venue decision. The reviewer prioritized threats to interpretation. The revised paper qualifies residual discrimination after matching, distinguishes sender membership from ghost detection, separates the original ConvAE regimes from attack-specific Mix10 training and limits the prefix result to initial observations. The paper identifies the privileged grouping key and limits the receiver-only comparison to the models evaluated. It flags median substitution on singletons, split-specific calibration, and tie breaking when pooling cross-fitted predictions.
+
+Remaining limits include the single simulation benchmark, the archived seed-0 input gap, no valid-only TimesNet reconstruction comparison and no receiver-only clean TimesNet fit. No fresh training, independent replication, full bibliography verification or human peer review is implied.

@@ -1,0 +1,86 @@
+{
+  "timesnet_pt": {
+    "by_attack": {
+      "GridSybil": {
+        "negative": 525,
+        "positive": 172,
+        "conflicts": 0,
+        "length_auc": 0.5586360565086337
+      },
+      "DataReplay": {
+        "negative": 525,
+        "positive": 173,
+        "conflicts": 0,
+        "length_auc": 0.9515067811234938
+      },
+      "DoSRandom": {
+        "negative": 525,
+        "positive": 173,
+        "conflicts": 0,
+        "length_auc": 0.9674642102940453
+      },
+      "DoSDisruptive": {
+        "negative": 525,
+        "positive": 173,
+        "conflicts": 0,
+        "length_auc": 0.9674619784098601
+      }
+    },
+    "unique_keys": 750,
+    "scenarios_per_key": {
+      "3": 180,
+      "4": 382,
+      "1": 188
+    },
+    "binary_conflicts": 0,
+    "multiple_attack_types": 173,
+    "label_sets": {
+      "benign": 525,
+      "DataReplay,DoSDisruptive,DoSRandom,GridSybil": 120,
+      "GridSybil": 52,
+      "DataReplay,DoSDisruptive,DoSRandom": 53
+    }
+  },
+  "sup_convae": {
+    "by_attack": {
+      "GridSybil": {
+        "negative": 395,
+        "positive": 129,
+        "conflicts": 0,
+        "length_auc": 0.5599491715223767
+      },
+      "DataReplay": {
+        "negative": 395,
+        "positive": 173,
+        "conflicts": 0,
+        "length_auc": 0.9529355210646
+      },
+      "DoSRandom": {
+        "negative": 395,
+        "positive": 173,
+        "conflicts": 0,
+        "length_auc": 0.968695572949558
+      },
+      "DoSDisruptive": {
+        "negative": 395,
+        "positive": 173,
+        "conflicts": 0,
+        "length_auc": 0.9686933825770261
+      }
+    },
+    "unique_keys": 607,
+    "scenarios_per_key": {
+      "3": 178,
+      "4": 287,
+      "1": 142
+    },
+    "binary_conflicts": 0,
+    "multiple_attack_types": 173,
+    "label_sets": {
+      "benign": 395,
+      "DataReplay,DoSDisruptive,DoSRandom,GridSybil": 90,
+      "GridSybil": 39,
+      "DataReplay,DoSDisruptive,DoSRandom": 83
+    }
+  }
+}

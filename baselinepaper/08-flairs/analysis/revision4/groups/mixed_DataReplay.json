@@ -1,0 +1,153 @@
+{
+  "all": {
+    "window": {
+      "negative": 45448,
+      "positive": 76283,
+      "models": {
+        "sup_convae_prob": {
+          "per_seed": [
+            0.8750933463863102,
+            0.8368769833267747,
+            0.8443904095832682,
+            0.8409662972643421
+          ],
+          "mean": 0.8493317591401737,
+          "sd": 0.017446859372026936
+        },
+        "length": {
+          "per_seed": [
+            0.9529355210646002
+          ],
+          "mean": 0.9529355210646002,
+          "sd": null
+        }
+      },
+      "differences": {
+        "sup_convae_prob minus length": {
+          "mean": -0.10360376192442655
+        }
+      }
+    },
+    "link_mean": {
+      "negative": 36316,
+      "positive": 76283,
+      "models": {
+        "sup_convae_prob": {
+          "per_seed": [
+            0.8696576650146823,
+            0.8266048740018163,
+            0.8384137512381957,
+            0.8313476517405216
+          ],
+          "mean": 0.841505985498804,
+          "sd": 0.019384820873366557
+        },
+        "length": {
+          "per_seed": [
+            0.9513524377461722
+          ],
+          "mean": 0.9513524377461722,
+          "sd": null
+        }
+      },
+      "differences": {
+        "sup_convae_prob minus length": {
+          "mean": -0.10984645224736822
+        }
+      }
+    },
+    "link_max": {
+      "negative": 36316,
+      "positive": 76283,
+      "models": {
+        "sup_convae_prob": {
+          "per_seed": [
+            0.8481102293182785,
+            0.8035602712695747,
+            0.8126969514292187,
+            0.8068764317192756
+          ],
+          "mean": 0.8178109709340868,
+          "sd": 0.02054949182580558
+        },
+        "length": {
+          "per_seed": [
+            0.9411007148734426
+          ],
+          "mean": 0.9411007148734426,
+          "sd": null
+        }
+      },
+      "differences": {
+        "sup_convae_prob minus length": {
+          "mean": -0.12328974393935577
+        }
+      }
+    },
+    "sender_mean": {
+      "negative": 395,
+      "positive": 173,
+      "models": {
+        "sup_convae_prob": {
+          "per_seed": [
+            0.9848101265822785,
+            0.9626984707690056,
+            0.9862588717348357,
+            0.9861857027877369
+          ],
+          "mean": 0.9799882929684641,
+          "sd": 0.011545794005054935
+        },
+        "length": {
+          "per_seed": [
+            0.99744640374625
+          ],
+          "mean": 0.99744640374625,
+          "sd": null
+        }
+      },
+      "differences": {
+        "sup_convae_prob minus length": {
+          "mean": -0.017458110777785918
+        }
+      }
+    },
+    "sender_max": {
+      "negative": 395,
+      "positive": 173,
+      "models": {
+        "sup_convae_prob": {
+          "per_seed": [
+            0.8935464988658814,
+            0.8884905246213508,
+            0.9027584693056266,
+            0.8992902612131412
+          ],
+          "mean": 0.8960214385015,
+          "sd": 0.006295839262191916
+        },
+        "length": {
+          "per_seed": [
+            0.5789127094461111
+          ],
+          "mean": 0.5789127094461111,
+          "sd": null
+        }
+      },
+      "differences": {
+        "sup_convae_prob minus length": {
+          "mean": 0.3171087290553889
+        }
+      }
+    }
+  },
+  "config": {
+    "T": 32,
+    "length_score": "-n before pooling",
+    "bootstrap_seed": 20261205,
+    "reps": 1000,
+    "seeds": "TimesNet 0-2, ConvAE 0-3, length deterministic",
+    "pooling": "mean or maximum over windows directly within link or group:sender",
+    "interval": "paired sender percentile, fixed seeds averaged after AUROC"
+  }
+}

@@ -13,7 +13,7 @@ Compared the original benchmark rows in `main.tex` with local saved results at t
 
 ## Final statistical checks
 
-Run `.venv-train/bin/python baselinepaper/08-flairs/analysis/revision4/check_submission.py` from the repository root. The check recomputes 50 paired summaries from 150 rows, including sample SD across seeds. It checks 32 TimesNet means and SDs, 16 reference-bank means and the remaining 80 operating entries against the manuscript. All passed. The changes in the text use paired estimates before rounding. Seed SD and the conditional sender bootstrap address different uncertainty sources.
+Run `.venv-train/bin/python baselinepaper/08-flairs/analysis/revision4/check_submission.py` from the repository root. The check recomputes 50 paired summaries from 150 rows, including sample SD across seeds. It checks 32 TimesNet means and SDs, 16 reference-bank means, 64 operating entries and 24 within-fold and pooled diagnostic recalls against the manuscript. All passed. The changes in the text use paired estimates before rounding. Seed SD and the conditional sender bootstrap address different uncertainty sources.
 
 ## Independent internal review
 

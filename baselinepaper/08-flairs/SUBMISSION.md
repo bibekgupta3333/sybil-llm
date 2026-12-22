@@ -16,7 +16,11 @@ The [Review 5 and 6 analyses](analysis/revision5/README.md) cover paired interva
 
 The [official FLAIRS-40 call](https://easychair.org/cfp/FLAIRS-40) specifies double-blind PDF review, six pages excluding references for full submissions and a seven-page publication limit. An appendix may follow the references for review. Reviewers may skip it and accepted papers must omit it from the final version.
 
-The public call does not confirm separate HTML uploads, supplementary links or a separate appendix page allowance. We did not inspect authenticated upload fields. Keep the HTML offline unless the venue confirms support. If submitting the PDF alone, revise the page 6 artifact statement to describe what is available without implying an attached supplement. Keep identifying repository links out of the anonymous paper.
+The public call does not confirm separate HTML uploads, supplementary links or a separate appendix page allowance. We did not inspect authenticated upload fields. Keep the HTML offline unless the venue confirms support. Page 6 describes prepared materials without implying an attached supplement. Keep identifying repository links out of the anonymous paper.
+
+## Changes after the internal review
+
+The abstract now reports residual trajectory overlap and the need for physical sender IDs. Page 6 identifies the models still untested under receiver-only grouping. Table 4 presents the mean within-fold diagnostic recall first alongside pooled recall at 1% FPR. The complete pooled diagnostic results remain in the offline supplement.
 
 ## Independent internal review of bcfd00e
 

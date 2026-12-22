@@ -16,7 +16,7 @@ def check():
     paper = (HERE.parents[1] / "main.tex").read_text()
     windows = pd.read_csv(MIX / "windows.csv")
     bank = pd.read_csv(MIX / "bank.csv")
-    aggregate = pd.read_csv(HERE / "operating/aggregate.csv")
+    folds = pd.read_csv(HERE.parent / "revision5/folds.csv")
     scores = pd.read_csv(CONTROLS / "per_seed.csv")
     summary = pd.read_csv(CONTROLS / "summary.csv")
     keys = ["model", "score", "attack"]
@@ -66,18 +66,22 @@ def check():
                 values.extend([samples.auroc.mean(), samples.auroc.std()])
             compare(row, values)
     for name, random, mixed in [("Clean init.", True, False), ("Clean kNN", False, False),
-                                ("Mix10 kNN", False, True), ("Mix10 init.", True, True), ("Base + kNN", None, False)]:
+                                ("Mix10 kNN", False, True), ("Mix10 init.", True, True)]:
         values = []
         for attack in ATTACKS:
-            if random is None:
-                a = aggregate[(aggregate.attack.str.lower() == attack) & (aggregate.score == "length_start+timesnet_pt")]
-                values.extend(a[["ap", "roc_1permil_recall", "roc_10permil_recall", "roc_50permil_recall"]].iloc[0])
-            else:
-                a = windows[(windows.attack == attack) & (windows.training == (attack if mixed else "clean"))
-                            & (windows.random == random) & (windows.score == "knn_k5")]
-                values.extend(a[["ap", "recall_01", "recall_1", "recall_5"]].mean())
+            a = windows[(windows.attack == attack) & (windows.training == (attack if mixed else "clean"))
+                        & (windows.random == random) & (windows.score == "knn_k5")]
+            values.extend(a[["ap", "recall_01", "recall_1", "recall_5"]].mean())
         compare(next(line for line in paper.splitlines() if line.startswith(name + " &")), values)
-    print("Verified 50 paired summaries, 32 TimesNet means and SDs, 16 bank cells and 80 operating entries.")
+    for label, score in [("Base", "length_start"), ("Base + ConvAE", "length_start+oc_convae"),
+                         ("Base + kNN", "length_start+timesnet_pt")]:
+        values = []
+        for attack in ATTACKS:
+            pair = folds[(folds.attack.str.lower() == attack) & (folds.score == score)]
+            assert len(pair) == 1
+            values.extend(pair[["within_recall", "pooled_recall"]].iloc[0])
+        compare(next(line for line in paper.splitlines() if line.startswith(label + " &")), values)
+    print("Verified 50 paired summaries, 32 TimesNet means and SDs, 16 bank cells and 64 operating entries and 24 diagnostic recalls.")
 
 
 if __name__ == "__main__":

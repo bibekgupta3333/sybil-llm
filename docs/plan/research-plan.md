@@ -1,5 +1,11 @@
 # RoadFM-Lite Research Plan
 
+**2026-12-22 — FLAIRS reference audit.** Checked the 27 cited records and corrected attribution of prior metrics and dataset terminology. See `baselinepaper/08-flairs/reference-audit.md`. The seven-page PDF and ZIP pass verification. No experimental changes.
+
+**2026-12-21 — FLAIRS manuscript clarification.** Separated T5/T32 ranking from T32 recall, documented the two spline diagnostics, added test prevalence to Table 4 and positioned the bank study against Latent Outlier Exposure and SoftPatch. No experiment or split changes.
+
+**2026-12-21 — FLAIRS reporting revisions.** The abstract quantifies cross-scenario overlap and flags physical sender IDs unavailable to receivers. Table 4 compares mean within-fold recall with pooled recall at 1% FPR for all four attacks. Verified all 24 diagnostic values. No split or model changes.
+
 **2026-12-21 — FLAIRS submission checks.** Independent internal review and public supplement rules recorded in `baselinepaper/08-flairs/SUBMISSION.md`. Review appendices may follow references. Separate HTML upload remains unconfirmed. No conference submission.
 
 **2026-12-21 — CPU contamination pilot.** Frozen clean T32 TimesNet seed 1, DoSRandom cosine kNN-5. Replacing 100 of 10,000 benign references with training attacks reduced raw AUROC from 0.98381444 to 0.83308562 on the same 5,000 windows per class. Zero sampled train/test sender overlap. No split changes. This single pilot is separate from the 200,000-reference study. See `baselinepaper/08-flairs/analysis/bank_pilot/`.

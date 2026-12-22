@@ -1,0 +1,18 @@
+{
+  "seed": 1,
+  "device": "cpu",
+  "batch_size": 128,
+  "run_dir": "src/runs/pretraining/all/T32_benign/model-t32b-seed1",
+  "out_dir": "src/runs/reviewer-tests/dosrandom_bank_1pct",
+  "checkpoint_sha256": "02c52bd4699ed686c6878542b78facac85f4ceeeb2c5bf39e5b6e240ebd47791",
+  "attack": "DoSRandom",
+  "mix_pool_seed": 0,
+  "bank_size": 10000,
+  "test_per_class": 5000,
+  "k": 5,
+  "metric": "cosine",
+  "sender_overlap": 0,
+  "clean": 0.98381444,
+  "one_percent": 0.83308562,
+  "delta": -0.15072881999999999
+}

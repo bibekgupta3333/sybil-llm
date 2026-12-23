@@ -1,5 +1,7 @@
 # WBS — RoadFM-Lite TimesNet plan: self-supervised pretraining (now) and few-shot fine-tuning (deferred)
 
+- **2026-12-22** — FLAIRS Tables S3–S5. At a retrospective 0.1% FPR cap, singleton recall was 0.970 for the physical rule and 0.178 for ConvAE (four-seed mean). Figure 4 shows raw and matched gains. On DoSRandom singletons a range, speed and acceleration rule scored 0.985 AUROC versus 0.987 for ConvAE. After matching query lengths, benign banks outscored mixed banks on all four attacks for both encoders and both seeds. Saved CPU evaluation and seed-level results in `baselinepaper/08-flairs/analysis/single_message/`. No split changes.
+
 **2026-12-22 — FLAIRS reference audit.** Checked the 27 cited records and corrected attribution of prior metrics and dataset terminology. See `baselinepaper/08-flairs/reference-audit.md`. The seven-page PDF and ZIP pass verification. No experimental changes.
 
 **2026-12-21 — FLAIRS manuscript clarification.** Separated T5/T32 ranking from T32 recall, documented the two spline diagnostics, added test prevalence to Table 4 and positioned the bank study against Latent Outlier Exposure and SoftPatch. No experiment or split changes.

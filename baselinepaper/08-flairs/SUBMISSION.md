@@ -1,12 +1,19 @@
 # FLAIRS-40 review draft
 
-Use [submission.pdf](submission.pdf) for review. The named Gupta.pdf is an older internal preview. Keep the named preview out of the anonymous submission. The [offline supplement](supplement.html) is separate from the PDF and contains 13 checked CSV downloads. Only include it if the venue permits it. [Overleaf ZIP](flairs-overleaf.zip) contains only the source, bibliography, official style files and cited figure.
+Use [submission.pdf](submission.pdf) for review. The named Gupta.pdf is an older internal preview. Keep the named preview out of the anonymous submission. The [offline supplement](supplement.html) is separate from the PDF and contains 13 checked CSV downloads. Only include it if the venue permits it. [Overleaf ZIP](flairs-overleaf.zip) contains only the source, bibliography, official style files and four cited figures. Use [blind-overleaf.zip](blind-overleaf.zip) for anonymous source.
 
 The [FLAIRS-40 call](https://easychair.org/cfp/FLAIRS-40) links to the [author kit](https://drive.google.com/file/d/1MZDlUkHPxAUVe4nenFm0_FoOtJPLNqsh/view). The sample has a 2026 filename. Both style files matched the downloaded kit byte for byte. The official style prints the build year automatically. Kit SHA-256 is 5a9fc4d63e9f065a1c3090510114cfdfa45fb6cf45135fe064498dadf30d1f09.
 
-Run `bash baselinepaper/08-flairs/build.sh` with TeX Live 2023, pdfLaTeX, BibTeX, accessibility 2.0.3 and zip. Select TeX Live 2023 for Overleaf if available. The latest local TeX Live distribution lacked accessibility. The temporary local installation was under /private/tmp/flairs40work/historic/texlive/bin/universal-darwin. The official accessibility package emits language and caption notices. The PDF is tagged, but no formal accessibility certification was performed.
+Build from the repository root with TeX Live 2023, pdfLaTeX, BibTeX, accessibility 2.0.3 and zip. Select TeX Live 2023 in Overleaf if available.
 
-The paper ends on page six. References span pages six and seven. The ZIP rebuilt with identical extracted text. Final checks covered all seven rendered pages, anonymous text and author metadata, US Letter, 16 embedded fonts, no Type 3 fonts, no overfull boxes, no unresolved references and no PDF reader syntax warnings. See [audit and internal review](analysis/revision4/submission-audit.md).
+- `bash baselinepaper/08-flairs/build.sh blind` uses `main.tex` and creates `submission.pdf`, `blind.pdf` and `blind-overleaf.zip`.
+- `bash baselinepaper/08-flairs/build.sh named` uses `flairs-overleaf/main.tex` and creates `named.pdf`, `named-overleaf.zip` and `flairs-overleaf.zip`. These files contain author details.
+- Run `bash baselinepaper/08-flairs/build.sh supplement` for [supplementary figures and tables](figure-supplement.pdf) and the standalone [supplement source](figure-supplement-overleaf.zip). Check venue rules before attaching either supplement.
+- See [figure sources](figures/README.md) for the seven-figure rebuild. After rendering, copy the first four PDFs from `figures/pdf/` into `flairs-overleaf/figures/pdf/` before rebuilding the named version.
+
+The official accessibility package emits language and caption notices. The PDF is tagged, but no formal accessibility certification was performed.
+
+The paper ends on page six. References span pages six and seven. The ZIP rebuilt with identical extracted text. Final checks covered all seven rendered pages, anonymous text and author metadata, US Letter, embedded fonts, no Type 3 fonts, no overfull boxes, no unresolved references and no PDF reader syntax warnings. See [audit and internal review](analysis/revision4/submission-audit.md).
 
 Author approval and EasyChair registration/submission are separate. No submission was made.
 
@@ -30,3 +37,7 @@ An independent AI reviewer read the seven-page PDF and its seven tables. This wo
 - **Pages 1 and 6.** Surface the use of physical sender information earlier. Receiver-only results cover two ConvAE configurations. Clean TimesNet and one-class ConvAE lack this evaluation.
 - **Table 4.** The caption discloses the pooling artifact. Prefer within-fold recall when discussing the supervised diagnostic. Pooled metadata recall of 0.176 on DoSRandom becomes zero within each fold. Neither diagnostic estimates deployed performance. Include attack prevalence when comparing average precision.
 - **Pages 5–6.** Highlight the supervised transfer reversal on the common cohort (0.726 versus 0.322 AUROC). Limit bank attribution to the two fitted seeds and tested contamination setting. The separate 1% pilot uses a smaller bank and stays outside the manuscript.
+
+## Anonymous artifact access
+
+The code snapshot opened without login. The replacement [anonymous dataset](https://anonymous-hf.com/a/ybn9ffpbpd07/) opened without login, including the README and file listing. The code snapshot masks the owner, so the blind PDF links directly to the dataset and omits the automatic download command. The snapshot did not serve the new operating script. The separate revision-results.zip includes aggregate inputs for Tables S3 through S5 and figure-supplement.pdf. It does not contain private window scores.

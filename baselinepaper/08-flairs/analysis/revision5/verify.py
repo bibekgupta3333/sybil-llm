@@ -30,6 +30,7 @@ def check_inputs():
 
 def check_tables():
     paper = (PAPER / "main.tex").read_text()
+    paper += "\n" + (PAPER / "figure-supplement.tex").read_text()
     df = pd.read_csv(HERE / "controls.csv").set_index("name")
     assert len(df) == 19
     for contrast in ["common_clean/mse minus common_mixed/mse", "prefix5/mse minus prefix64/mse"]:
@@ -77,7 +78,7 @@ def check_artifacts():
         buf = base64.b64decode(text, validate=True)
         assert not forbidden.search(buf)
         assert buf == next((d / name).read_bytes() for d in (HERE, MIX, CONTROL) if (d / name).exists())
-    with ZipFile(PAPER / "flairs-overleaf.zip") as archive:
+    with ZipFile(PAPER / "blind-overleaf.zip") as archive:
         assert archive.testzip() is None
         for name in archive.namelist():
             assert archive.read(name) == (PAPER / name).read_bytes()

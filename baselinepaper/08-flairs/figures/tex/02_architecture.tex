@@ -1,0 +1,7 @@
+\begin{figure*}[t]
+\centering
+\includegraphics[width=6.9in]{figures/pdf/02_architecture.pdf}
+\alt{Each link is windowed and normalized. ConvAE maps 14 channels to a 16-dimensional latent. Masked models hide real cells. TimesNet pools four blocks and scores neighbors in a 200,000-window bank.}
+\caption{Sender-disjoint evaluation. The physical sender (*) separates links during preprocessing and is hidden from the models. Gray rows denote padding and purple cells the masking task. $T\in\{5,10,20,32,48,64\}$.}
+\label{fig:pipeline}
+\end{figure*}

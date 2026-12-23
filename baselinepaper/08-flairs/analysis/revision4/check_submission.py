@@ -14,6 +14,7 @@ ATTACKS = ["gridsybil", "datareplay", "dosrandom", "dosdisruptive"]
 def check():
     """Check rounded estimates against individual seeds and paired contrasts."""
     paper = (HERE.parents[1] / "main.tex").read_text()
+    paper += "\n" + (HERE.parents[1] / "figure-supplement.tex").read_text()
     windows = pd.read_csv(MIX / "windows.csv")
     bank = pd.read_csv(MIX / "bank.csv")
     folds = pd.read_csv(HERE.parent / "revision5/folds.csv")

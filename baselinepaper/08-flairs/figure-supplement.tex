@@ -1,0 +1,161 @@
+\documentclass[letterpaper,10pt]{article}
+\usepackage[margin=.75in]{geometry}
+\usepackage{times,graphicx,booktabs}
+\newcommand{\alt}[1]{}
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{figure}{4}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\section*{Supplementary figures and tables}
+\begin{minipage}{\linewidth}\makeatletter\def\@captype{figure}\makeatother
+\centering
+\includegraphics[width=6.9in]{figures/pdf/05_recall.pdf}
+\alt{Length alone and ConvAE round to 0.967 AUROC but attain zero and 72.3 percent recall at the same one percent false-positive budget.}
+\caption{DoSRandom at $T{=}32$. Recall is the maximum attainable on the test split under a 1\% false-positive cap with ties intact. ConvAE and TabResnet use reconstruction (four seeds). TimesNet uses cosine kNN-5 (three seeds). These thresholds use test labels.}
+\label{fig:recall}
+\end{minipage}\par\medskip
+\begin{minipage}{\linewidth}\makeatletter\def\@captype{figure}\makeatother
+\centering
+\includegraphics[width=6.9in]{figures/pdf/06_tracks.pdf}
+\alt{Ghosts are easier to detect than genuine trajectories. Clean TimesNet gives 0.964 versus 0.571 AUROC. The supervised comparison uses different senders.}
+\caption{GridSybil at $T{=}32$. Each pair shares a benign comparison group. The supervised head uses the mixed split (four seeds). TimesNet kNN-5 (three seeds) and length use the benign-only split. Dots and squares designate different positive populations.}
+\label{fig:targets}
+\end{minipage}\par\medskip
+\begin{minipage}{\linewidth}\makeatletter\def\@captype{figure}\makeatother
+\centering
+\includegraphics[width=6.9in]{figures/pdf/07_prefixes.pdf}
+\alt{Short windows score higher in the original comparison. With fixed links and one prefix per link the mean ranges from 0.654 to 0.659 across all six caps.}
+\caption{GridSybil reconstruction AUROC. The original sweep uses all windows and four seeds. The controlled study uses one initial prefix per link, a fixed architecture, 4,096 updates and three seeds. The paired cap-5 minus cap-64 contrast is $-0.001$ (95\% interval $[-0.014,0.011]$). Horizontal offsets separate seeds at the same cap.}
+\label{fig:prefix}
+\end{minipage}\par\medskip
+\newpage
+\section*{Rotating attacks and reference banks}
+\begin{minipage}{\linewidth}\makeatletter\def\@captype{table}\makeatother
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{DataReplay} & \multicolumn{2}{c}{DoSRandom} & \multicolumn{2}{c}{DoSDisruptive} \\
+Score & $T{=}32$ & $T{=}5$ & $T{=}32$ & $T{=}5$ & $T{=}32$ & $T{=}5$ \\
+\midrule
+One-class recon. & 0.387 & 0.664 & 0.967 & 0.991 & 0.598 & 0.792 \\
+\quad matched & 0.509 & 0.583 & 0.988 & 0.997 & 0.716 & 0.764 \\
+\quad len.\,$\times$\,start & 0.500 & 0.415 & 0.992 & 0.995 & 0.717 & 0.649 \\
+One-class Mahal. & 0.342 & 0.754 & 0.884 & 0.936 & 0.587 & 0.878 \\
+TabMlp & 0.693 & 0.750 & 0.988 & 0.990 & 0.851 & 0.887 \\
+\quad matched & 0.490 & 0.457 & 0.970 & 0.960 & 0.679 & 0.655 \\
+TabResnet & 0.695 & 0.749 & 0.994 & 0.993 & 0.859 & 0.886 \\
+\quad matched & 0.559 & 0.471 & 0.988 & 0.968 & 0.734 & 0.667 \\
+\quad len.\,$\times$\,start & 0.547 & 0.370 & 0.991 & 0.972 & 0.732 & 0.602 \\
+Supervised head & 0.852 & -- & 0.726 & -- & 0.859 & -- \\
+\quad matched & 0.615 & -- & 0.333 & -- & 0.615 & -- \\
+\midrule
+Length only & 0.952 & 0.941 & 0.967 & 0.969 & 0.967 & 0.969 \\
+\bottomrule
+\end{tabular}
+\alt{Table of AUROC on DataReplay, DoSRandom and DoSDisruptive at windows of 32 and 5 messages. Length only scores 0.94 to 0.97 on all three. Reconstruction scores are 0.39 to 0.75 raw and 0.46 to 0.58 length-matched on DataReplay, 0.60 to 0.89 raw and 0.65 to 0.76 matched on DoSDisruptive, and 0.96 to 1.00 on DoSRandom either way. The supervised head scores 0.73 to 0.86 raw and 0.33 to 0.61 length-matched.}
+\caption{Rotating attacks vs.\ benign: test window AUROC, mean over seeds 0--3 (sd $<0.055$; supervised DoSRandom
+0.071, 0.187, DoSDisruptive matched 0.062). One-class: one-class ConvAE; Mahal.: Mahalanobis; TabMlp, TabResnet:
+masked reconstruction; matched: length-matched; len.\,$\times$\,start: length\,$\times$\,link-start matched;
+supervised: only senders in both test splits for both classes; --: n/a.}
+\label{tab:other}
+\end{minipage}\par\bigskip
+\begin{minipage}{\linewidth}\makeatletter\def\@captype{table}\makeatother
+\centering
+\small
+\setlength{\tabcolsep}{9pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Clean encoder} & \multicolumn{2}{c}{Mix10 encoder} \\
+Attack & Clean & Mixed & Clean & Mixed\\
+\midrule
+GridSybil & 0.884 & 0.779 & 0.881 & 0.783 \\
+DataReplay & 0.834 & 0.528 & 0.835 & 0.533 \\
+DoSRandom & 0.977 & 0.243 & 0.988 & 0.245 \\
+DoSDisruptive & 0.864 & 0.395 & 0.908 & 0.407 \\
+\bottomrule
+\end{tabular}
+\alt{The clean bank gives higher AUROC for both encoders on every attack. The largest difference occurs on DoSRandom.}
+\caption{Mean kNN-5 AUROC for seeds 1--2. Within each encoder, columns identify the reference bank. For the Mix10 encoder, paired 95\% intervals for clean minus mixed bank AUROC are [0.087, 0.108], [0.290, 0.314], [0.730, 0.755] and [0.486, 0.516] in row order. These condition on both fitted seeds.}
+\label{tab:bank}
+\end{minipage}\par\bigskip
+\subsection*{Reading the comparisons}
+In Table S1, each matched estimate compares attack and benign windows within strata containing both classes. The weight of each stratum is proportional to its attack count. A singleton contributes to the ranking even though a receiver cannot know immediately that no more messages will arrive.
+
+In Table S2, each bank contains 200,000 training windows. Mixed banks include 10\% attack windows from the evaluated attack. For each encoder, the test windows and the fitted encoder stay fixed while the bank changes. Selecting a benign bank requires labels.
+
+Figure 4 reports differences before rounding. For example, the GridSybil gain is $0.880677-0.783209\simeq0.097468$, which rounds to 0.097. The two schematic neighborhoods illustrate a possible mechanism. They do not measure how often an attack query retrieves an attack reference.
+% Single-message diagnostics
+\newpage
+\section*{Single messages and reference banks at $T=32$}
+\subsection*{Can one message distinguish DoSRandom from benign traffic?}
+All 177,476 DoSRandom singletons begin a link. Of 3,107 benign singletons, 2,606 begin a link and 501 end a longer link. Restricting both classes to link starts also fixes the interarrival convention used by ConvAE.
+
+\begin{minipage}{\linewidth}\makeatletter\def\@captype{table}\makeatother
+\centering
+\begin{tabular}{llcc}
+\toprule
+Detector & Score & All singletons & Link starts only \\
+\midrule
+Physical rule & Maximum scaled magnitude & 0.985 & 0.986 \\
+Gaussian & Squared Mahalanobis distance & 0.982 & 0.983 \\
+Isolation Forest & Negative sample score & $0.936\pm0.007$ & $0.941\pm0.008$ \\
+Shallow MLP & Reconstruction MSE & $0.981\pm0.002$ & $0.981\pm0.002$ \\
+One-class ConvAE & Reconstruction MSE & $0.987\pm0.002$ & $0.991\pm0.001$ \\
+\bottomrule
+\end{tabular}
+\caption{DoSRandom singleton AUROC. Stochastic fits show mean and sample SD across seeds 0--3. Deterministic scores have one estimate. Both columns use the same fitted detectors.}
+\end{minipage}
+
+The four message baselines use 26,514 benign training singletons from the one-class split. They exclude interarrival time, padding, masks and identifiers. The physical rule takes the largest of range, claimed speed and claimed acceleration magnitude, each divided by its own benign training 99th percentile (406.36\,m, 16.40\,m/s and 4.50\,m/s$^2$). These are empirical scales.
+
+The other three baselines use the 12 remaining standardized features. We estimate the Gaussian mean and covariance empirically. Isolation Forest uses 200 trees and 256 samples per tree. The MLP reconstructs the input through four ReLU units and a linear output (Adam, batch 256, at most 100 epochs). ConvAE uses the original full-window training and saved scores. These comparisons test whether instantaneous features suffice for high AUROC. They do not isolate architecture or identify which features ConvAE uses.
+
+\subsection*{Does the bank effect persist within query lengths?}
+\begin{minipage}{\linewidth}\makeatletter\def\@captype{table}\makeatother
+\centering
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{2}{c}{Raw} & \multicolumn{2}{c}{Length matched} & \multicolumn{2}{c}{Singleton only}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Encoder & Attack & Benign & Mixed & Benign & Mixed & Benign & Mixed\\
+\midrule
+Mix10 & GridSybil & 0.881 & 0.783 & 0.869 & 0.780 & 0.767 & 0.668 \\
+Mix10 & DataReplay & 0.835 & 0.533 & 0.768 & 0.511 & 0.779 & 0.492 \\
+Mix10 & DoSRandom & 0.988 & 0.245 & 0.987 & 0.276 & 0.986 & 0.275 \\
+Mix10 & DoSDisruptive & 0.908 & 0.407 & 0.875 & 0.390 & 0.861 & 0.370 \\
+\midrule
+Clean & GridSybil & 0.884 & 0.779 & 0.871 & 0.780 & 0.753 & 0.655 \\
+Clean & DataReplay & 0.834 & 0.528 & 0.767 & 0.508 & 0.775 & 0.485 \\
+Clean & DoSRandom & 0.977 & 0.243 & 0.974 & 0.274 & 0.971 & 0.244 \\
+Clean & DoSDisruptive & 0.864 & 0.395 & 0.836 & 0.405 & 0.817 & 0.369 \\
+\bottomrule
+\end{tabular}
+\caption{Mean cosine kNN-5 AUROC over seeds 1 and 2. Each pair of columns changes only the 200,000-window bank for a fixed encoder and test set. Mixed banks contain 10\% attack windows.}
+\end{minipage}
+
+For each seed, we compare attack and benign queries of equal real message count, then weight each stratum by its attack count as in Eq.~(1). All attack queries have support. Each seed favors the benign bank on all four attacks after matching. The singleton columns restrict both classes to one message. Query matching leaves the bank length distributions unchanged, so reference length and padding may still influence neighbor selection. The intervals in Table S2 apply only to raw differences.
+\subsection*{DoSRandom singletons at fixed false-positive budgets}
+\begin{minipage}{\linewidth}\makeatletter\def\@captype{table}\makeatother
+\centering
+\begin{tabular}{lccccc}
+\toprule
+ & & & \multicolumn{3}{c}{Maximum recall at false-positive cap}\\
+\cmidrule(lr){4-6}
+Score & AUROC & AP & 0.1\% & 1\% & 5\%\\
+\midrule
+Physical rule & 0.9854 & 0.9997 & 0.9701 & 0.9724 & 0.9745 \\
+ConvAE mean & 0.9867 & 0.9993 & 0.1779 & 0.9312 & 0.9680 \\
+ConvAE seed 0 & 0.9872 & 0.9992 & 0.0000 & 0.9502 & 0.9727 \\
+ConvAE seed 1 & 0.9890 & 0.9998 & 0.7115 & 0.9038 & 0.9644 \\
+ConvAE seed 2 & 0.9853 & 0.9991 & 0.0000 & 0.9385 & 0.9676 \\
+ConvAE seed 3 & 0.9854 & 0.9992 & 0.0000 & 0.9322 & 0.9671 \\
+\bottomrule
+\end{tabular}
+\caption{Retrospective thresholds keep ties intact. The caps permit 3, 31 and 155 false positives among 3,107 benign singletons. Attack prevalence is 98.3\%, so even a constant score has high average precision (AP). Each seed uses its own threshold.}
+\end{minipage}
+
+ConvAE minus physical-rule AUROC is 0.0014 (95\% interval $[-0.0022,0.0045]$). We resampled 615 period--sender keys jointly across scores in 1,000 draws, averaging ConvAE AUROC across fitted seeds within each draw. The interval does not establish equivalence. We proposed the rule after inspecting earlier results. Only benign training data entered its normalization.
+\end{document}
